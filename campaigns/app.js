@@ -139,8 +139,8 @@
   function cacheImages(list) { (list || []).forEach(function (im) { imageCache[im.id] = im; }); return list; }
   function imageEl(id, cls) {
     var im = imageById(id), src = im ? imageUri(im) : '';
-    if (!src) return h('div', { class: (cls || '') + ' ads-img-empty' }, t('common.noImage'));
-    return h('img', { class: (cls || 'ads-img') + (im.kind === 'element' ? ' ads-img--element' : ''), src: src, alt: lname(im, 'title'),
+    if (!src) return h('div', { class: (cls || '') + ' camp-img-empty' }, t('common.noImage'));
+    return h('img', { class: (cls || 'camp-img') + (im.kind === 'element' ? ' camp-img--element' : ''), src: src, alt: lname(im, 'title'),
       width: String(im.width || 400), height: String(im.height || 300), loading: 'lazy' });
   }
 
@@ -163,7 +163,7 @@
      2. Toasts, dialogs, drawers
      --------------------------------------------------------------------- */
   function toast(msg, kind) {
-    var el = h('div', { class: 'ads-toast ads-toast--' + (kind || 'ok') }, msg);
+    var el = h('div', { class: 'camp-toast camp-toast--' + (kind || 'ok') }, msg);
     toastBox.appendChild(el);
     setTimeout(function () { el.remove(); }, 6000);
   }
@@ -178,14 +178,14 @@
   function openDialog(o) {
     return new Promise(function (resolve) {
       var prev = document.activeElement, closed = false;
-      var titleId = 'ads-dlg-' + Math.floor(Math.random() * 1e6);
+      var titleId = 'camp-dlg-' + Math.floor(Math.random() * 1e6);
       var btns = {};
-      var foot = h('div', { class: 'ads-dialog__foot' });
+      var foot = h('div', { class: 'camp-dialog__foot' });
       if (!o.noCancel) {
-        foot.appendChild(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { close(null); } }, t(o.cancelLabel || 'common.cancel')));
+        foot.appendChild(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { close(null); } }, t(o.cancelLabel || 'common.cancel')));
       }
       (o.actions || []).forEach(function (a) {
-        var b = h('button', { type: 'button', class: 'ads-btn ' + (a.kind === 'danger' ? 'ads-btn--danger' : a.kind === 'ghost' ? 'ads-btn--ghost' : 'ads-btn--primary'), disabled: !!a.disabled, onclick: function () {
+        var b = h('button', { type: 'button', class: 'camp-btn ' + (a.kind === 'danger' ? 'camp-btn--danger' : a.kind === 'ghost' ? 'camp-btn--ghost' : 'camp-btn--primary'), disabled: !!a.disabled, onclick: function () {
           if (!o.onAction) { close(a.value); return; }
           b.disabled = true;
           Promise.resolve(o.onAction(a.value)).then(function (ok) { b.disabled = false; if (ok !== false) close(a.value); },
@@ -194,12 +194,12 @@
         btns[a.value] = b;
         foot.appendChild(b);
       });
-      var dlg = h('dialog', { class: 'ads-dialog' + (o.wide ? ' ads-dialog--wide' : ''), 'aria-labelledby': titleId }, [
-        h('div', { class: 'ads-dialog__head' }, [
-          h('h2', { class: 'ads-h2', id: titleId }, o.title),
-          h('button', { type: 'button', class: 'ads-iconbtn', 'aria-label': t('common.close'), onclick: function () { close(null); } }, '✕')
+      var dlg = h('dialog', { class: 'camp-dialog' + (o.wide ? ' camp-dialog--wide' : ''), 'aria-labelledby': titleId }, [
+        h('div', { class: 'camp-dialog__head' }, [
+          h('h2', { class: 'camp-h2', id: titleId }, o.title),
+          h('button', { type: 'button', class: 'camp-iconbtn', 'aria-label': t('common.close'), onclick: function () { close(null); } }, '✕')
         ]),
-        h('div', { class: 'ads-dialog__body' }, o.body),
+        h('div', { class: 'camp-dialog__body' }, o.body),
         foot
       ]);
       function close(v) {
@@ -232,8 +232,8 @@
     kids.push(h('p', {}, h('strong', {}, known ? t('srv.' + code) : t('srv.default'))));
     // The server sends its own plain-English sentence (amounts, Meta wording). Shown as is; not translated.
     if (err.message) kids.push(h('p', {}, err.message));
-    if (err.step) kids.push(h('p', { class: 'ads-note' }, t('res.step') + ': ' + err.step));
-    if (code === 'meta_error') kids.push(h('p', { class: 'ads-note' }, t('srv.hint')));
+    if (err.step) kids.push(h('p', { class: 'camp-note' }, t('res.step') + ': ' + err.step));
+    if (code === 'meta_error') kids.push(h('p', { class: 'camp-note' }, t('srv.hint')));
     return h('div', {}, kids);
   }
   function showSrvError(err) {
@@ -241,7 +241,7 @@
   }
   function showCreateResult(res) {
     var dry = res.dry_run !== false, kids = [];
-    kids.push(h('p', { class: dry ? 'ads-warn' : 'ads-note' }, dry ? t('res.dry.text') : t('res.live.text')));
+    kids.push(h('p', { class: dry ? 'camp-warn' : 'camp-note' }, dry ? t('res.dry.text') : t('res.live.text')));
     var rows = [];
     if (res.ad_account_id) rows.push([t('res.account'), res.ad_account_id]);
     if (res.api_version) rows.push([t('res.api'), res.api_version]);
@@ -253,10 +253,10 @@
     }
     if (rows.length) kids.push(kv(rows));
     if (dry && res.payloads) {
-      kids.push(h('h3', { class: 'ads-h3' }, t('res.payloads')));
+      kids.push(h('h3', { class: 'camp-h3' }, t('res.payloads')));
       ['campaign', 'adset', 'creative', 'ad'].forEach(function (k) {
         if (!res.payloads[k]) return;
-        kids.push(h('details', { open: true }, [h('summary', {}, t('res.p.' + k)), h('pre', { class: 'ads-code' }, JSON.stringify(res.payloads[k], null, 2))]));
+        kids.push(h('details', { open: true }, [h('summary', {}, t('res.p.' + k)), h('pre', { class: 'camp-code' }, JSON.stringify(res.payloads[k], null, 2))]));
       });
     }
     return openDialog({ title: dry ? t('res.dry.title') : t('res.live.title'), body: h('div', {}, kids), wide: true, noCancel: true, actions: [{ label: t('common.close'), value: true }] });
@@ -279,7 +279,7 @@
       if (rows.length) kids.push(kv(rows));
       if (r.ok) kids.unshift(h('p', {}, h('strong', {}, t('health.okText'))));
       if (r.problems && r.problems.length) {
-        kids.push(h('p', { class: 'ads-warn' }, [h('strong', {}, t('health.problems') + ': '), h('ul', {}, r.problems.map(function (x) { return h('li', {}, x); }))]));
+        kids.push(h('p', { class: 'camp-warn' }, [h('strong', {}, t('health.problems') + ': '), h('ul', {}, r.problems.map(function (x) { return h('li', {}, x); }))]));
       }
       return openDialog({ title: t('health.title') + ' - ' + bizName(biz), body: h('div', {}, kids), noCancel: true, actions: [{ label: t('common.close'), value: true }] });
     }).catch(function () { btn.disabled = false; showSrvError({ code: 'network' }); });
@@ -314,7 +314,7 @@
     activeDrawer = { el: el, opener: opener };
     el.classList.add('is-open');
     scrim.hidden = false;
-    document.body.classList.add('ads-locked');
+    document.body.classList.add('camp-locked');
     if (el === assistant) shell.inert = true;
     if (opener) opener.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', drawerKey);
@@ -325,7 +325,7 @@
     var d = activeDrawer; activeDrawer = null;
     d.el.classList.remove('is-open');
     scrim.hidden = true;
-    document.body.classList.remove('ads-locked');
+    document.body.classList.remove('camp-locked');
     shell.inert = false;
     document.removeEventListener('keydown', drawerKey);
     if (d.opener) { d.opener.setAttribute('aria-expanded', 'false'); if (!noRestore) d.opener.focus(); }
@@ -335,19 +335,19 @@
      3. Shared UI pieces
      --------------------------------------------------------------------- */
   function chip(status) {
-    return h('span', { class: 'ads-chip ads-chip--' + status }, [h('span', { class: 'ads-chip__dot', 'aria-hidden': 'true' }), t('status.' + status)]);
+    return h('span', { class: 'camp-chip camp-chip--' + status }, [h('span', { class: 'camp-chip__dot', 'aria-hidden': 'true' }), t('status.' + status)]);
   }
   function skeleton(rows) {
-    var w = h('div', { class: 'ads-skel', 'aria-hidden': 'true' });
-    for (var i = 0; i < (rows || 3); i++) w.appendChild(h('div', { class: 'ads-skel__bar' }));
+    var w = h('div', { class: 'camp-skel', 'aria-hidden': 'true' });
+    for (var i = 0; i < (rows || 3); i++) w.appendChild(h('div', { class: 'camp-skel__bar' }));
     return w;
   }
   function emptyState(titleKey, textKey, action, vars) {
-    return h('div', { class: 'ads-empty' }, [h('h2', { class: 'ads-h2' }, t(titleKey)), h('p', {}, t(textKey, vars)), action || null]);
+    return h('div', { class: 'camp-empty' }, [h('h2', { class: 'camp-h2' }, t(titleKey)), h('p', {}, t(textKey, vars)), action || null]);
   }
   // Chip for things that are not a workflow status: image kind, sample, stock, connection.
   function pill(text, mod) {
-    return h('span', { class: 'ads-chip ads-chip--' + mod }, [h('span', { class: 'ads-chip__dot', 'aria-hidden': 'true' }), text]);
+    return h('span', { class: 'camp-chip camp-chip--' + mod }, [h('span', { class: 'camp-chip__dot', 'aria-hidden': 'true' }), text]);
   }
   // Placeholder for a later round: looks like a normal button (ghost, or danger outline for
   // deletes), stays focusable (aria-disabled) and carries a "Coming soon" chip. A click only
@@ -356,72 +356,72 @@
     opts = opts || {};
     return h('button', {
       type: 'button', 'aria-disabled': 'true', 'aria-describedby': opts.describedBy || null,
-      class: 'ads-btn ads-soon ' + (opts.danger ? 'ads-btn--danger-ghost' : 'ads-btn--ghost') + (opts.small ? ' ads-btn--small' : ''),
+      class: 'camp-btn camp-soon ' + (opts.danger ? 'camp-btn--danger-ghost' : 'camp-btn--ghost') + (opts.small ? ' camp-btn--small' : ''),
       onclick: function () { toast(t('soon.toast'), 'info'); }
-    }, [t(labelKey), h('span', { class: 'ads-soon__chip' }, t('soon.chip'))]);
+    }, [t(labelKey), h('span', { class: 'camp-soon__chip' }, t('soon.chip'))]);
   }
   // Plain-language reason of a failed call: api.js errors may carry an i18n key.
   function errText(e) { return e && e.key ? t(e.key, e.vars) : (e && e.message) || ''; }
   function errorState(retry) {
-    return h('div', { class: 'ads-empty', role: 'alert' }, [
-      h('h2', { class: 'ads-h2' }, t('common.errorTitle')), h('p', {}, t('common.errorText')),
-      h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: retry }, t('common.retry'))
+    return h('div', { class: 'camp-empty', role: 'alert' }, [
+      h('h2', { class: 'camp-h2' }, t('common.errorTitle')), h('p', {}, t('common.errorText')),
+      h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: retry }, t('common.retry'))
     ]);
   }
   function pageHead(titleKey, tools) {
-    return h('div', { class: 'ads-pagehead' }, [h('h1', { class: 'ads-h1', tabindex: '-1' }, t(titleKey)), h('div', { class: 'ads-pagehead__tools' }, tools)]);
+    return h('div', { class: 'camp-pagehead' }, [h('h1', { class: 'camp-h1', tabindex: '-1' }, t(titleKey)), h('div', { class: 'camp-pagehead__tools' }, tools)]);
   }
   function chips(keys, current, labelFn, onPick, aria) {
-    return h('div', { class: 'ads-chips', role: 'group', 'aria-label': aria }, keys.map(function (k) {
-      return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(k === current), onclick: function () { onPick(k); } }, labelFn(k));
+    return h('div', { class: 'camp-chips', role: 'group', 'aria-label': aria }, keys.map(function (k) {
+      return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(k === current), onclick: function () { onPick(k); } }, labelFn(k));
     }));
   }
   function field(labelKey, control, hint, id) {
-    return h('div', { class: 'ads-field' }, [
-      h('label', { for: id, class: 'ads-label' }, t(labelKey)), control,
-      hint ? h('p', { class: 'ads-hint', id: id + '-hint' }, hint) : null
+    return h('div', { class: 'camp-field' }, [
+      h('label', { for: id, class: 'camp-label' }, t(labelKey)), control,
+      hint ? h('p', { class: 'camp-hint', id: id + '-hint' }, hint) : null
     ]);
   }
   function select(id, opts, value, onchange) {
-    var s = h('select', { id: id, class: 'ads-input', onchange: function () { onchange(s.value); } },
+    var s = h('select', { id: id, class: 'camp-input', onchange: function () { onchange(s.value); } },
       opts.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
     s.value = value;
     return s;
   }
   function kv(rows) {
-    var dl = h('dl', { class: 'ads-kv' });
+    var dl = h('dl', { class: 'camp-kv' });
     rows.forEach(function (r) { dl.appendChild(h('dt', {}, r[0])); dl.appendChild(h('dd', {}, r[1])); });
     return dl;
   }
   // Radio buttons in a fieldset. options: [[value, label key, description key or null]].
   function radioGroup(name, legendKey, options, value, onPick) {
-    return h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t(legendKey))].concat(options.map(function (o) {
+    return h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t(legendKey))].concat(options.map(function (o) {
       var id = name + '-' + o[0];
       var r = h('input', { type: 'radio', name: name, id: id, value: o[0], checked: o[0] === value });
       r.addEventListener('change', function () { onPick(o[0]); });
-      return h('label', { class: 'ads-option', for: id }, [r, h('span', {}, [h('strong', {}, t(o[1])), o[2] ? h('span', { class: 'ads-sub' }, t(o[2])) : null])]);
+      return h('label', { class: 'camp-option', for: id }, [r, h('span', {}, [h('strong', {}, t(o[1])), o[2] ? h('span', { class: 'camp-sub' }, t(o[2])) : null])]);
     })));
   }
 
   // Highlights risky words and says why. Returns a node; call update(text).
   function riskBox() {
-    var box = h('div', { class: 'ads-risk', 'aria-live': 'polite' });
+    var box = h('div', { class: 'camp-risk', 'aria-live': 'polite' });
     box.update = function (text) {
       var risks = api.findRisks(text), html = '', pos = 0, used = [];
       risks.forEach(function (r) {
         if (r.start < pos) return;
-        html += esc(text.slice(pos, r.start)) + '<mark class="ads-mark">' + esc(text.slice(r.start, r.end)) + '</mark>';
+        html += esc(text.slice(pos, r.start)) + '<mark class="camp-mark">' + esc(text.slice(r.start, r.end)) + '</mark>';
         pos = r.end; used.push(r);
       });
       html += esc(text.slice(pos));
       box.innerHTML = '';
       box.dataset.count = String(used.length);
-      if (!used.length) { box.appendChild(h('p', { class: 'ads-risk__ok' }, t('policy.ok'))); return; }
-      box.appendChild(h('p', { class: 'ads-risk__title' }, t('policy.found', { n: used.length })));
-      var txt = h('p', { class: 'ads-risk__text' }); txt.innerHTML = html;
+      if (!used.length) { box.appendChild(h('p', { class: 'camp-risk__ok' }, t('policy.ok'))); return; }
+      box.appendChild(h('p', { class: 'camp-risk__title' }, t('policy.found', { n: used.length })));
+      var txt = h('p', { class: 'camp-risk__text' }); txt.innerHTML = html;
       box.appendChild(txt);
-      var ul = h('ul', { class: 'ads-risk__list' });
-      used.forEach(function (r) { ul.appendChild(h('li', {}, [h('mark', { class: 'ads-mark' }, r.word), ' - ', r[AdsI18n.lang()] || r.en])); });
+      var ul = h('ul', { class: 'camp-risk__list' });
+      used.forEach(function (r) { ul.appendChild(h('li', {}, [h('mark', { class: 'camp-mark' }, r.word), ' - ', r[AdsI18n.lang()] || r.en])); });
       box.appendChild(ul);
     };
     box.update('');
@@ -442,7 +442,7 @@
     var L = 52, R = 48, T = 14, B = 30, MIN_W = 300, MIN_H = 200;
     var maxS = niceMax(Math.max.apply(null, series.map(function (s) { return s.spend; })));
     var maxM = niceMax(Math.max.apply(null, series.map(function (s) { return s.messages; })));
-    var wrap = h('div', { class: 'ads-chart', tabindex: '0', role: 'region', 'aria-label': t('dash.chartAria') });
+    var wrap = h('div', { class: 'camp-chart', tabindex: '0', role: 'region', 'aria-label': t('dash.chartAria') });
     var drawn = '', shown = false;
     function draw(W, H) {
       var iw = W - L - R, ih = H - T - B;
@@ -452,13 +452,13 @@
       for (var i = 0; i <= 4; i++) {
         var gy = T + ih - i * ih / 4;
         g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#ddd8cf"/>' +
-          '<text x="' + (L - 6) + '" y="' + (gy + 4) + '" text-anchor="end" class="ads-chart__tick">' + Math.round(maxS * i / 4 * 10) / 10 + '</text>' +
-          '<text x="' + (W - R + 6) + '" y="' + (gy + 4) + '" class="ads-chart__tick">' + Math.round(maxM * i / 4 * 10) / 10 + '</text>';
+          '<text x="' + (L - 6) + '" y="' + (gy + 4) + '" text-anchor="end" class="camp-chart__tick">' + Math.round(maxS * i / 4 * 10) / 10 + '</text>' +
+          '<text x="' + (W - R + 6) + '" y="' + (gy + 4) + '" class="camp-chart__tick">' + Math.round(maxM * i / 4 * 10) / 10 + '</text>';
       }
       var pS = series.map(function (s, k) { return x(k).toFixed(1) + ',' + y(s.spend, maxS).toFixed(1); }).join(' ');
       var pM = series.map(function (s, k) { return x(k).toFixed(1) + ',' + y(s.messages, maxM).toFixed(1); }).join(' ');
       var xl = [0, Math.floor((series.length - 1) / 2), series.length - 1].map(function (k, n) {
-        return '<text x="' + x(k) + '" y="' + (H - 8) + '" text-anchor="' + (n === 0 ? 'start' : n === 2 ? 'end' : 'middle') + '" class="ads-chart__tick">' + esc(fmtDate(series[k].date)) + '</text>';
+        return '<text x="' + x(k) + '" y="' + (H - 8) + '" text-anchor="' + (n === 0 ? 'start' : n === 2 ? 'end' : 'middle') + '" class="camp-chart__tick">' + esc(fmtDate(series[k].date)) + '</text>';
       }).join('');
       var dots = series.length <= 31 ? series.map(function (s, k) {
         return '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(s.spend, maxS).toFixed(1) + '" r="2.5" fill="#b8420a"><title>' + esc(fmtDate(s.date) + ': ' + money(s.spend) + ', ' + s.messages) + '</title></circle>';
@@ -484,15 +484,15 @@
       // First drawing right after the dashboard is on the page (the observer waits for the next painted
       // frame, which a background tab may not get); a view replaced meanwhile stops observing.
       setTimeout(function () { if (document.contains(wrap)) fit(); else ro.disconnect(); }, 0);
-    } else { wrap.classList.add('ads-chart--static'); draw(640, 240); } // old browsers: the former fixed drawing, scaled
-    var legend = h('p', { class: 'ads-chart__legend' }, [
-      h('span', { class: 'ads-key ads-key--spend' }, t('dash.spendAxis')), h('span', { class: 'ads-key ads-key--msg' }, t('dash.msgAxis'))
+    } else { wrap.classList.add('camp-chart--static'); draw(640, 240); } // old browsers: the former fixed drawing, scaled
+    var legend = h('p', { class: 'camp-chart__legend' }, [
+      h('span', { class: 'camp-key camp-key--spend' }, t('dash.spendAxis')), h('span', { class: 'camp-key camp-key--msg' }, t('dash.msgAxis'))
     ]);
-    var table = h('table', { class: 'ads-table' }, [
+    var table = h('table', { class: 'camp-table' }, [
       h('thead', {}, h('tr', {}, [h('th', { scope: 'col' }, t('common.date')), h('th', { scope: 'col' }, t('col.spend')), h('th', { scope: 'col' }, t('col.messages'))])),
       h('tbody', {}, series.map(function (s) { return h('tr', {}, [h('td', {}, fmtDate(s.date)), h('td', {}, money(s.spend)), h('td', {}, num(s.messages))]); }))
     ]);
-    return h('div', { class: 'ads-chartbox' }, [legend, wrap, h('details', { class: 'ads-details' }, [h('summary', {}, t('dash.viewTable')), h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('dash.viewTable') }, table)])]);
+    return h('div', { class: 'camp-chartbox' }, [legend, wrap, h('details', { class: 'camp-details' }, [h('summary', {}, t('dash.viewTable')), h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('dash.viewTable') }, table)])]);
   }
   // Spend per campaign in the chosen period: thin horizontal bars, biggest first, the values as text
   // beside them (the bars only show the size). More than BARS_MAX campaigns: the rest is one "Other" row.
@@ -501,20 +501,20 @@
   var DASH_CAMPAIGNS = 5; // owner, 17 Nov 2026: the Dashboard shows the 5 biggest campaigns (bars and table)
   function spendBars(rows) {
     var list = rows.filter(function (c) { return c.spend > 0; }).sort(function (a, b) { return b.spend - a.spend; });
-    if (!list.length) return h('p', { class: 'ads-note' }, t('dash.noSpend'));
+    if (!list.length) return h('p', { class: 'camp-note' }, t('dash.noSpend'));
     if (list.length > BARS_MAX) {
       var rest = list.slice(BARS_MAX - 1), add = function (k) { return rest.reduce(function (n, c) { return n + (c[k] || 0); }, 0); };
       list = list.slice(0, BARS_MAX - 1).concat([{ name: t('dash.otherCampaigns', { n: rest.length }), spend: add('spend'), messages: add('messages'), other: true }]);
     }
     var max = Math.max.apply(null, list.map(function (c) { return c.spend; }));
-    return h('ul', { class: 'ads-bars' }, list.map(function (c) {
+    return h('ul', { class: 'camp-bars' }, list.map(function (c) {
       var cpm = c.messages ? c.spend / c.messages : null;
       var facts = t('dash.barFacts', { messages: num(c.messages || 0), cpm: cpm == null ? '-' : money(cpm) });
-      return h('li', { class: 'ads-bars__row' + (c.other ? ' ads-bars__row--other' : ''), title: c.name + ' - ' + money(c.spend) + ' - ' + facts }, [
-        h('span', { class: 'ads-bars__name' }, c.name),
-        h('span', { class: 'ads-bars__value' }, money(c.spend)),
-        h('span', { class: 'ads-bars__track', 'aria-hidden': 'true' }, h('span', { class: 'ads-bars__bar', style: 'width:' + Math.max(0.5, c.spend / max * 100).toFixed(1) + '%' })),
-        h('span', { class: 'ads-bars__facts' }, facts)
+      return h('li', { class: 'camp-bars__row' + (c.other ? ' camp-bars__row--other' : ''), title: c.name + ' - ' + money(c.spend) + ' - ' + facts }, [
+        h('span', { class: 'camp-bars__name' }, c.name),
+        h('span', { class: 'camp-bars__value' }, money(c.spend)),
+        h('span', { class: 'camp-bars__track', 'aria-hidden': 'true' }, h('span', { class: 'camp-bars__bar', style: 'width:' + Math.max(0.5, c.spend / max * 100).toFixed(1) + '%' })),
+        h('span', { class: 'camp-bars__facts' }, facts)
       ]);
     }));
   }
@@ -528,13 +528,13 @@
     ['settings', 'nav.settings', false], ['audit', 'nav.audit', false]
   ];
   function buildNav() {
-    var ul = $('#ads-nav-list');
+    var ul = $('#camp-nav-list');
     ul.innerHTML = '';
     NAV.forEach(function (n) {
-      var badge = n[0] === 'messaging' ? [h('span', { class: 'ads-count ads-navbadge', id: 'ads-nav-msg-badge', 'aria-hidden': 'true', hidden: true }),
-        h('span', { class: 'visually-hidden', id: 'ads-nav-msg-sr' })] : null;
-      ul.appendChild(h('li', {}, h('a', { href: '#/' + n[0], class: 'ads-nav__link', 'data-route': n[0] },
-        [t(n[1]), n[2] ? h('span', { class: 'ads-nav__soon' }, t('common.soon')) : null].concat(badge || []))));
+      var badge = n[0] === 'messaging' ? [h('span', { class: 'camp-count camp-navbadge', id: 'camp-nav-msg-badge', 'aria-hidden': 'true', hidden: true }),
+        h('span', { class: 'visually-hidden', id: 'camp-nav-msg-sr' })] : null;
+      ul.appendChild(h('li', {}, h('a', { href: '#/' + n[0], class: 'camp-nav__link', 'data-route': n[0] },
+        [t(n[1]), n[2] ? h('span', { class: 'camp-nav__soon' }, t('common.soon')) : null].concat(badge || []))));
     });
     setMsgBadge(msgUnread);
   }
@@ -543,7 +543,7 @@
   var msgUnread = 0, unreadTimer = null;
   function setMsgBadge(n) {
     msgUnread = n || 0;
-    var b = document.getElementById('ads-nav-msg-badge'), sr = document.getElementById('ads-nav-msg-sr');
+    var b = document.getElementById('camp-nav-msg-badge'), sr = document.getElementById('camp-nav-msg-sr');
     if (!b) return;
     b.hidden = !msgUnread; b.textContent = msgUnread > 99 ? '99+' : String(msgUnread);
     if (sr) sr.textContent = msgUnread ? ', ' + t('msg.unreadConv', { n: msgUnread }) : '';
@@ -558,7 +558,7 @@
     main.innerHTML = '';
     main.appendChild(node);
     document.title = t(titleKey) + ' - ' + t('app.name');
-    if (firstRender === 'focus') { var hd = $('.ads-h1', main); if (hd) hd.focus({ preventScroll: true }); }
+    if (firstRender === 'focus') { var hd = $('.camp-h1', main); if (hd) hd.focus({ preventScroll: true }); }
     firstRender = false;
   }
   function route() {
@@ -566,7 +566,7 @@
     closeDrawer(true);
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     var name = parts[0] || 'dashboard';
-    [].forEach.call(document.querySelectorAll('.ads-nav__link'), function (a) {
+    [].forEach.call(document.querySelectorAll('.camp-nav__link'), function (a) {
       if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     var tok = viewTok;
@@ -589,7 +589,7 @@
     if (name === 'brands') return viewBrands(tok);
     var soon = NAV.filter(function (n) { return n[0] === name && n[2]; })[0];
     if (soon) {
-      return render(h('div', {}, [pageHead(soon[1]), emptyState('soon.title', 'soon.text', h('a', { class: 'ads-btn ads-btn--primary', href: '#/dashboard' }, t('nav.dashboard')))]), soon[1]);
+      return render(h('div', {}, [pageHead(soon[1]), emptyState('soon.title', 'soon.text', h('a', { class: 'camp-btn camp-btn--primary', href: '#/dashboard' }, t('nav.dashboard')))]), soon[1]);
     }
     viewDashboard(tok);
   }
@@ -602,17 +602,17 @@
   function viewDashboard(tok) {
     var body = h('div', {}, skeleton(5));
     var tools = [
-      h('div', { class: 'ads-chips', role: 'group', 'aria-label': t('dash.range') }, [7, 30, 90].map(function (d) {
-        return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(d === dashRange), onclick: function () { dashRange = d; refresh(); } }, t('dash.days', { n: d }));
+      h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('dash.range') }, [7, 30, 90].map(function (d) {
+        return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(d === dashRange), onclick: function () { dashRange = d; refresh(); } }, t('dash.days', { n: d }));
       })),
-      h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { toast(t('dash.refreshed')); refresh(); } }, t('common.refresh'))
+      h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { toast(t('dash.refreshed')); refresh(); } }, t('common.refresh'))
     ];
-    if (liveMode()) tools.push(h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')));
+    if (liveMode()) tools.push(h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')));
     // No visible title and no notes (owner, 16 + 17 Nov 2026): the five numbers sit on the filter line; the title stays
     // for screen readers. At most 5 numbers, 5 campaigns in the bars and the table.
-    var kpiBox = h('ul', { class: 'ads-kpis', 'aria-label': t('nav.dashboard') });
-    render(h('div', {}, [h('h1', { class: 'ads-h1 visually-hidden', tabindex: '-1' }, t('nav.dashboard')),
-      h('div', { class: 'ads-dashhead' }, [kpiBox, h('div', { class: 'ads-pagehead__tools' }, tools)]), body]), 'nav.dashboard');
+    var kpiBox = h('ul', { class: 'camp-kpis', 'aria-label': t('nav.dashboard') });
+    render(h('div', {}, [h('h1', { class: 'camp-h1 visually-hidden', tabindex: '-1' }, t('nav.dashboard')),
+      h('div', { class: 'camp-dashhead' }, [kpiBox, h('div', { class: 'camp-pagehead__tools' }, tools)]), body]), 'nav.dashboard');
     api.getDashboard({ range: dashRange, business: ctx.business, account: ctx.account }).then(function (d) {
       if (stale(tok)) return;
       body.innerHTML = '';
@@ -620,33 +620,33 @@
       var cards = [['col.spend', money(k.spend)], ['dash.reach', num(k.reach)], ['col.messages', num(k.messages)], ['col.cpm', money(k.costPerMessage)], ['dash.active', num(k.activeCampaigns)]];
       kpiBox.innerHTML = '';
       append(kpiBox, cards.map(function (c) {
-        return h('li', { class: 'ads-kpi' }, [h('span', { class: 'ads-kpi__label' }, t(c[0])), h('span', { class: 'ads-kpi__value' }, c[1])]);
+        return h('li', { class: 'camp-kpi' }, [h('span', { class: 'camp-kpi__label' }, t(c[0])), h('span', { class: 'camp-kpi__value' }, c[1])]);
       }));
       var top = d.campaigns.slice().sort(function (a, b) { return (b.spend || 0) - (a.spend || 0); }).slice(0, DASH_CAMPAIGNS);
       // The daily chart and, beside it, where the money went (one row on wide screens, stacked below 1400px).
-      body.appendChild(h('div', { class: 'ads-dashrow' }, [
-        h('section', { class: 'ads-card ads-card--fill', 'aria-labelledby': 'ads-d-chart' }, [h('h2', { class: 'ads-h2', id: 'ads-d-chart' }, t('dash.chartTitle')), lineChart(d.series)]),
-        h('section', { class: 'ads-card', 'aria-labelledby': 'ads-d-bars' }, [h('h2', { class: 'ads-h2', id: 'ads-d-bars' }, t('dash.byCampaign')),
-          h('p', { class: 'ads-chart__legend' }, t('dash.byCampaignNote', { n: dashRange })), spendBars(top)])
+      body.appendChild(h('div', { class: 'camp-dashrow' }, [
+        h('section', { class: 'camp-card camp-card--fill', 'aria-labelledby': 'camp-d-chart' }, [h('h2', { class: 'camp-h2', id: 'camp-d-chart' }, t('dash.chartTitle')), lineChart(d.series)]),
+        h('section', { class: 'camp-card', 'aria-labelledby': 'camp-d-bars' }, [h('h2', { class: 'camp-h2', id: 'camp-d-bars' }, t('dash.byCampaign')),
+          h('p', { class: 'camp-chart__legend' }, t('dash.byCampaignNote', { n: dashRange })), spendBars(top)])
       ]));
       var tbody = h('tbody', {}, top.map(function (c) {
         var cpm = c.messages ? c.spend / c.messages : null;
         return h('tr', {}, [
-          h('td', { 'data-label': t('col.name') }, h('a', { href: '#/campaigns', class: 'ads-link' }, c.name)),
+          h('td', { 'data-label': t('col.name') }, h('a', { href: '#/campaigns', class: 'camp-link' }, c.name)),
           h('td', { 'data-label': t('col.status') }, chip(c.status)),
           h('td', { 'data-label': t('col.spend') }, money(c.spend)), h('td', { 'data-label': t('col.messages') }, num(c.messages)), h('td', { 'data-label': t('col.cpm') }, money(cpm))
         ]);
       }));
-      var tbl = h('table', { class: 'ads-table ads-table--stack' }, [
+      var tbl = h('table', { class: 'camp-table camp-table--stack' }, [
         h('thead', {}, h('tr', {}, ['col.name', 'col.status', 'col.spend', 'col.messages', 'col.cpm'].map(function (c) { return h('th', { scope: 'col' }, t(c)); }))), tbody]);
-      body.appendChild(h('section', { class: 'ads-card', 'aria-labelledby': 'ads-d-camps' }, [
-        h('h2', { class: 'ads-h2', id: 'ads-d-camps' }, t('dash.campaigns')),
-        d.campaigns.length ? h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('dash.campaigns') }, tbl) : h('p', {}, t('dash.noCampaigns'))
+      body.appendChild(h('section', { class: 'camp-card', 'aria-labelledby': 'camp-d-camps' }, [
+        h('h2', { class: 'camp-h2', id: 'camp-d-camps' }, t('dash.campaigns')),
+        d.campaigns.length ? h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('dash.campaigns') }, tbl) : h('p', {}, t('dash.noCampaigns'))
       ]));
-      body.appendChild(h('section', { class: 'ads-card', 'aria-labelledby': 'ads-d-alerts' }, [
-        h('h2', { class: 'ads-h2', id: 'ads-d-alerts' }, t('dash.alerts')),
-        d.alerts.length ? h('ul', { class: 'ads-alerts' }, d.alerts.map(function (a) {
-          return h('li', { class: 'ads-alert ads-alert--' + a.level }, [h('strong', {}, t('alert.' + a.level) + ': '), a[AdsI18n.lang()] || a.en]);
+      body.appendChild(h('section', { class: 'camp-card', 'aria-labelledby': 'camp-d-alerts' }, [
+        h('h2', { class: 'camp-h2', id: 'camp-d-alerts' }, t('dash.alerts')),
+        d.alerts.length ? h('ul', { class: 'camp-alerts' }, d.alerts.map(function (a) {
+          return h('li', { class: 'camp-alert camp-alert--' + a.level }, [h('strong', {}, t('alert.' + a.level) + ': '), a[AdsI18n.lang()] || a.en]);
         })) : h('p', {}, t('dash.noAlerts'))
       ]));
     }).catch(function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(refresh)); } });
@@ -660,8 +660,8 @@
 
   function viewCampaigns(tok) {
     var body = h('div', {}, skeleton(4));
-    var search = h('input', { type: 'search', id: 'ads-c-q', class: 'ads-input', value: campQuery, placeholder: t('camp.search'), 'aria-label': t('camp.search') });
-    var acct = select('ads-c-acct', [['all', t('common.allAccounts')]].concat(accounts(ctx.business).map(function (a) { return [a.id, a.name]; })), campAccount, function (v) { campAccount = v; load(); });
+    var search = h('input', { type: 'search', id: 'camp-c-q', class: 'camp-input', value: campQuery, placeholder: t('camp.search'), 'aria-label': t('camp.search') });
+    var acct = select('camp-c-acct', [['all', t('common.allAccounts')]].concat(accounts(ctx.business).map(function (a) { return [a.id, a.name]; })), campAccount, function (v) { campAccount = v; load(); });
     acct.setAttribute('aria-label', t('top.account'));
     var chipsBox = h('div', {});
     function drawChips() {
@@ -671,40 +671,40 @@
     drawChips();
     search.addEventListener('input', function () { campQuery = search.value; load(); });
     render(h('div', {}, [
-      pageHead('nav.campaigns', [h('a', { class: 'ads-btn ads-btn--primary', href: '#/campaigns/new', onclick: function () { wizard = null; } }, t('camp.new'))]),
-      h('div', { class: 'ads-filters' }, [chipsBox, h('div', { class: 'ads-filters__row' }, [acct, search])]), body]), 'nav.campaigns');
+      pageHead('nav.campaigns', [h('a', { class: 'camp-btn camp-btn--primary', href: '#/campaigns/new', onclick: function () { wizard = null; } }, t('camp.new'))]),
+      h('div', { class: 'camp-filters' }, [chipsBox, h('div', { class: 'camp-filters__row' }, [acct, search])]), body]), 'nav.campaigns');
 
     function load() {
       api.listCampaigns({ business: ctx.business, account: campAccount, status: campFilter, q: campQuery }).then(function (rows) {
         if (stale(tok)) return;
         body.innerHTML = '';
         if (!rows.length) { body.appendChild(emptyState('camp.emptyTitle', 'camp.emptyText')); return; }
-        var tbl = h('table', { class: 'ads-table ads-table--stack' }, [
+        var tbl = h('table', { class: 'camp-table camp-table--stack' }, [
           h('thead', {}, h('tr', {}, ['col.name', 'col.status', 'col.budget', 'col.spend', 'col.messages', 'col.cpm', 'col.actions'].map(function (c) { return h('th', { scope: 'col' }, t(c)); }))),
           h('tbody', {}, rows.map(row))]);
-        body.appendChild(h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('nav.campaigns') }, tbl));
+        body.appendChild(h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('nav.campaigns') }, tbl));
         // The mock "Meta review" finishes after 15 s: poll while any row is in review.
         clearTimeout(viewTimer);
         if (rows.some(function (r) { return r.status === 'in_review'; })) viewTimer = setTimeout(function () { if (!stale(tok)) load(); }, 4000);
       }).catch(function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(load)); } });
     }
-    function act(label, fn, kind) { return h('button', { type: 'button', class: 'ads-btn ads-btn--small ' + (kind || 'ads-btn--ghost'), onclick: fn }, label); }
+    function act(label, fn, kind) { return h('button', { type: 'button', class: 'camp-btn camp-btn--small ' + (kind || 'camp-btn--ghost'), onclick: fn }, label); }
     function row(c) {
       var cpm = c.messages ? c.spend / c.messages : null, a = [];
       if (c.status === 'active') a.push(act(t('act.pause'), function () { move(c, 'paused'); }));
       if (c.status === 'draft') a.push(act(t('act.toPaused'), function () { move(c, 'paused'); }));
       if (c.status === 'rejected') a.push(act(t('act.toPaused'), function () { move(c, 'paused'); }));
-      if (c.status === 'paused') a.push(act(t('act.switchOn'), function () { switchOn(c); }, 'ads-btn--primary'));
+      if (c.status === 'paused') a.push(act(t('act.switchOn'), function () { switchOn(c); }, 'camp-btn--primary'));
       if (c.status === 'paused' || c.status === 'active') a.push(act(t('act.end'), function () { endIt(c); }));
       a.push(act(t('act.duplicate'), function () { api.duplicateCampaign(c.id).then(function () { toast(t('toast.duplicated')); load(); }).catch(fail); }));
       a.push(act(t('act.results'), function () { showResults(c); }));
       return h('tr', {}, [
-        h('td', { 'data-label': t('col.name') }, [h('strong', {}, c.name), h('span', { class: 'ads-sub' }, accountName(c.accountId) + ' - ' + t('goal.' + c.goal)),
-          c.status === 'rejected' && c.rejectReason ? h('span', { class: 'ads-sub ads-sub--act' }, c.rejectReason) : null]),
+        h('td', { 'data-label': t('col.name') }, [h('strong', {}, c.name), h('span', { class: 'camp-sub' }, accountName(c.accountId) + ' - ' + t('goal.' + c.goal)),
+          c.status === 'rejected' && c.rejectReason ? h('span', { class: 'camp-sub camp-sub--act' }, c.rejectReason) : null]),
         h('td', { 'data-label': t('col.status') }, chip(c.status)),
-        h('td', { 'data-label': t('col.budget') }, [money(c.dailyBudget) + t('common.perDay'), h('span', { class: 'ads-sub' }, t('camp.totalShort', { total: money(api.total(c)), days: c.days }))]),
+        h('td', { 'data-label': t('col.budget') }, [money(c.dailyBudget) + t('common.perDay'), h('span', { class: 'camp-sub' }, t('camp.totalShort', { total: money(api.total(c)), days: c.days }))]),
         h('td', { 'data-label': t('col.spend') }, money(c.spend)), h('td', { 'data-label': t('col.messages') }, num(c.messages)), h('td', { 'data-label': t('col.cpm') }, money(cpm)),
-        h('td', { 'data-label': t('col.actions'), class: 'ads-actions' }, a)
+        h('td', { 'data-label': t('col.actions'), class: 'camp-actions' }, a)
       ]);
     }
     function fail(e) { toast(t('toast.failed') + ' ' + (e && e.message ? e.message : ''), 'act'); load(); }
@@ -720,17 +720,17 @@
     function switchOn(c) {
       var L = settings.limits, maxName = api.campaignRules.maxName, risks = api.findRisks(c.caption);
       var editing = false, busy = false, changed = false, draft = null, errs = {}, f = {}, btns = {}, closeDlg = null;
-      var input = h('input', { type: 'text', inputmode: 'decimal', id: 'ads-confirm-amt', class: 'ads-input', autocomplete: 'off', 'aria-describedby': 'ads-confirm-hint' });
-      var typeLabel = h('label', { for: 'ads-confirm-amt', class: 'ads-label' }), typeHint = h('p', { class: 'ads-hint', id: 'ads-confirm-hint' });
-      var editBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: startEdit }, t('ced.edit'));
-      var detailBox = h('div', {}), saveStatus = h('p', { class: 'ads-hint ads-hint--warn ads-status', role: 'alert' });
+      var input = h('input', { type: 'text', inputmode: 'decimal', id: 'camp-confirm-amt', class: 'camp-input', autocomplete: 'off', 'aria-describedby': 'camp-confirm-hint' });
+      var typeLabel = h('label', { for: 'camp-confirm-amt', class: 'camp-label' }), typeHint = h('p', { class: 'camp-hint', id: 'camp-confirm-hint' });
+      var editBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: startEdit }, t('ced.edit'));
+      var detailBox = h('div', {}), saveStatus = h('p', { class: 'camp-hint camp-hint--warn camp-status', role: 'alert' });
       var runsBox = h('div', {}, [h('p', { class: 'visually-hidden' }, t('ced.loading')), skeleton(2)]);
       var body = h('div', {}, [
-        h('p', { class: 'ads-warn' }, t('on.warn')),
-        h('section', { class: 'ads-ced', 'aria-labelledby': 'ads-ced-h' }, [
-          h('div', { class: 'ads-ced__head' }, [h('h3', { class: 'ads-h3', id: 'ads-ced-h' }, t('ced.details')), editBtn]), detailBox, saveStatus]),
-        h('section', { class: 'ads-ced', 'aria-labelledby': 'ads-runs-h' }, [h('h3', { class: 'ads-h3', id: 'ads-runs-h' }, t('ced.runs')), runsBox]),
-        risks.length ? h('p', { class: 'ads-warn' }, t('on.risk', { words: risks.map(function (r) { return r.word; }).join(', ') })) : null,
+        h('p', { class: 'camp-warn' }, t('on.warn')),
+        h('section', { class: 'camp-ced', 'aria-labelledby': 'camp-ced-h' }, [
+          h('div', { class: 'camp-ced__head' }, [h('h3', { class: 'camp-h3', id: 'camp-ced-h' }, t('ced.details')), editBtn]), detailBox, saveStatus]),
+        h('section', { class: 'camp-ced', 'aria-labelledby': 'camp-runs-h' }, [h('h3', { class: 'camp-h3', id: 'camp-runs-h' }, t('ced.runs')), runsBox]),
+        risks.length ? h('p', { class: 'camp-warn' }, t('on.risk', { words: risks.map(function (r) { return r.word; }).join(', ') })) : null,
         typeLabel, input, typeHint
       ]);
       drawDetails();
@@ -804,13 +804,13 @@
             [t('wiz.days'), String(c.days)], [t('wiz.start'), fmtDate(c.startDate, true)], [t('wiz.total'), h('strong', {}, money(api.total(c)))]]));
           return;
         }
-        f.name = h('input', { type: 'text', id: 'ads-ced-name', class: 'ads-input', value: draft.name, maxlength: String(maxName), autocomplete: 'off', 'aria-describedby': 'ads-ced-name-err' });
-        f.daily = h('input', { type: 'number', id: 'ads-ced-daily', class: 'ads-input', value: String(draft.dailyBudget), min: String(L.minDailyBudget), max: String(L.maxDailyBudget),
-          step: liveMode() ? '0.01' : '0.5', inputmode: 'decimal', 'aria-describedby': 'ads-ced-limits ads-ced-daily-err ads-ced-total-err' });
-        f.days = h('input', { type: 'number', id: 'ads-ced-days', class: 'ads-input', value: String(draft.days), min: '1', max: String(L.maxDays), step: '1', inputmode: 'numeric',
-          'aria-describedby': 'ads-ced-limits ads-ced-days-err ads-ced-total-err' });
-        f.start = h('input', { type: 'date', id: 'ads-ced-start', class: 'ads-input', value: draft.startDate, min: dayKey(new Date()), 'aria-describedby': 'ads-ced-start-hint ads-ced-start-err' });
-        ['name', 'daily', 'days', 'start', 'total'].forEach(function (k) { f[k + 'Err'] = h('p', { class: 'ads-hint ads-hint--warn ads-status', id: 'ads-ced-' + k + '-err', 'aria-live': 'polite' }); });
+        f.name = h('input', { type: 'text', id: 'camp-ced-name', class: 'camp-input', value: draft.name, maxlength: String(maxName), autocomplete: 'off', 'aria-describedby': 'camp-ced-name-err' });
+        f.daily = h('input', { type: 'number', id: 'camp-ced-daily', class: 'camp-input', value: String(draft.dailyBudget), min: String(L.minDailyBudget), max: String(L.maxDailyBudget),
+          step: liveMode() ? '0.01' : '0.5', inputmode: 'decimal', 'aria-describedby': 'camp-ced-limits camp-ced-daily-err camp-ced-total-err' });
+        f.days = h('input', { type: 'number', id: 'camp-ced-days', class: 'camp-input', value: String(draft.days), min: '1', max: String(L.maxDays), step: '1', inputmode: 'numeric',
+          'aria-describedby': 'camp-ced-limits camp-ced-days-err camp-ced-total-err' });
+        f.start = h('input', { type: 'date', id: 'camp-ced-start', class: 'camp-input', value: draft.startDate, min: dayKey(new Date()), 'aria-describedby': 'camp-ced-start-hint camp-ced-start-err' });
+        ['name', 'daily', 'days', 'start', 'total'].forEach(function (k) { f[k + 'Err'] = h('p', { class: 'camp-hint camp-hint--warn camp-status', id: 'camp-ced-' + k + '-err', 'aria-live': 'polite' }); });
         f.total = h('strong', {}, money(curTotal()));
         f.name.addEventListener('input', function () { draft.name = f.name.value; sync(); });
         f.daily.addEventListener('input', function () { draft.dailyBudget = parseFloat(f.daily.value); sync(); });
@@ -818,14 +818,14 @@
         f.start.addEventListener('input', function () { draft.startDate = f.start.value; sync(); });
         function withErr(el, err) { el.appendChild(err); return el; }
         append(detailBox, [
-          withErr(field('wiz.name', f.name, null, 'ads-ced-name'), f.nameErr),
+          withErr(field('wiz.name', f.name, null, 'camp-ced-name'), f.nameErr),
           kv([[t('wiz.account'), accountName(c.accountId)]]),
-          h('p', { class: 'ads-note', id: 'ads-ced-limits' }, L.maxTotalBudget != null
+          h('p', { class: 'camp-note', id: 'camp-ced-limits' }, L.maxTotalBudget != null
             ? t('wiz.limitsLive', { max: money(L.maxDailyBudget), total: money(L.maxTotalBudget), days: L.maxDays })
             : t('wiz.limits', { min: money(L.minDailyBudget), max: money(L.maxDailyBudget), days: L.maxDays })),
-          h('div', { class: 'ads-row' }, [withErr(field('wiz.daily', f.daily, null, 'ads-ced-daily'), f.dailyErr), withErr(field('wiz.days', f.days, null, 'ads-ced-days'), f.daysErr)]),
-          withErr(field('wiz.start', f.start, t('ced.startHint'), 'ads-ced-start'), f.startErr),
-          h('p', { class: 'ads-total', 'aria-live': 'polite', 'aria-atomic': 'true' }, [t('wiz.total') + ': ', f.total]), f.totalErr
+          h('div', { class: 'camp-row' }, [withErr(field('wiz.daily', f.daily, null, 'camp-ced-daily'), f.dailyErr), withErr(field('wiz.days', f.days, null, 'camp-ced-days'), f.daysErr)]),
+          withErr(field('wiz.start', f.start, t('ced.startHint'), 'camp-ced-start'), f.startErr),
+          h('p', { class: 'camp-total', 'aria-live': 'polite', 'aria-atomic': 'true' }, [t('wiz.total') + ': ', f.total]), f.totalErr
         ]);
       }
       function startEdit() {
@@ -863,31 +863,31 @@
         Promise.all([c.postId ? api.getPost(c.postId).catch(function () { return false; }) : null, api.listProducts(c.business), api.listImages(c.business)])
           .then(function (r) { cacheImages(r[2]); drawRuns(r[0], r[1]); }, function () {
             runsBox.innerHTML = '';
-            runsBox.appendChild(h('p', { class: 'ads-note' }, t('ced.loadFail')));
+            runsBox.appendChild(h('p', { class: 'camp-note' }, t('ced.loadFail')));
           });
       }
       function drawRuns(post, products) {
-        var byId = {}, ids = c.imageIds || [], more = ids.length - RUN_PICS, dl = h('dl', { class: 'ads-runs' });
+        var byId = {}, ids = c.imageIds || [], more = ids.length - RUN_PICS, dl = h('dl', { class: 'camp-runs' });
         products.forEach(function (p) { byId[p.id] = p; });
         dl.appendChild(h('dt', {}, t('ced.post')));
         if (!post) dl.appendChild(h('dd', {}, t(post === false ? 'ced.postGone' : 'ced.noPost')));
         else {
           var pids = post.productIds || [];
           append(dl, [
-            h('dd', { class: 'ads-runs__post' }, [
-              h('span', { class: 'ads-runs__cap' }, clip(post.caption || t('posts.noCaption'), RUN_CAP)),
+            h('dd', { class: 'camp-runs__post' }, [
+              h('span', { class: 'camp-runs__cap' }, clip(post.caption || t('posts.noCaption'), RUN_CAP)),
               chip(post.status),
-              h('a', { class: 'ads-btn ads-btn--ghost ads-btn--small', href: '#/posts/' + post.id, onclick: function (e) {
+              h('a', { class: 'camp-btn camp-btn--ghost camp-btn--small', href: '#/posts/' + post.id, onclick: function (e) {
                 if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window: this window stays
                 e.preventDefault(); closeDlg(null); go('#/posts/' + post.id);
               } }, t('ced.openPost'))
             ]),
             h('dt', {}, t('ced.prods')),
-            h('dd', {}, pids.length ? h('ul', { class: 'ads-runs__prods' }, pids.map(function (pid) { return prodRow(byId[pid]); })) : t('ced.noProds'))
+            h('dd', {}, pids.length ? h('ul', { class: 'camp-runs__prods' }, pids.map(function (pid) { return prodRow(byId[pid]); })) : t('ced.noProds'))
           ]);
         }
-        append(dl, [h('dt', {}, t('ced.pics')), h('dd', {}, ids.length ? h('div', { class: 'ads-imgrow' }, ids.slice(0, RUN_PICS).map(function (x) { return imageEl(x, 'ads-thumb ads-runs__thumb'); })
-          .concat(more > 0 ? h('span', { class: 'ads-runs__more' }, ['+' + more, h('span', { class: 'visually-hidden' }, ' ' + t('pp.img.more'))]) : [])) : t('ced.noPics'))]);
+        append(dl, [h('dt', {}, t('ced.pics')), h('dd', {}, ids.length ? h('div', { class: 'camp-imgrow' }, ids.slice(0, RUN_PICS).map(function (x) { return imageEl(x, 'camp-thumb camp-runs__thumb'); })
+          .concat(more > 0 ? h('span', { class: 'camp-runs__more' }, ['+' + more, h('span', { class: 'visually-hidden' }, ' ' + t('pp.img.more'))]) : [])) : t('ced.noPics'))]);
         runsBox.innerHTML = '';
         runsBox.appendChild(dl);
       }
@@ -900,15 +900,15 @@
       }
       // One product of the post: photo if any, name (display name first), price in lari, stock.
       function prodRow(p) {
-        if (!p) return h('li', { class: 'ads-runs__prod' }, [h('span', { class: 'ads-runs__img', 'aria-hidden': 'true' }), h('span', { class: 'ads-runs__name' }, t('pp.unknown'))]);
+        if (!p) return h('li', { class: 'camp-runs__prod' }, [h('span', { class: 'camp-runs__img', 'aria-hidden': 'true' }), h('span', { class: 'camp-runs__name' }, t('pp.unknown'))]);
         var ph = photoOf(p), meta = [];
         if (p.price != null) meta.push(gel(p.price));
         if (p.quantity === 0) meta.push(pill(t('stock.out'), 'out'));
         else if (p.quantity != null) meta.push(t('pp.qty', { n: qty(p.quantity) }));
-        return h('li', { class: 'ads-runs__prod' }, [
-          ph ? h('img', { class: 'ads-runs__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'ads-runs__img', 'aria-hidden': 'true' }),
-          h('span', { class: 'ads-runs__text' }, [h('span', { class: 'ads-runs__name' }, prodName(p)),
-            meta.length ? h('span', { class: 'ads-runs__meta' }, meta.reduce(function (a, m, k) { return a.concat(k ? [' · ', m] : [m]); }, [])) : null])
+        return h('li', { class: 'camp-runs__prod' }, [
+          ph ? h('img', { class: 'camp-runs__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'camp-runs__img', 'aria-hidden': 'true' }),
+          h('span', { class: 'camp-runs__text' }, [h('span', { class: 'camp-runs__name' }, prodName(p)),
+            meta.length ? h('span', { class: 'camp-runs__meta' }, meta.reduce(function (a, m, k) { return a.concat(k ? [' · ', m] : [m]); }, [])) : null])
         ]);
       }
     }
@@ -917,9 +917,9 @@
       openDialog({ title: t('res.title', { name: c.name }), body: body, wide: true, noCancel: true, actions: [{ label: t('common.close'), value: 'x' }] });
       api.getResults(c.id).then(function (r) {
         body.innerHTML = '';
-        body.appendChild(h('p', { class: 'ads-note' }, t('res.note')));
-        body.appendChild(h('ul', { class: 'ads-kpis ads-kpis--small' }, [['col.spend', money(r.totals.spend)], ['dash.reach', num(r.totals.reach)], ['col.messages', num(r.totals.messages)], ['col.cpm', money(r.totals.costPerMessage)]].map(function (k) {
-          return h('li', { class: 'ads-kpi' }, [h('span', { class: 'ads-kpi__label' }, t(k[0])), h('span', { class: 'ads-kpi__value' }, k[1])]);
+        body.appendChild(h('p', { class: 'camp-note' }, t('res.note')));
+        body.appendChild(h('ul', { class: 'camp-kpis camp-kpis--small' }, [['col.spend', money(r.totals.spend)], ['dash.reach', num(r.totals.reach)], ['col.messages', num(r.totals.messages)], ['col.cpm', money(r.totals.costPerMessage)]].map(function (k) {
+          return h('li', { class: 'camp-kpi' }, [h('span', { class: 'camp-kpi__label' }, t(k[0])), h('span', { class: 'camp-kpi__value' }, k[1])]);
         })));
         if (r.totals.spend === 0) body.appendChild(h('p', {}, t('res.none')));
         else body.appendChild(lineChart(r.series));
@@ -946,7 +946,7 @@
     // A company made in the tool has no ad account yet (connections per company come with ADS-39).
     if (!accounts(ctx.business).length) {
       return render(h('div', {}, [pageHead('wiz.title'), emptyState('co.noAccount.title', 'co.noAccount.text',
-        h('a', { class: 'ads-btn ads-btn--primary', href: '#/settings' }, t('nav.settings')), { name: bizName(ctx.business) })]), 'wiz.title');
+        h('a', { class: 'camp-btn camp-btn--primary', href: '#/settings' }, t('nav.settings')), { name: bizName(ctx.business) })]), 'wiz.title');
     }
     if (!wizard || wizard.business !== ctx.business) wizard = newWizard();
     var w = wizard, L = settings.limits, live = liveMode();
@@ -955,28 +955,28 @@
       if (stale(tok)) return;
       draw(res[0], cacheImages(res[1]));
     }).catch(function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(refresh)); } });
-    render(h('div', {}, [pageHead('wiz.title', [h('a', { class: 'ads-btn ads-btn--ghost', href: '#/campaigns', onclick: function () { wizard = null; } }, t('common.cancel'))]), h('p', { class: 'ads-note' }, currencyNote()), body]), 'wiz.title');
+    render(h('div', {}, [pageHead('wiz.title', [h('a', { class: 'camp-btn camp-btn--ghost', href: '#/campaigns', onclick: function () { wizard = null; } }, t('common.cancel'))]), h('p', { class: 'camp-note' }, currencyNote()), body]), 'wiz.title');
 
     function draw(posts, images) {
       body.innerHTML = '';
       var steps = ['wiz.s1', 'wiz.s2', 'wiz.s3', 'wiz.s4', 'wiz.s5'];
-      body.appendChild(h('ol', { class: 'ads-steps', 'aria-label': t('wiz.steps') }, steps.map(function (s, i) {
-        return h('li', { class: 'ads-steps__item' + (i + 1 === w.step ? ' is-current' : i + 1 < w.step ? ' is-done' : ''), 'aria-current': i + 1 === w.step ? 'step' : null },
-          [h('span', { class: 'ads-steps__n' }, String(i + 1)), h('span', { class: 'ads-steps__label' }, t(s))]);
+      body.appendChild(h('ol', { class: 'camp-steps', 'aria-label': t('wiz.steps') }, steps.map(function (s, i) {
+        return h('li', { class: 'camp-steps__item' + (i + 1 === w.step ? ' is-current' : i + 1 < w.step ? ' is-done' : ''), 'aria-current': i + 1 === w.step ? 'step' : null },
+          [h('span', { class: 'camp-steps__n' }, String(i + 1)), h('span', { class: 'camp-steps__label' }, t(s))]);
       })));
-      var errBox = h('div', { class: 'ads-errors', role: 'alert' });
-      var panel = h('section', { class: 'ads-card', 'aria-labelledby': 'ads-w-h' }, h('h2', { class: 'ads-h2', id: 'ads-w-h', tabindex: '-1' }, t('wiz.s' + w.step)));
+      var errBox = h('div', { class: 'camp-errors', role: 'alert' });
+      var panel = h('section', { class: 'camp-card', 'aria-labelledby': 'camp-w-h' }, h('h2', { class: 'camp-h2', id: 'camp-w-h', tabindex: '-1' }, t('wiz.s' + w.step)));
       var steppers = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5 };
       steppers[w.step](panel, errBox);
       body.appendChild(panel); body.appendChild(errBox);
-      var nav = h('div', { class: 'ads-wiznav' }, [
-        w.step > 1 ? h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { w.step--; draw(posts, images); focusHead(); } }, t('common.back')) : h('span'),
-        w.step < 5 ? h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: next }, t('common.next'))
-          : h('button', { type: 'button', class: 'ads-btn ads-btn--primary', id: 'ads-w-create', onclick: create }, t('wiz.create'))
+      var nav = h('div', { class: 'camp-wiznav' }, [
+        w.step > 1 ? h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { w.step--; draw(posts, images); focusHead(); } }, t('common.back')) : h('span'),
+        w.step < 5 ? h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: next }, t('common.next'))
+          : h('button', { type: 'button', class: 'camp-btn camp-btn--primary', id: 'camp-w-create', onclick: create }, t('wiz.create'))
       ]);
       body.appendChild(nav);
 
-      function focusHead() { var e = $('#ads-w-h'); if (e) e.focus(); }
+      function focusHead() { var e = $('#camp-w-h'); if (e) e.focus(); }
       function next() {
         var errs = validate(w.step);
         errBox.innerHTML = '';
@@ -989,15 +989,15 @@
       }
       function validate(step) {
         var e = [];
-        if (step === 1) { if (!w.name.trim()) e.push(['ads-w-name', 'err.name']); if (!w.accountId) e.push(['ads-w-account', 'err.account']); }
-        if (step === 2) { if (!(w.ageMin >= 18 && w.ageMax <= 65 && w.ageMin <= w.ageMax)) e.push(['ads-w-agemin', 'err.age']); }
+        if (step === 1) { if (!w.name.trim()) e.push(['camp-w-name', 'err.name']); if (!w.accountId) e.push(['camp-w-account', 'err.account']); }
+        if (step === 2) { if (!(w.ageMin >= 18 && w.ageMax <= 65 && w.ageMin <= w.ageMax)) e.push(['camp-w-agemin', 'err.age']); }
         if (step === 3) {
-          if (!(w.dailyBudget >= L.minDailyBudget && w.dailyBudget <= L.maxDailyBudget)) e.push(['ads-w-daily', 'err.budget']);
-          if (!(w.days >= 1 && w.days <= L.maxDays && w.days % 1 === 0)) e.push(['ads-w-days', 'err.days']);
-          if (live && w.dailyBudget * w.days > L.maxTotalBudget + 1e-9) e.push(['ads-w-daily', 'err.total', { total: money(L.maxTotalBudget) }]);
+          if (!(w.dailyBudget >= L.minDailyBudget && w.dailyBudget <= L.maxDailyBudget)) e.push(['camp-w-daily', 'err.budget']);
+          if (!(w.days >= 1 && w.days <= L.maxDays && w.days % 1 === 0)) e.push(['camp-w-days', 'err.days']);
+          if (live && w.dailyBudget * w.days > L.maxTotalBudget + 1e-9) e.push(['camp-w-daily', 'err.total', { total: money(L.maxTotalBudget) }]);
         }
-        if (step === 4 && live) { if (!/^\d+_\d+$/.test(w.postObjectId.trim())) e.push(['ads-w-posts', 'err.postObj']); }
-        else if (step === 4) { if (!w.postId && !w.imageIds.length) e.push(['ads-w-post', 'err.creative']); if (!w.caption.trim()) e.push(['ads-w-caption', 'err.caption']); }
+        if (step === 4 && live) { if (!/^\d+_\d+$/.test(w.postObjectId.trim())) e.push(['camp-w-posts', 'err.postObj']); }
+        else if (step === 4) { if (!w.postId && !w.imageIds.length) e.push(['camp-w-post', 'err.creative']); if (!w.caption.trim()) e.push(['camp-w-caption', 'err.caption']); }
         return e;
       }
       // LIVE: the server validates, applies the caps and (while ADS_LIVE is off) only answers with a DRY RUN.
@@ -1017,7 +1017,7 @@
         }).catch(function () { btn.disabled = false; showSrvError({ code: 'network' }); });
       }
       function create() {
-        var btn = $('#ads-w-create'); btn.disabled = true;
+        var btn = $('#camp-w-create'); btn.disabled = true;
         if (live) return createLive(btn);
         api.createCampaign({
           business: ctx.business, accountId: w.accountId, name: w.name.trim(), goal: w.goal, dailyBudget: w.dailyBudget, days: w.days, startDate: w.startDate,
@@ -1028,57 +1028,57 @@
       }
 
       function numInput(id, key, min, max, step) {
-        var i = h('input', { type: 'number', id: id, class: 'ads-input', value: String(w[key]), min: min, max: max, step: step || 1, inputmode: 'decimal' });
+        var i = h('input', { type: 'number', id: id, class: 'camp-input', value: String(w[key]), min: min, max: max, step: step || 1, inputmode: 'decimal' });
         i.addEventListener('input', function () { w[key] = parseFloat(i.value); updateTotal(); });
         return i;
       }
-      function updateTotal() { var n = $('#ads-w-total'); if (n) n.textContent = money((w.dailyBudget || 0) * (w.days || 0)); }
+      function updateTotal() { var n = $('#camp-w-total'); if (n) n.textContent = money((w.dailyBudget || 0) * (w.days || 0)); }
 
       function s1(p) {
-        var name = h('input', { type: 'text', id: 'ads-w-name', class: 'ads-input', value: w.name, maxlength: '80', autocomplete: 'off' });
+        var name = h('input', { type: 'text', id: 'camp-w-name', class: 'camp-input', value: w.name, maxlength: '80', autocomplete: 'off' });
         name.addEventListener('input', function () { w.name = name.value; });
-        p.appendChild(field('wiz.name', name, null, 'ads-w-name'));
-        p.appendChild(field('wiz.account', select('ads-w-account', accounts(ctx.business).map(function (a) { return [a.id, a.name]; }), w.accountId, function (v) { w.accountId = v; }), null, 'ads-w-account'));
-        var fs = h('fieldset', { class: 'ads-fieldset' }, h('legend', { class: 'ads-label' }, t('wiz.goal')));
+        p.appendChild(field('wiz.name', name, null, 'camp-w-name'));
+        p.appendChild(field('wiz.account', select('camp-w-account', accounts(ctx.business).map(function (a) { return [a.id, a.name]; }), w.accountId, function (v) { w.accountId = v; }), null, 'camp-w-account'));
+        var fs = h('fieldset', { class: 'camp-fieldset' }, h('legend', { class: 'camp-label' }, t('wiz.goal')));
         ['messages', 'traffic', 'engagement'].forEach(function (g) {
-          var r = h('input', { type: 'radio', name: 'ads-goal', id: 'ads-goal-' + g, value: g, checked: w.goal === g });
+          var r = h('input', { type: 'radio', name: 'camp-goal', id: 'camp-goal-' + g, value: g, checked: w.goal === g });
           r.addEventListener('change', function () { w.goal = g; });
-          fs.appendChild(h('label', { class: 'ads-option', for: 'ads-goal-' + g }, [r, h('span', {}, [h('strong', {}, t('goal.' + g)), h('span', { class: 'ads-sub' }, t('goal.' + g + '.d'))])]));
+          fs.appendChild(h('label', { class: 'camp-option', for: 'camp-goal-' + g }, [r, h('span', {}, [h('strong', {}, t('goal.' + g)), h('span', { class: 'camp-sub' }, t('goal.' + g + '.d'))])]));
         });
         p.appendChild(fs);
       }
       function s2(p) {
-        p.appendChild(field('wiz.location', select('ads-w-loc', settings.locations.map(function (l) { return [l.id, l[AdsI18n.lang()]]; }), w.location, function (v) { w.location = v; }), null, 'ads-w-loc'));
-        p.appendChild(h('div', { class: 'ads-row' }, [field('wiz.ageMin', numInput('ads-w-agemin', 'ageMin', 18, 65), null, 'ads-w-agemin'), field('wiz.ageMax', numInput('ads-w-agemax', 'ageMax', 18, 65), null, 'ads-w-agemax')]));
-        var fs = h('fieldset', { class: 'ads-fieldset' }, h('legend', { class: 'ads-label' }, t('wiz.gender')));
+        p.appendChild(field('wiz.location', select('camp-w-loc', settings.locations.map(function (l) { return [l.id, l[AdsI18n.lang()]]; }), w.location, function (v) { w.location = v; }), null, 'camp-w-loc'));
+        p.appendChild(h('div', { class: 'camp-row' }, [field('wiz.ageMin', numInput('camp-w-agemin', 'ageMin', 18, 65), null, 'camp-w-agemin'), field('wiz.ageMax', numInput('camp-w-agemax', 'ageMax', 18, 65), null, 'camp-w-agemax')]));
+        var fs = h('fieldset', { class: 'camp-fieldset' }, h('legend', { class: 'camp-label' }, t('wiz.gender')));
         ['all', 'women', 'men'].forEach(function (g) {
-          var r = h('input', { type: 'radio', name: 'ads-gender', id: 'ads-gender-' + g, value: g, checked: w.gender === g });
+          var r = h('input', { type: 'radio', name: 'camp-gender', id: 'camp-gender-' + g, value: g, checked: w.gender === g });
           r.addEventListener('change', function () { w.gender = g; });
-          fs.appendChild(h('label', { class: 'ads-option ads-option--inline', for: 'ads-gender-' + g }, [r, h('span', {}, t('gender.' + g))]));
+          fs.appendChild(h('label', { class: 'camp-option camp-option--inline', for: 'camp-gender-' + g }, [r, h('span', {}, t('gender.' + g))]));
         });
         p.appendChild(fs);
       }
       function s3(p) {
-        p.appendChild(h('p', { class: 'ads-note' }, live
+        p.appendChild(h('p', { class: 'camp-note' }, live
           ? t('wiz.limitsLive', { max: money(L.maxDailyBudget), total: money(L.maxTotalBudget), days: L.maxDays })
           : t('wiz.limits', { min: money(L.minDailyBudget), max: money(L.maxDailyBudget), days: L.maxDays })));
-        p.appendChild(h('div', { class: 'ads-row' }, [
-          field('wiz.daily', numInput('ads-w-daily', 'dailyBudget', L.minDailyBudget, L.maxDailyBudget, live ? 0.01 : 0.5), t('wiz.dailyHint'), 'ads-w-daily'),
-          field('wiz.days', numInput('ads-w-days', 'days', 1, L.maxDays), null, 'ads-w-days')]));
-        var date = h('input', { type: 'date', id: 'ads-w-start', class: 'ads-input', value: w.startDate, min: dayKey(new Date()) });
+        p.appendChild(h('div', { class: 'camp-row' }, [
+          field('wiz.daily', numInput('camp-w-daily', 'dailyBudget', L.minDailyBudget, L.maxDailyBudget, live ? 0.01 : 0.5), t('wiz.dailyHint'), 'camp-w-daily'),
+          field('wiz.days', numInput('camp-w-days', 'days', 1, L.maxDays), null, 'camp-w-days')]));
+        var date = h('input', { type: 'date', id: 'camp-w-start', class: 'camp-input', value: w.startDate, min: dayKey(new Date()) });
         date.addEventListener('input', function () { if (date.value) w.startDate = date.value; });
-        if (!live) p.appendChild(field('wiz.start', date, null, 'ads-w-start')); // live: the server starts it an hour after creation
-        p.appendChild(h('p', { class: 'ads-total' }, [t('wiz.total') + ': ', h('strong', { id: 'ads-w-total' }, money(w.dailyBudget * w.days))]));
+        if (!live) p.appendChild(field('wiz.start', date, null, 'camp-w-start')); // live: the server starts it an hour after creation
+        p.appendChild(h('p', { class: 'camp-total' }, [t('wiz.total') + ': ', h('strong', { id: 'camp-w-total' }, money(w.dailyBudget * w.days))]));
       }
       function s4(p) {
         if (live) {
           // The server builds the ad from an EXISTING Page post, so the post id is the creative.
           // Choose from the Page's published posts; the pasted-id input below stays as a fallback.
           // Both write the same value, w.postObjectId, so ads-create-campaign gets it as before.
-          var po = h('input', { type: 'text', id: 'ads-w-postobj', class: 'ads-input', value: w.postObjectId, autocomplete: 'off', inputmode: 'numeric', 'aria-describedby': 'ads-w-postobj-hint' });
-          var group = h('div', { class: 'ads-postlist', id: 'ads-w-posts', role: 'radiogroup', 'aria-labelledby': 'ads-w-posts-label', tabindex: '-1' });
-          var status = h('div', { class: 'ads-postlist__status', 'aria-live': 'polite' });
-          var more = h('details', { class: 'ads-postlist__paste' }, [h('summary', {}, t('wiz.posts.paste')), field('wiz.postObj', po, t('wiz.postObjHint'), 'ads-w-postobj')]);
+          var po = h('input', { type: 'text', id: 'camp-w-postobj', class: 'camp-input', value: w.postObjectId, autocomplete: 'off', inputmode: 'numeric', 'aria-describedby': 'camp-w-postobj-hint' });
+          var group = h('div', { class: 'camp-postlist', id: 'camp-w-posts', role: 'radiogroup', 'aria-labelledby': 'camp-w-posts-label', tabindex: '-1' });
+          var status = h('div', { class: 'camp-postlist__status', 'aria-live': 'polite' });
+          var more = h('details', { class: 'camp-postlist__paste' }, [h('summary', {}, t('wiz.posts.paste')), field('wiz.postObj', po, t('wiz.postObjHint'), 'camp-w-postobj')]);
           if (w.postObjectId) more.open = true;
           po.addEventListener('input', function () {
             w.postObjectId = po.value;
@@ -1091,53 +1091,53 @@
             group.appendChild(skeleton(3));
             api.listPagePosts(w.business).then(function (list) {
               group.innerHTML = ''; status.innerHTML = '';
-              if (!list.length) { status.appendChild(h('p', { class: 'ads-note' }, t('wiz.posts.empty'))); more.open = true; return; }
+              if (!list.length) { status.appendChild(h('p', { class: 'camp-note' }, t('wiz.posts.empty'))); more.open = true; return; }
               list.forEach(function (x, i) {
                 var first = String(x.message || '').split(/\r?\n/)[0].trim() || t('wiz.posts.noText');
-                var rid = 'ads-w-post-' + i;
-                var r = h('input', { type: 'radio', name: 'ads-w-post-pick', id: rid, value: x.id, checked: w.postObjectId.trim() === x.id, 'aria-labelledby': rid + '-msg', 'aria-describedby': rid + '-date' });
+                var rid = 'camp-w-post-' + i;
+                var r = h('input', { type: 'radio', name: 'camp-w-post-pick', id: rid, value: x.id, checked: w.postObjectId.trim() === x.id, 'aria-labelledby': rid + '-msg', 'aria-describedby': rid + '-date' });
                 r.addEventListener('change', function () { w.postObjectId = x.id; po.value = x.id; });
-                group.appendChild(h('label', { class: 'ads-option ads-postpick', for: rid }, [
+                group.appendChild(h('label', { class: 'camp-option camp-postpick', for: rid }, [
                   r,
-                  x.picture ? h('img', { class: 'ads-postpick__img', src: x.picture, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ads-postpick__img', 'aria-hidden': 'true' }),
-                  h('span', { class: 'ads-postpick__text' }, [
-                    h('span', { class: 'ads-postpick__msg', id: rid + '-msg' }, first),
-                    h('span', { class: 'ads-postpick__date', id: rid + '-date' }, x.created_time ? fmtDate(x.created_time, true) : '')
+                  x.picture ? h('img', { class: 'camp-postpick__img', src: x.picture, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'camp-postpick__img', 'aria-hidden': 'true' }),
+                  h('span', { class: 'camp-postpick__text' }, [
+                    h('span', { class: 'camp-postpick__msg', id: rid + '-msg' }, first),
+                    h('span', { class: 'camp-postpick__date', id: rid + '-date' }, x.created_time ? fmtDate(x.created_time, true) : '')
                   ])
                 ]));
               });
             }).catch(function (err) {
               group.innerHTML = ''; status.innerHTML = '';
               more.open = true;
-              status.appendChild(h('div', { class: 'ads-warn', role: 'alert' }, [
+              status.appendChild(h('div', { class: 'camp-warn', role: 'alert' }, [
                 h('p', {}, companyErrText(err && err.code) || (err && err.message) || t('wiz.posts.error')),
-                h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: load }, t('wiz.posts.retry'))
+                h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: load }, t('wiz.posts.retry'))
               ]));
             });
           }
-          p.appendChild(h('div', { class: 'ads-field' }, [h('span', { class: 'ads-label', id: 'ads-w-posts-label' }, t('wiz.posts.label')), group, status]));
+          p.appendChild(h('div', { class: 'camp-field' }, [h('span', { class: 'camp-label', id: 'camp-w-posts-label' }, t('wiz.posts.label')), group, status]));
           p.appendChild(more);
           load();
           return;
         }
         var risk = riskBox();
-        var cap = h('textarea', { id: 'ads-w-caption', class: 'ads-input ads-textarea', rows: '4' }, w.caption);
+        var cap = h('textarea', { id: 'camp-w-caption', class: 'camp-input camp-textarea', rows: '4' }, w.caption);
         cap.addEventListener('input', function () { w.caption = cap.value; risk.update(cap.value); });
         var eligible = posts.filter(function (x) { return ['approved', 'scheduled', 'published'].indexOf(x.status) !== -1; });
-        var postSel = select('ads-w-post', [['', t('wiz.noPost')]].concat(eligible.map(function (x) { return [x.id, x.caption.slice(0, 50) + ' (' + t('status.' + x.status) + ')']; })), w.postId, function (v) {
+        var postSel = select('camp-w-post', [['', t('wiz.noPost')]].concat(eligible.map(function (x) { return [x.id, x.caption.slice(0, 50) + ' (' + t('status.' + x.status) + ')']; })), w.postId, function (v) {
           w.postId = v;
           var chosen = eligible.filter(function (x) { return x.id === v; })[0];
           if (chosen) { w.caption = chosen.caption; cap.value = chosen.caption; risk.update(chosen.caption); if (chosen.imageIds && chosen.imageIds.length) { w.imageIds = chosen.imageIds.slice(); draw(posts, images); } }
         });
-        p.appendChild(field('wiz.post', postSel, t('wiz.postHint'), 'ads-w-post'));
-        var fs = h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('wiz.images')), h('div', { class: 'ads-imggrid' }, images.map(function (im) {
-          var cb = h('input', { type: 'checkbox', id: 'ads-wimg-' + im.id, checked: w.imageIds.indexOf(im.id) !== -1 });
+        p.appendChild(field('wiz.post', postSel, t('wiz.postHint'), 'camp-w-post'));
+        var fs = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('wiz.images')), h('div', { class: 'camp-imggrid' }, images.map(function (im) {
+          var cb = h('input', { type: 'checkbox', id: 'camp-wimg-' + im.id, checked: w.imageIds.indexOf(im.id) !== -1 });
           cb.addEventListener('change', function () { w.imageIds = cb.checked ? w.imageIds.concat(im.id) : w.imageIds.filter(function (x) { return x !== im.id; }); });
-          return h('label', { class: 'ads-imgpick', for: 'ads-wimg-' + im.id }, [cb, imageEl(im.id, 'ads-imgpick__img'), h('span', { class: 'ads-imgpick__cap' }, lname(im, 'title'))]);
+          return h('label', { class: 'camp-imgpick', for: 'camp-wimg-' + im.id }, [cb, imageEl(im.id, 'camp-imgpick__img'), h('span', { class: 'camp-imgpick__cap' }, lname(im, 'title'))]);
         }))]);
         p.appendChild(fs);
-        p.appendChild(field('wiz.caption', cap, null, 'ads-w-caption'));
-        p.appendChild(h('h3', { class: 'ads-h3' }, t('policy.title')));
+        p.appendChild(field('wiz.caption', cap, null, 'camp-w-caption'));
+        p.appendChild(h('h3', { class: 'camp-h3' }, t('policy.title')));
         p.appendChild(risk); risk.update(w.caption);
       }
       function s5(p) {
@@ -1147,13 +1147,13 @@
             [t('wiz.location'), locName('georgia')], [t('wiz.age'), w.ageMin + ' - ' + w.ageMax],
             [t('wiz.daily'), money(w.dailyBudget)], [t('wiz.days'), String(w.days)], [t('wiz.postObj'), w.postObjectId.trim()]
           ]));
-          p.appendChild(h('p', { class: 'ads-total' }, [t('wiz.totalCost') + ': ', h('strong', {}, money(w.dailyBudget * w.days))]));
-          p.appendChild(h('p', { class: 'ads-note' }, t('wiz.liveNote')));
-          p.appendChild(h('p', { class: 'ads-note' }, t('wiz.pausedNote')));
+          p.appendChild(h('p', { class: 'camp-total' }, [t('wiz.totalCost') + ': ', h('strong', {}, money(w.dailyBudget * w.days))]));
+          p.appendChild(h('p', { class: 'camp-note' }, t('wiz.liveNote')));
+          p.appendChild(h('p', { class: 'camp-note' }, t('wiz.pausedNote')));
           return;
         }
         var acc = accountName(w.accountId), total = w.dailyBudget * w.days, risks = api.findRisks(w.caption);
-        var imgs = h('div', { class: 'ads-imgrow' }, w.imageIds.map(function (i) { return imageEl(i, 'ads-thumb'); }));
+        var imgs = h('div', { class: 'camp-imgrow' }, w.imageIds.map(function (i) { return imageEl(i, 'camp-thumb'); }));
         p.appendChild(kv([
           [t('wiz.name'), w.name], [t('wiz.account'), acc], [t('wiz.goal'), t('goal.' + w.goal)],
           [t('wiz.location'), locName(w.location)], [t('wiz.age'), w.ageMin + ' - ' + w.ageMax], [t('wiz.gender'), t('gender.' + w.gender)],
@@ -1161,11 +1161,11 @@
           [t('wiz.post'), w.postId ? (posts.filter(function (x) { return x.id === w.postId; })[0] || { caption: w.postId }).caption : t('wiz.noPost')],
           [t('wiz.caption'), w.caption], [t('wiz.images'), w.imageIds.length ? imgs : t('common.noImage')]
         ]));
-        p.appendChild(h('p', { class: 'ads-total' }, [t('wiz.totalCost') + ': ', h('strong', {}, money(total))]));
-        p.appendChild(h('h3', { class: 'ads-h3' }, t('policy.title')));
+        p.appendChild(h('p', { class: 'camp-total' }, [t('wiz.totalCost') + ': ', h('strong', {}, money(total))]));
+        p.appendChild(h('h3', { class: 'camp-h3' }, t('policy.title')));
         var rb = riskBox(); rb.update(w.caption); p.appendChild(rb);
-        if (risks.length) p.appendChild(h('p', { class: 'ads-warn' }, t('wiz.riskWarn')));
-        p.appendChild(h('p', { class: 'ads-note' }, t('wiz.pausedNote')));
+        if (risks.length) p.appendChild(h('p', { class: 'camp-warn' }, t('wiz.riskWarn')));
+        p.appendChild(h('p', { class: 'camp-note' }, t('wiz.pausedNote')));
       }
     }
   }
@@ -1184,11 +1184,11 @@
       chipsBox.appendChild(chips(['all'].concat(POST_STATUSES), postsFilter, function (k) { return k === 'all' ? t('common.all') : t('status.' + k); }, function (k) { postsFilter = k; drawChips(); load(); }, t('camp.statusFilter')));
     }
     drawChips();
-    var viewSw = h('div', { class: 'ads-chips', role: 'group', 'aria-label': t('posts.view') }, ['list', 'calendar', 'facebook'].map(function (v) {
-      return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(postsView === v), onclick: function () { postsView = v; refresh(); } }, t('posts.' + v));
+    var viewSw = h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('posts.view') }, ['list', 'calendar', 'facebook'].map(function (v) {
+      return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(postsView === v), onclick: function () { postsView = v; refresh(); } }, t('posts.' + v));
     }));
-    render(h('div', {}, [pageHead('nav.posts', [h('a', { class: 'ads-btn ads-btn--primary', href: '#/posts/new', onclick: function () { composerPrefill = null; } }, t('posts.new'))]),
-      h('div', { class: 'ads-filters' }, [viewSw, chipsBox]), body]), 'nav.posts');
+    render(h('div', {}, [pageHead('nav.posts', [h('a', { class: 'camp-btn camp-btn--primary', href: '#/posts/new', onclick: function () { composerPrefill = null; } }, t('posts.new'))]),
+      h('div', { class: 'camp-filters' }, [viewSw, chipsBox]), body]), 'nav.posts');
 
     chipsBox.hidden = postsView === 'facebook';
     function load() {
@@ -1210,15 +1210,15 @@
       api.listPagePosts(ctx.business).then(function (list) {
         if (stale(tok)) return;
         body.innerHTML = '';
-        body.appendChild(h('p', { class: 'ads-note' }, t('posts.fb.note')));
+        body.appendChild(h('p', { class: 'camp-note' }, t('posts.fb.note')));
         if (!list.length) { body.appendChild(emptyState('posts.fb.emptyTitle', 'posts.fb.emptyText')); return; }
-        body.appendChild(h('ul', { class: 'ads-fbposts' }, list.map(function (x) {
-          return h('li', { class: 'ads-fbpost' }, [
-            x.picture ? h('img', { class: 'ads-fbpost__img', src: x.picture, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ads-fbpost__img ads-img-empty' }, t('common.noImage')),
-            h('div', { class: 'ads-fbpost__body' }, [
-              h('p', { class: 'ads-fbpost__text' }, x.message || t('posts.fb.noText')),
-              h('p', { class: 'ads-sub' }, x.created_time ? fmtDateTime(x.created_time) : ''),
-              x.permalink_url ? h('a', { class: 'ads-btn ads-btn--ghost ads-btn--small', href: x.permalink_url, target: '_blank', rel: 'noopener' }, t('posts.fb.open')) : null
+        body.appendChild(h('ul', { class: 'camp-fbposts' }, list.map(function (x) {
+          return h('li', { class: 'camp-fbpost' }, [
+            x.picture ? h('img', { class: 'camp-fbpost__img', src: x.picture, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'camp-fbpost__img camp-img-empty' }, t('common.noImage')),
+            h('div', { class: 'camp-fbpost__body' }, [
+              h('p', { class: 'camp-fbpost__text' }, x.message || t('posts.fb.noText')),
+              h('p', { class: 'camp-sub' }, x.created_time ? fmtDateTime(x.created_time) : ''),
+              x.permalink_url ? h('a', { class: 'camp-btn camp-btn--ghost camp-btn--small', href: x.permalink_url, target: '_blank', rel: 'noopener' }, t('posts.fb.open')) : null
             ])
           ]);
         })));
@@ -1226,19 +1226,19 @@
         if (stale(tok)) return;
         body.innerHTML = '';
         var why = companyErrText(e && e.code) || (e && e.message) || '';
-        body.appendChild(h('p', { class: 'ads-warn', role: 'alert' }, t('posts.fb.failed') + (why ? ' ' + why : '')));
+        body.appendChild(h('p', { class: 'camp-warn', role: 'alert' }, t('posts.fb.failed') + (why ? ' ' + why : '')));
       });
     }
     function list(posts, products) {
       var byId = {};
       products.forEach(function (x) { byId[x.id] = x; });
-      return h('ul', { class: 'ads-postlist' }, posts.map(function (p) {
+      return h('ul', { class: 'camp-postlist' }, posts.map(function (p) {
         var prods = prodSummary(p.productIds, byId), d = postDate(p);
-        return h('li', { class: 'ads-postrow' }, [
-          imageEl(p.imageIds[0], 'ads-thumb'),
-          h('div', { class: 'ads-postrow__main' }, [
-            h('a', { class: 'ads-link ads-postrow__cap', href: '#/posts/' + p.id, onclick: function () { composerPrefill = null; } }, p.caption || t('posts.noCaption')),
-            h('span', { class: 'ads-sub' }, (prods ? prods + ' - ' : '') + (d ? fmtDateTime(d) : t('posts.noDate')))]),
+        return h('li', { class: 'camp-postrow' }, [
+          imageEl(p.imageIds[0], 'camp-thumb'),
+          h('div', { class: 'camp-postrow__main' }, [
+            h('a', { class: 'camp-link camp-postrow__cap', href: '#/posts/' + p.id, onclick: function () { composerPrefill = null; } }, p.caption || t('posts.noCaption')),
+            h('span', { class: 'camp-sub' }, (prods ? prods + ' - ' : '') + (d ? fmtDateTime(d) : t('posts.noDate')))]),
           chip(p.status)
         ]);
       }));
@@ -1251,30 +1251,30 @@
       var daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
       var byDay = {}, undated = [];
       posts.forEach(function (p) { var d = postDate(p); if (!d) { undated.push(p); return; } var k = dayKey(new Date(d)); (byDay[k] = byDay[k] || []).push(p); });
-      var grid = h('div', { class: 'ads-cal__grid', role: 'grid', 'aria-label': first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) });
-      var wk = h('div', { class: 'ads-cal__week', role: 'row' });
-      for (var i = 0; i < 7; i++) wk.appendChild(h('div', { class: 'ads-cal__dow', role: 'columnheader' }, new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' })));
+      var grid = h('div', { class: 'camp-cal__grid', role: 'grid', 'aria-label': first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) });
+      var wk = h('div', { class: 'camp-cal__week', role: 'row' });
+      for (var i = 0; i < 7; i++) wk.appendChild(h('div', { class: 'camp-cal__dow', role: 'columnheader' }, new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' })));
       grid.appendChild(wk);
       var cells = [];
-      for (var b = 0; b < lead; b++) cells.push(h('div', { class: 'ads-cal__cell ads-cal__cell--blank', role: 'gridcell' }));
+      for (var b = 0; b < lead; b++) cells.push(h('div', { class: 'camp-cal__cell camp-cal__cell--blank', role: 'gridcell' }));
       for (var d = 1; d <= daysIn; d++) {
         var key = dayKey(new Date(first.getFullYear(), first.getMonth(), d));
-        cells.push(h('div', { class: 'ads-cal__cell' + (key === dayKey(now) ? ' is-today' : ''), role: 'gridcell' }, [
-          h('span', { class: 'ads-cal__num' }, String(d)),
-          (byDay[key] || []).map(function (p) { return h('a', { class: 'ads-cal__post ads-cal__post--' + p.status, href: '#/posts/' + p.id, title: t('status.' + p.status) + ': ' + p.caption }, [h('span', { class: 'ads-cal__st' }, t('status.' + p.status)), ' ', p.caption.slice(0, 24)]); })
+        cells.push(h('div', { class: 'camp-cal__cell' + (key === dayKey(now) ? ' is-today' : ''), role: 'gridcell' }, [
+          h('span', { class: 'camp-cal__num' }, String(d)),
+          (byDay[key] || []).map(function (p) { return h('a', { class: 'camp-cal__post camp-cal__post--' + p.status, href: '#/posts/' + p.id, title: t('status.' + p.status) + ': ' + p.caption }, [h('span', { class: 'camp-cal__st' }, t('status.' + p.status)), ' ', p.caption.slice(0, 24)]); })
         ]));
       }
-      for (var r = 0; r < cells.length; r += 7) grid.appendChild(h('div', { class: 'ads-cal__week', role: 'row' }, cells.slice(r, r + 7)));
+      for (var r = 0; r < cells.length; r += 7) grid.appendChild(h('div', { class: 'camp-cal__week', role: 'row' }, cells.slice(r, r + 7)));
       function shift(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); load(); }
       return h('div', {}, [
-        h('div', { class: 'ads-cal__bar' }, [
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { shift(-1); } }, t('cal.prev')),
+        h('div', { class: 'camp-cal__bar' }, [
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { shift(-1); } }, t('cal.prev')),
           h('strong', { 'aria-live': 'polite' }, first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })),
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { calMonth = null; load(); } }, t('cal.today')),
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { shift(1); } }, t('cal.next'))]),
-        h('div', { class: 'ads-cal', tabindex: '0', role: 'region', 'aria-label': t('posts.calendar') }, grid),
-        undated.length ? h('section', { class: 'ads-card' }, [h('h2', { class: 'ads-h2' }, t('cal.undated')), h('ul', {}, undated.map(function (p) {
-          return h('li', {}, [chip(p.status), ' ', h('a', { class: 'ads-link', href: '#/posts/' + p.id }, p.caption)]);
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { calMonth = null; load(); } }, t('cal.today')),
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { shift(1); } }, t('cal.next'))]),
+        h('div', { class: 'camp-cal', tabindex: '0', role: 'region', 'aria-label': t('posts.calendar') }, grid),
+        undated.length ? h('section', { class: 'camp-card' }, [h('h2', { class: 'camp-h2' }, t('cal.undated')), h('ul', {}, undated.map(function (p) {
+          return h('li', {}, [chip(p.status), ' ', h('a', { class: 'camp-link', href: '#/posts/' + p.id }, p.caption)]);
         }))]) : null
       ]);
     }
@@ -1284,14 +1284,14 @@
   // Facebook-style preview: the first picture ("+N" when the post has more) and the first product.
   function postPreview(p, prods) {
     var biz = bizName(p.business), ids = p.imageIds || [], first = prods[0] || null;
-    return h('div', { class: 'ads-fb' }, [
-      h('div', { class: 'ads-fb__head' }, [h('span', { class: 'ads-fb__avatar', 'aria-hidden': 'true' }, biz.charAt(0)), h('span', {}, [h('strong', {}, biz), h('span', { class: 'ads-sub' }, t('prev.meta'))])]),
-      h('p', { class: 'ads-fb__text' }, p.caption || t('prev.empty')),
-      h('div', { class: 'ads-fb__media' }, [imageEl(ids[0], 'ads-fb__img'),
-        ids.length > 1 ? h('span', { class: 'ads-fb__more' }, ['+' + (ids.length - 1), h('span', { class: 'visually-hidden' }, ' ' + t('pp.img.more'))]) : null]),
-      first ? h('div', { class: 'ads-fb__prod' }, [h('span', {}, prodName(first) + (prods.length > 1 ? ' +' + (prods.length - 1) : '')),
+    return h('div', { class: 'camp-fb' }, [
+      h('div', { class: 'camp-fb__head' }, [h('span', { class: 'camp-fb__avatar', 'aria-hidden': 'true' }, biz.charAt(0)), h('span', {}, [h('strong', {}, biz), h('span', { class: 'camp-sub' }, t('prev.meta'))])]),
+      h('p', { class: 'camp-fb__text' }, p.caption || t('prev.empty')),
+      h('div', { class: 'camp-fb__media' }, [imageEl(ids[0], 'camp-fb__img'),
+        ids.length > 1 ? h('span', { class: 'camp-fb__more' }, ['+' + (ids.length - 1), h('span', { class: 'visually-hidden' }, ' ' + t('pp.img.more'))]) : null]),
+      first ? h('div', { class: 'camp-fb__prod' }, [h('span', {}, prodName(first) + (prods.length > 1 ? ' +' + (prods.length - 1) : '')),
         prods.length === 1 && first.price != null ? h('strong', {}, gel(first.price)) : null]) : null,
-      h('div', { class: 'ads-fb__actions', 'aria-hidden': 'true' }, ['\u{1F44D} ' + t('prev.like'), t('prev.comment'), t('prev.share')])
+      h('div', { class: 'camp-fb__actions', 'aria-hidden': 'true' }, ['\u{1F44D} ' + t('prev.like'), t('prev.comment'), t('prev.share')])
     ]);
   }
 
@@ -1321,18 +1321,18 @@
   var PICK_SHOW = 50;
   function productPicker(post, products, byId, editable, onChange) {
     var max = api.postRules.maxProducts, boxes = [], timer = null, q = null, status = null, list = null, keys = null;
-    var chipList = h('ul', { class: 'ads-pp__chips', 'aria-label': t('pp.chosen') });
-    var none = h('p', { class: 'ads-note ads-pp__none' }, t('pp.none'));
-    var hint = h('p', { class: 'ads-hint', id: 'ads-pp-hint' });
-    var fs = h('fieldset', { class: 'ads-fieldset ads-pp' }, [h('legend', { class: 'ads-label' }, t('pp.label')), none, chipList]);
+    var chipList = h('ul', { class: 'camp-pp__chips', 'aria-label': t('pp.chosen') });
+    var none = h('p', { class: 'camp-note camp-pp__none' }, t('pp.none'));
+    var hint = h('p', { class: 'camp-hint', id: 'camp-pp-hint' });
+    var fs = h('fieldset', { class: 'camp-fieldset camp-pp' }, [h('legend', { class: 'camp-label' }, t('pp.label')), none, chipList]);
     if (editable) {
       // One search text per product: stock, Georgian, English and display names.
       keys = products.map(function (p) { return normName([p.name, p.name_ka, p.name_en, p.displayName, p.nameEn].join('\u0001')); });
-      q = h('input', { type: 'search', id: 'ads-pp-q', class: 'ads-input', placeholder: t('pp.search'), autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'ads-pp-hint', 'aria-controls': 'ads-pp-list' });
-      status = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
-      list = h('ul', { class: 'ads-pp__list', id: 'ads-pp-list', 'aria-label': t('pp.results') });
+      q = h('input', { type: 'search', id: 'camp-pp-q', class: 'camp-input', placeholder: t('pp.search'), autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'camp-pp-hint', 'aria-controls': 'camp-pp-list' });
+      status = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
+      list = h('ul', { class: 'camp-pp__list', id: 'camp-pp-list', 'aria-label': t('pp.results') });
       q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(fill, 120); });
-      append(fs, [hint, h('label', { class: 'visually-hidden', for: 'ads-pp-q' }, t('pp.search')), h('div', { class: 'ads-search' }, q), status, list]);
+      append(fs, [hint, h('label', { class: 'visually-hidden', for: 'camp-pp-q' }, t('pp.search')), h('div', { class: 'camp-search' }, q), status, list]);
     }
     drawChips();
     if (editable) fill();
@@ -1342,9 +1342,9 @@
       chipList.innerHTML = '';
       post.productIds.forEach(function (pid, i) {
         var p = byId[pid], name = p ? prodName(p) : t('pp.unknown');
-        chipList.appendChild(h('li', { class: 'ads-pp__chip' }, [
-          h('span', { class: 'ads-pp__chipname' }, name + (p && p.price != null ? ' — ' + gel(p.price) : '')),
-          editable ? h('button', { type: 'button', class: 'ads-pp__x', 'aria-label': t('pp.remove', { name: name }), onclick: function () { toggle(pid, false); focusAfter(i); } }, '✕') : null
+        chipList.appendChild(h('li', { class: 'camp-pp__chip' }, [
+          h('span', { class: 'camp-pp__chipname' }, name + (p && p.price != null ? ' — ' + gel(p.price) : '')),
+          editable ? h('button', { type: 'button', class: 'camp-pp__x', 'aria-label': t('pp.remove', { name: name }), onclick: function () { toggle(pid, false); focusAfter(i); } }, '✕') : null
         ]));
       });
       none.hidden = !!post.productIds.length;
@@ -1353,7 +1353,7 @@
     }
     // After a chip is removed: the next chip's button, else the search box.
     function focusAfter(i) {
-      var b = chipList.querySelectorAll('.ads-pp__x');
+      var b = chipList.querySelectorAll('.camp-pp__x');
       (b[Math.min(i, b.length - 1)] || q).focus();
     }
     function toggle(pid, on) {
@@ -1379,20 +1379,20 @@
       sync();
     }
     function option(p) {
-      var id = 'ads-pp-' + p.id, ph = photoOf(p), meta = [];
+      var id = 'camp-pp-' + p.id, ph = photoOf(p), meta = [];
       var cb = h('input', { type: 'checkbox', id: id, value: p.id });
       cb.addEventListener('change', function () { toggle(p.id, cb.checked); });
       boxes.push(cb);
       if (p.price != null) meta.push(gel(p.price));
       if (p.quantity === 0) meta.push(pill(t('stock.out'), 'out'));
       else if (p.quantity != null) meta.push(t('pp.qty', { n: qty(p.quantity) }));
-      return h('li', {}, h('label', { class: 'ads-pp__opt', for: id }, [
+      return h('li', {}, h('label', { class: 'camp-pp__opt', for: id }, [
         cb,
-        ph ? h('img', { class: 'ads-pp__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'ads-pp__img', 'aria-hidden': 'true' }),
-        h('span', { class: 'ads-pp__text' }, [
-          h('span', { class: 'ads-pp__name' }, prodName(p)),
-          p.displayName && p.displayName !== p.name ? h('span', { class: 'ads-sub' }, p.name) : null,
-          meta.length ? h('span', { class: 'ads-pp__meta' }, meta.reduce(function (a, m, k) { return a.concat(k ? [' · ', m] : [m]); }, [])) : null
+        ph ? h('img', { class: 'camp-pp__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'camp-pp__img', 'aria-hidden': 'true' }),
+        h('span', { class: 'camp-pp__text' }, [
+          h('span', { class: 'camp-pp__name' }, prodName(p)),
+          p.displayName && p.displayName !== p.name ? h('span', { class: 'camp-sub' }, p.name) : null,
+          meta.length ? h('span', { class: 'camp-pp__meta' }, meta.reduce(function (a, m, k) { return a.concat(k ? [' · ', m] : [m]); }, [])) : null
         ])
       ]));
     }
@@ -1400,9 +1400,9 @@
   // Pictures: checkboxes, at most maxImages; the order of ticking is the order in the post (shown as a number).
   function picturePicker(post, images, editable, onChange) {
     var max = api.postRules.maxImages, boxes = [];
-    var hint = h('p', { class: 'ads-hint', id: 'ads-pi-hint' });
-    var grid = h('div', { class: 'ads-imggrid' });
-    var fs = h('fieldset', { class: 'ads-fieldset', disabled: !editable, 'aria-describedby': 'ads-pi-hint' }, [h('legend', { class: 'ads-label' }, t('wiz.images')), hint, grid]);
+    var hint = h('p', { class: 'camp-hint', id: 'camp-pi-hint' });
+    var grid = h('div', { class: 'camp-imggrid' });
+    var fs = h('fieldset', { class: 'camp-fieldset', disabled: !editable, 'aria-describedby': 'camp-pi-hint' }, [h('legend', { class: 'camp-label' }, t('wiz.images')), hint, grid]);
     function draw() {
       var known = {};
       grid.innerHTML = ''; boxes = [];
@@ -1412,11 +1412,11 @@
       sync();
     }
     function add(id, title) {
-      var cb = h('input', { type: 'checkbox', id: 'ads-pimg-' + id, value: id });
+      var cb = h('input', { type: 'checkbox', id: 'camp-pimg-' + id, value: id });
       cb.addEventListener('change', function () { toggle(id, cb.checked); });
-      var n = h('span', { class: 'ads-imgpick__n', 'aria-hidden': 'true' });
+      var n = h('span', { class: 'camp-imgpick__n', 'aria-hidden': 'true' });
       boxes.push({ cb: cb, n: n });
-      grid.appendChild(h('label', { class: 'ads-imgpick', for: 'ads-pimg-' + id }, [cb, n, imageEl(id, 'ads-imgpick__img'), h('span', { class: 'ads-imgpick__cap' }, title)]));
+      grid.appendChild(h('label', { class: 'camp-imgpick', for: 'camp-pimg-' + id }, [cb, n, imageEl(id, 'camp-imgpick__img'), h('span', { class: 'camp-imgpick__cap' }, title)]));
     }
     function toggle(id, on) {
       var i = post.imageIds.indexOf(id);
@@ -1442,7 +1442,7 @@
   function viewComposer(tok, id) {
     var isNew = id === 'new';
     var body = h('div', {}, skeleton(5));
-    render(h('div', {}, [pageHead('comp.title', [h('a', { class: 'ads-btn ads-btn--ghost', href: '#/posts' }, t('comp.back'))]), body]), 'comp.title');
+    render(h('div', {}, [pageHead('comp.title', [h('a', { class: 'camp-btn camp-btn--ghost', href: '#/posts' }, t('comp.back'))]), body]), 'comp.title');
     Promise.all([isNew ? Promise.resolve(null) : api.getPost(id), api.listProducts(ctx.business), api.listImages(ctx.business)]).then(function (res) {
       if (stale(tok)) return;
       var post = res[0] || Object.assign({ id: null, business: ctx.business, status: 'draft', productIds: [], caption: '', imageIds: [] }, composerPrefill || {});
@@ -1456,28 +1456,28 @@
       var editable = post.status === 'draft', soft = settings.limits.captionSoftLimit;
       var byId = {};
       products.forEach(function (x) { byId[x.id] = x; });
-      var risk = riskBox(), prevBox = h('div', {}), count = h('p', { class: 'ads-hint', id: 'ads-p-count' });
+      var risk = riskBox(), prevBox = h('div', {}), count = h('p', { class: 'camp-hint', id: 'camp-p-count' });
       // Stock products may have no price; prices are lari. The generator lists the chosen products too.
       var prodPick = productPicker(post, products, byId, editable, function () { upd(); if (gen) gen.update(); });
       var imgPick = picturePicker(post, images, editable, upd);
       var gen = editable ? postPictureCard(tok, post, byId, addPictures) : null;
-      var cap = h('textarea', { id: 'ads-p-caption', class: 'ads-input ads-textarea', rows: '6', 'aria-describedby': 'ads-p-count' }, post.caption);
+      var cap = h('textarea', { id: 'camp-p-caption', class: 'camp-input camp-textarea', rows: '6', 'aria-describedby': 'camp-p-count' }, post.caption);
       if (!editable) cap.disabled = true;
       cap.addEventListener('input', function () { post.caption = cap.value; upd(); });
       // Post goal (13 Nov 2026): the goal's Georgian template writes the draft today; the AI writes it later
       // from the goal's description (ADS-08 / plan ADS-45). The goal stays with the post.
-      var goalHint = h('p', { class: 'ads-hint', id: 'ads-p-goal-hint' });
-      var goalSel = select('ads-p-goal', [['', t('comp.goal.none')]].concat(goalsCache.map(function (g) { return [g.id, g.id + ' · ' + goalName(g)]; })), post.goalId || '', function (v) {
+      var goalHint = h('p', { class: 'camp-hint', id: 'camp-p-goal-hint' });
+      var goalSel = select('camp-p-goal', [['', t('comp.goal.none')]].concat(goalsCache.map(function (g) { return [g.id, g.id + ' · ' + goalName(g)]; })), post.goalId || '', function (v) {
         post.goalId = v || null; showGoal(); upd();
       });
       goalSel.disabled = !editable;
-      goalSel.setAttribute('aria-describedby', 'ads-p-goal-hint');
+      goalSel.setAttribute('aria-describedby', 'camp-p-goal-hint');
       function showGoal() {
         var g = goalsCache.filter(function (x) { return x.id === post.goalId; })[0];
         goalHint.textContent = g ? g.description : t('comp.goal.hint');
         tplBtn.textContent = t(g ? 'comp.goal.write' : 'comp.template');
       }
-      var tplBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', disabled: !editable, onclick: function () {
+      var tplBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', disabled: !editable, onclick: function () {
         var chosen = curProducts(), list = chosen.length ? chosen : products.slice(0, 1);
         if (!list.length) { toast(t('comp.noProducts'), 'act'); return; }
         var goal = goalsCache.filter(function (x) { return x.id === post.goalId; })[0];
@@ -1500,23 +1500,23 @@
       function upd() {
         risk.update(post.caption);
         count.textContent = t('comp.count', { n: post.caption.length, max: soft });
-        count.className = 'ads-hint' + (post.caption.length > soft ? ' ads-hint--warn' : '');
+        count.className = 'camp-hint' + (post.caption.length > soft ? ' camp-hint--warn' : '');
         prevBox.innerHTML = ''; prevBox.appendChild(postPreview(post, curProducts()));
       }
       // Dialog with the EXACT content, for Approve / Publish / Schedule.
       function contentDialog(titleKey, confirmKey, withDate) {
         var risks = api.findRisks(post.caption), dt = null, ack = null;
-        var kids = [h('p', { class: 'ads-warn' }, t(titleKey + '.warn')), postPreview(post, curProducts()), h('p', { class: 'ads-total' }, t('comp.cost'))];
+        var kids = [h('p', { class: 'camp-warn' }, t(titleKey + '.warn')), postPreview(post, curProducts()), h('p', { class: 'camp-total' }, t('comp.cost'))];
         if (withDate) {
           var d = new Date(Date.now() + 86400000); d.setHours(10, 0, 0, 0);
           var pad = function (n) { return (n < 10 ? '0' : '') + n; };
           var local = function (x) { return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()) + 'T' + pad(x.getHours()) + ':' + pad(x.getMinutes()); };
-          dt = h('input', { type: 'datetime-local', id: 'ads-p-when', class: 'ads-input', value: local(d), min: local(new Date()) });
-          kids.push(h('label', { class: 'ads-label', for: 'ads-p-when' }, t('comp.when')), dt);
+          dt = h('input', { type: 'datetime-local', id: 'camp-p-when', class: 'camp-input', value: local(d), min: local(new Date()) });
+          kids.push(h('label', { class: 'camp-label', for: 'camp-p-when' }, t('comp.when')), dt);
         }
         if (risks.length) {
-          ack = h('input', { type: 'checkbox', id: 'ads-p-ack' });
-          kids.push(h('p', { class: 'ads-warn' }, t('comp.riskWarn', { words: risks.map(function (r) { return r.word; }).join(', ') })), h('label', { class: 'ads-option ads-option--inline', for: 'ads-p-ack' }, [ack, h('span', {}, t('comp.ack'))]));
+          ack = h('input', { type: 'checkbox', id: 'camp-p-ack' });
+          kids.push(h('p', { class: 'camp-warn' }, t('comp.riskWarn', { words: risks.map(function (r) { return r.word; }).join(', ') })), h('label', { class: 'camp-option camp-option--inline', for: 'camp-p-ack' }, [ack, h('span', {}, t('comp.ack'))]));
         }
         return openDialog({
           title: t(titleKey), body: h('div', {}, kids), wide: true, actions: [{ label: t(confirmKey), value: true, disabled: !!risks.length }],
@@ -1531,32 +1531,32 @@
       function moveTo(to, extra, msg) { return api.movePost(post.id, to, extra).then(function () { toast(t(msg)); go('#/posts/' + post.id); }).catch(fail); }
 
       var actions = [];
-      function btn(label, fn, kind) { actions.push(h('button', { type: 'button', class: 'ads-btn ' + (kind || 'ads-btn--ghost'), onclick: fn }, t(label))); }
+      function btn(label, fn, kind) { actions.push(h('button', { type: 'button', class: 'camp-btn ' + (kind || 'camp-btn--ghost'), onclick: fn }, t(label))); }
       if (post.status === 'draft') {
         btn('comp.save', function () { if (!guard()) return; saveCurrent().then(function (p) { toast(t('toast.saved')); if (!post.id) go('#/posts/' + p.id); else refresh(); }).catch(fail); });
-        btn('comp.send', function () { if (!guard()) return; saveCurrent().then(function (p) { return api.movePost(p.id, 'needs_approval').then(function () { toast(t('toast.post.needs_approval')); go('#/posts/' + p.id); }); }).catch(fail); }, 'ads-btn--primary');
+        btn('comp.send', function () { if (!guard()) return; saveCurrent().then(function (p) { return api.movePost(p.id, 'needs_approval').then(function () { toast(t('toast.post.needs_approval')); go('#/posts/' + p.id); }); }).catch(fail); }, 'camp-btn--primary');
       }
-      if (post.status === 'needs_approval') btn('comp.approve', function () { contentDialog('dlg.approve', 'comp.approve').then(function (r) { if (r) moveTo('approved', null, 'toast.post.approved'); }); }, 'ads-btn--primary');
+      if (post.status === 'needs_approval') btn('comp.approve', function () { contentDialog('dlg.approve', 'comp.approve').then(function (r) { if (r) moveTo('approved', null, 'toast.post.approved'); }); }, 'camp-btn--primary');
       if (post.status === 'approved') btn('comp.schedule', function () { contentDialog('dlg.schedule', 'comp.schedule', true).then(function (r) { if (r) moveTo('scheduled', r, 'toast.post.scheduled'); }); });
-      if (post.status === 'approved' || post.status === 'scheduled') btn('comp.publish', function () { contentDialog('dlg.publish', 'comp.publish').then(function (r) { if (r) moveTo('published', null, 'toast.post.published'); }); }, 'ads-btn--primary');
+      if (post.status === 'approved' || post.status === 'scheduled') btn('comp.publish', function () { contentDialog('dlg.publish', 'comp.publish').then(function (r) { if (r) moveTo('published', null, 'toast.post.published'); }); }, 'camp-btn--primary');
       if (post.status === 'needs_approval' || post.status === 'approved') btn('comp.toDraft', function () { moveTo('draft', null, 'toast.post.draft'); });
       if (post.status === 'scheduled') btn('comp.unschedule', function () { moveTo('approved', null, 'toast.post.approved'); });
       if (post.id && post.status !== 'published') btn('comp.delete', function () {
         confirmDialog({ title: t('del.title'), message: t('del.text'), confirmLabel: t('comp.delete'), danger: true }).then(function (ok) {
           if (ok) api.deletePost(post.id).then(function () { toast(t('toast.deleted')); go('#/posts'); }).catch(fail);
         });
-      }, 'ads-btn--danger-ghost');
+      }, 'camp-btn--danger-ghost');
 
-      var form = h('div', { class: 'ads-card' }, [
+      var form = h('div', { class: 'camp-card' }, [
         h('p', {}, [t('col.status') + ': ', chip(post.status)]),
-        editable ? null : h('p', { class: 'ads-note' }, t('comp.locked')),
+        editable ? null : h('p', { class: 'camp-note' }, t('comp.locked')),
         prodPick, imgPick.el, gen ? gen.el : null,
-        h('div', { class: 'ads-field' }, [h('label', { class: 'ads-label', for: 'ads-p-goal' }, t('comp.goal')), goalSel, goalHint]),
-        h('div', { class: 'ads-field' }, [h('label', { class: 'ads-label', for: 'ads-p-caption' }, t('wiz.caption')), cap, count, tplBtn]),
-        h('h3', { class: 'ads-h3' }, t('policy.title')), risk,
-        h('div', { class: 'ads-btnrow' }, actions)
+        h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: 'camp-p-goal' }, t('comp.goal')), goalSel, goalHint]),
+        h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: 'camp-p-caption' }, t('wiz.caption')), cap, count, tplBtn]),
+        h('h3', { class: 'camp-h3' }, t('policy.title')), risk,
+        h('div', { class: 'camp-btnrow' }, actions)
       ]);
-      body.appendChild(h('div', { class: 'ads-compose' }, [form, h('div', { class: 'ads-card ads-compose__prev', 'aria-label': t('comp.preview') }, [h('h2', { class: 'ads-h2' }, t('comp.preview')), prevBox])]));
+      body.appendChild(h('div', { class: 'camp-compose' }, [form, h('div', { class: 'camp-card camp-compose__prev', 'aria-label': t('comp.preview') }, [h('h2', { class: 'camp-h2' }, t('comp.preview')), prevBox])]));
       upd();
     }
   }
@@ -1601,10 +1601,10 @@
 
   // The card in the composer (drafts only). addPictures(list) puts finished pictures into the post.
   function postPictureCard(tok, post, byId, addPictures) {
-    var card = h('section', { class: 'ads-gen', 'aria-labelledby': 'ads-gen-h' }, h('h3', { class: 'ads-h3 ads-gen__title', id: 'ads-gen-h' }, t('gen.title')));
+    var card = h('section', { class: 'camp-gen', 'aria-labelledby': 'camp-gen-h' }, h('h3', { class: 'camp-h3 camp-gen__title', id: 'camp-gen-h' }, t('gen.title')));
     var out = { el: card, update: function () {} };
-    if (!liveMode()) { card.appendChild(h('p', { class: 'ads-note' }, t('gen.mock'))); return out; }
-    var inner = h('div', {}, h('p', { class: 'ads-note' }, t('gen.loading')));
+    if (!liveMode()) { card.appendChild(h('p', { class: 'camp-note' }, t('gen.mock'))); return out; }
+    var inner = h('div', {}, h('p', { class: 'camp-note' }, t('gen.loading')));
     card.appendChild(inner);
     var ps = null, groups = [], styles = [], ready = false, noMaker = false;
     var prodList, makeBtn, status, promptBox, promptHint, promptLabel;
@@ -1616,7 +1616,7 @@
     }).catch(function (e) {
       if (stale(tok)) return;
       inner.innerHTML = '';
-      inner.appendChild(h('p', { class: 'ads-warn' }, errText(e) || t('common.errorText')));
+      inner.appendChild(h('p', { class: 'camp-warn' }, errText(e) || t('common.errorText')));
     });
     out.update = function () { if (ready) refresh(); };
     return out;
@@ -1624,26 +1624,26 @@
     function build() {
       inner.innerHTML = '';
       if (!ps || !ps.template.trim()) {
-        inner.appendChild(h('p', { class: 'ads-note' }, [t('gen.noTemplate') + ' ', h('a', { class: 'ads-link', href: '#/styles' }, t('gen.toStyles'))]));
+        inner.appendChild(h('p', { class: 'camp-note' }, [t('gen.noTemplate') + ' ', h('a', { class: 'camp-link', href: '#/styles' }, t('gen.toStyles'))]));
         return;
       }
       // One select per group that has active options, in group order; the label is the group's name.
-      var row = h('div', { class: 'ads-row ads-row--3' });
+      var row = h('div', { class: 'camp-row camp-row--3' });
       groups.forEach(function (g, i) {
         var act = styles.filter(function (s) { return s.groupId === g.id && s.active; });
         if (!act.length) return;
         if (!act.some(function (s) { return s.id === genLast.picks[g.id]; })) genLast.picks[g.id] = act[0].id;
-        var id = 'ads-gen-g' + i;
-        row.appendChild(h('div', { class: 'ads-field' }, [h('label', { class: 'ads-label', for: id }, g.name),
+        var id = 'camp-gen-g' + i;
+        row.appendChild(h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: id }, g.name),
           select(id, act.map(function (s) { return [s.id, s.code + ' — ' + s.name]; }), genLast.picks[g.id], function (v) { genLast.picks[g.id] = v; refresh(); })]));
       });
-      var mode = radioGroup('ads-gen-mode', 'gen.text', [['overlay', 'gen.text.overlay', 'gen.text.overlay.d'], ['ai', 'gen.text.ai', 'gen.text.ai.d']],
+      var mode = radioGroup('camp-gen-mode', 'gen.text', [['overlay', 'gen.text.overlay', 'gen.text.overlay.d'], ['ai', 'gen.text.ai', 'gen.text.ai.d']],
         genLast.mode, function (v) { genLast.mode = v; refresh(); });
-      var quality = radioGroup('ads-gen-q', 'aimg.quality', [['standard', 'aimg.q.standard', 'aimg.q.standard.d'], ['high', 'aimg.q.high', 'aimg.q.high.d']],
+      var quality = radioGroup('camp-gen-q', 'aimg.quality', [['standard', 'aimg.q.standard', 'aimg.q.standard.d'], ['high', 'aimg.q.high', 'aimg.q.high.d']],
         genLast.quality, function (v) { genLast.quality = v; });
       // Picture maker (owner D-68): Gemini or ChatGPT; only makers with a working agency key can be chosen.
       genLast.maker = genLast.maker || lastMaker();
-      var makers = makerField('ads-gen-mk', genLast.maker, function (m) { genLast.maker = m; });
+      var makers = makerField('camp-gen-mk', genLast.maker, function (m) { genLast.maker = m; });
       api.aiImageStatus(post.business).then(function (r) {
         if (stale(tok)) return;
         genLast.maker = makers.setReady(r.makers) || genLast.maker;
@@ -1651,18 +1651,18 @@
         if (noMaker) status.textContent = t('aimg.maker.none');
         refresh();
       }, function () { /* the server answers again when the pictures are made */ });
-      prodList = h('ul', { class: 'ads-gen__prods', 'aria-labelledby': 'ads-gen-prods' });
-      makeBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: run });
-      status = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
-      promptLabel = h('label', { class: 'ads-label', for: 'ads-gen-prompt' });
-      promptBox = h('textarea', { id: 'ads-gen-prompt', class: 'ads-input ads-textarea ads-prompt', rows: '8', readonly: true, spellcheck: 'false', 'aria-describedby': 'ads-gen-prompt-n' });
-      promptHint = h('p', { class: 'ads-hint', id: 'ads-gen-prompt-n' });
+      prodList = h('ul', { class: 'camp-gen__prods', 'aria-labelledby': 'camp-gen-prods' });
+      makeBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: run });
+      status = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
+      promptLabel = h('label', { class: 'camp-label', for: 'camp-gen-prompt' });
+      promptBox = h('textarea', { id: 'camp-gen-prompt', class: 'camp-input camp-textarea camp-prompt', rows: '8', readonly: true, spellcheck: 'false', 'aria-describedby': 'camp-gen-prompt-n' });
+      promptHint = h('p', { class: 'camp-hint', id: 'camp-gen-prompt-n' });
       append(inner, [
-        h('p', { class: 'ads-note' }, t('gen.intro')), row, mode, makers, quality,
-        h('p', { class: 'ads-label', id: 'ads-gen-prods' }, t('gen.prods')), prodList,
-        h('div', { class: 'ads-btnrow' }, makeBtn), status,
-        h('details', { class: 'ads-details ads-gen__prompt' }, [h('summary', {}, t('gen.showPrompt')), promptLabel, promptBox, promptHint,
-          h('div', { class: 'ads-btnrow' }, h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { copyText(promptBox); } }, t('gen.copy')))])
+        h('p', { class: 'camp-note' }, t('gen.intro')), row, mode, makers, quality,
+        h('p', { class: 'camp-label', id: 'camp-gen-prods' }, t('gen.prods')), prodList,
+        h('div', { class: 'camp-btnrow' }, makeBtn), status,
+        h('details', { class: 'camp-details camp-gen__prompt' }, [h('summary', {}, t('gen.showPrompt')), promptLabel, promptBox, promptHint,
+          h('div', { class: 'camp-btnrow' }, h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { copyText(promptBox); } }, t('gen.copy')))])
       ]);
       ready = true;
       genView = { tok: tok, status: status, refresh: refresh };
@@ -1682,12 +1682,12 @@
     function refresh() {
       var list = chosen(), ok = list.filter(photoOf), first = list[0];
       prodList.innerHTML = '';
-      if (!list.length) prodList.appendChild(h('li', { class: 'ads-note' }, t('gen.noProducts')));
+      if (!list.length) prodList.appendChild(h('li', { class: 'camp-note' }, t('gen.noProducts')));
       list.forEach(function (p) {
         var ph = photoOf(p);
-        prodList.appendChild(h('li', { class: 'ads-gen__prod' }, [
-          ph ? h('img', { class: 'ads-gen__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'ads-gen__img', 'aria-hidden': 'true' }),
-          h('span', { class: 'ads-gen__text' }, [h('span', { class: 'ads-gen__name' }, prodName(p)), ph ? null : h('span', { class: 'ads-sub ads-sub--act' }, t('gen.noPhoto'))])
+        prodList.appendChild(h('li', { class: 'camp-gen__prod' }, [
+          ph ? h('img', { class: 'camp-gen__img', src: imageUri(ph), alt: '', loading: 'lazy' }) : h('span', { class: 'camp-gen__img', 'aria-hidden': 'true' }),
+          h('span', { class: 'camp-gen__text' }, [h('span', { class: 'camp-gen__name' }, prodName(p)), ph ? null : h('span', { class: 'camp-sub camp-sub--act' }, t('gen.noPhoto'))])
         ]));
       });
       makeBtn.textContent = ok.length === 1 ? t('gen.makeOne') : t('gen.make', { n: ok.length });
@@ -1739,10 +1739,10 @@
     var kids = [];
     if (!made) kids.push(h('p', {}, h('strong', {}, t('gen.res.none'))));
     if (failed.length) {
-      kids.push(h('p', {}, t('gen.res.failed')), h('ul', { class: 'ads-issues' }, failed.map(function (f) { return h('li', {}, [h('strong', {}, f[0] + ':'), ' ', f[1]]); })));
+      kids.push(h('p', {}, t('gen.res.failed')), h('ul', { class: 'camp-issues' }, failed.map(function (f) { return h('li', {}, [h('strong', {}, f[0] + ':'), ' ', f[1]]); })));
     }
-    if (notTried.length) kids.push(h('p', {}, t('gen.res.stopped')), h('ul', { class: 'ads-issues ads-issues--watch' }, notTried.map(function (n) { return h('li', {}, n); })));
-    if (plain.length) kids.push(h('p', {}, t('gen.res.overlay')), h('ul', { class: 'ads-issues ads-issues--watch' }, plain.map(function (n) { return h('li', {}, n); })));
+    if (notTried.length) kids.push(h('p', {}, t('gen.res.stopped')), h('ul', { class: 'camp-issues camp-issues--watch' }, notTried.map(function (n) { return h('li', {}, n); })));
+    if (plain.length) kids.push(h('p', {}, t('gen.res.overlay')), h('ul', { class: 'camp-issues camp-issues--watch' }, plain.map(function (n) { return h('li', {}, n); })));
     openDialog({ title: t('gen.res.title'), body: h('div', {}, kids), noCancel: true, actions: [{ label: t('common.close'), value: true }] });
   }
   // One post picture. chosen: [{ group, option }] (see picks()). Resolves { image: the picture for the
@@ -1927,7 +1927,7 @@
   // Folder / archive-box icon (inline SVG, hidden from screen readers); size in px, 20 by default.
   function folderIcon(archive, size) {
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-    [['viewBox', '0 0 24 24'], ['width', String(size || 20)], ['height', String(size || 20)], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'ads-ficon']]
+    [['viewBox', '0 0 24 24'], ['width', String(size || 20)], ['height', String(size || 20)], ['aria-hidden', 'true'], ['focusable', 'false'], ['class', 'camp-ficon']]
       .forEach(function (a) { svg.setAttribute(a[0], a[1]); });
     p.setAttribute('d', archive ? 'M3 4.5h18v4H3zM5 8.5h14V20H5zM10 12h4'
       : 'M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z');
@@ -1959,8 +1959,8 @@
   function viewImages(tok) {
     var rules = api.imageRules, lr = api.libraryRules;
     var body = h('div', {}, skeleton(3));
-    var status = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
-    var storage = h('div', { class: 'ads-storage', hidden: true });
+    var status = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
+    var storage = h('div', { class: 'camp-storage', hidden: true });
     var usage = null;   // { used, limit } of the signed-in person; null until known
     var all = [];       // the business's pictures (archived ones too), not the samples
     var samples = [];
@@ -1968,10 +1968,10 @@
     // The native file picker, opened by the Upload button (keyboard users) ...
     var picker = h('input', { type: 'file', multiple: true, accept: rules.accept, hidden: true });
     picker.addEventListener('change', function () { var f = [].slice.call(picker.files || []); picker.value = ''; if (f.length) choose(f); });
-    var upBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { if (libJob) toast(t('lib.busy'), 'act'); else picker.click(); } }, t('lib.upload'));
-    var editBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', 'aria-pressed': String(libEdit), onclick: function () { setEdit(!libEdit); } }, t(libEdit ? 'lf.editDone' : 'lf.edit'));
+    var upBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { if (libJob) toast(t('lib.busy'), 'act'); else picker.click(); } }, t('lib.upload'));
+    var editBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', 'aria-pressed': String(libEdit), onclick: function () { setEdit(!libEdit); } }, t(libEdit ? 'lf.editDone' : 'lf.edit'));
     // ... and a drop zone for files dragged from the computer.
-    var drop = h('div', { class: 'ads-drop' }, [h('p', { class: 'ads-drop__title' }, t('lib.drop')), h('p', { class: 'ads-hint' }, t('lib.rules', { mb: rules.maxMb, max: rules.maxFiles }))]);
+    var drop = h('div', { class: 'camp-drop' }, [h('p', { class: 'camp-drop__title' }, t('lib.drop')), h('p', { class: 'camp-hint' }, t('lib.rules', { mb: rules.maxMb, max: rules.maxFiles }))]);
     var depth = 0; // dragenter / dragleave also fire for the zone's children
     drop.addEventListener('dragenter', function (e) { if (!hasFiles(e)) return; e.preventDefault(); depth++; drop.classList.add('is-over'); });
     drop.addEventListener('dragover', function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
@@ -1983,8 +1983,8 @@
       if (libJob) toast(t('lib.busy'), 'act'); else choose(f);
     });
     render(h('div', {}, [
-      pageHead('nav.images', [upBtn, h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { openAiDialog(); } }, t('lib.ai')), editBtn, soonBtn('lib.drive')]),
-      liveMode() ? null : h('p', { class: 'ads-warn' }, t('lib.mockNote')),
+      pageHead('nav.images', [upBtn, h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { openAiDialog(); } }, t('lib.ai')), editBtn, soonBtn('lib.drive')]),
+      liveMode() ? null : h('p', { class: 'camp-warn' }, t('lib.mockNote')),
       libCompanyBar(),
       picker, drop, storage, status, body
     ]), 'nav.images');
@@ -2006,9 +2006,9 @@
         Object.keys(libSel).forEach(function (id) { if (!all.some(function (x) { return x.id === id; })) delete libSel[id]; });
         libTags = libTags.filter(function (tag) { return all.some(function (x) { return x.tags.indexOf(tag) !== -1; }); });
         draw();
-        var el = focus === 'bar' ? $('.ads-editbar__count', main) : typeof focus === 'string' ? $('.ads-libitem__open[data-id="' + focus + '"]', main) : null;
+        var el = focus === 'bar' ? $('.camp-editbar__count', main) : typeof focus === 'string' ? $('.camp-libitem__open[data-id="' + focus + '"]', main) : null;
         if (el) el.focus();
-        else if (focus) { var hd = $('.ads-h1', main); if (hd) hd.focus(); }
+        else if (focus) { var hd = $('.camp-h1', main); if (hd) hd.focus(); }
       }).catch(function () { if (!stale(tok)) { ui = null; body.innerHTML = ''; body.appendChild(errorState(function () { load(); })); } });
       loadUsage();
     }
@@ -2018,15 +2018,15 @@
     }
     function drawUsage() {
       var pct = Math.min(100, Math.round(usage.used * 100 / Math.max(1, usage.limit)));
-      var fill = h('span', { class: 'ads-storage__fill' });
+      var fill = h('span', { class: 'camp-storage__fill' });
       fill.style.width = pct + '%';
       storage.innerHTML = '';
       storage.hidden = false;
-      storage.className = 'ads-storage' + (pct >= 100 ? ' is-full' : pct >= 90 ? ' is-high' : '');
+      storage.className = 'camp-storage' + (pct >= 100 ? ' is-full' : pct >= 90 ? ' is-high' : '');
       append(storage, [
-        h('span', { class: 'ads-storage__text' }, t('lf.storage', { used: fmtBytes(usage.used), limit: fmtBytes(usage.limit) })),
-        h('span', { class: 'ads-storage__bar', 'aria-hidden': 'true' }, fill),
-        pct >= 100 ? h('span', { class: 'ads-storage__warn' }, t('lf.storage.full')) : null
+        h('span', { class: 'camp-storage__text' }, t('lf.storage', { used: fmtBytes(usage.used), limit: fmtBytes(usage.limit) })),
+        h('span', { class: 'camp-storage__bar', 'aria-hidden': 'true' }, fill),
+        pct >= 100 ? h('span', { class: 'camp-storage__warn' }, t('lf.storage.full')) : null
       ]);
     }
 
@@ -2036,9 +2036,9 @@
       settings.businesses.forEach(function (b) { if (b.id !== ctx.business) opts.push([b.id, b.name]); });
       if (!liveMode()) opts.push(['shared', t('lf.co.shared')]);
       opts.push(['all', t('lf.co.all')]);
-      var sel = select('ads-lib-co', opts, libCompany, function (v) { libCompany = v; libSel = {}; libFolder = 'all'; libSub = null; ui = null; load(); });
-      return h('div', { class: 'ads-cofilter' }, [h('label', { class: 'ads-label', for: 'ads-lib-co' }, t('co.filter')), sel,
-        h('p', { class: 'ads-hint' }, t(liveMode() ? 'lf.co.hintLive' : 'lf.co.hint'))]);
+      var sel = select('camp-lib-co', opts, libCompany, function (v) { libCompany = v; libSel = {}; libFolder = 'all'; libSub = null; ui = null; load(); });
+      return h('div', { class: 'camp-cofilter' }, [h('label', { class: 'camp-label', for: 'camp-lib-co' }, t('co.filter')), sel,
+        h('p', { class: 'camp-hint' }, t(liveMode() ? 'lf.co.hintLive' : 'lf.co.hint'))]);
     }
 
     /* ---- the page: shortcut row + tag filter, active tags, Edit bar, folders, samples ---- */
@@ -2051,17 +2051,17 @@
       fillFolders();
       ui.samples.innerHTML = '';
       if (samples.length) {
-        ui.samples.appendChild(h('details', { class: 'ads-details ads-samples' }, [
+        ui.samples.appendChild(h('details', { class: 'camp-details camp-samples' }, [
           h('summary', {}, t('lib.samples', { n: samples.length })),
-          h('p', { class: 'ads-note' }, t('lib.samplesNote')),
-          h('ul', { class: 'ads-libgrid' }, samples.map(function (im) { return card(im, true); }))
+          h('p', { class: 'camp-note' }, t('lib.samplesNote')),
+          h('ul', { class: 'camp-libgrid' }, samples.map(function (im) { return card(im, true); }))
         ]));
       }
     }
     function build() {
       // The shortcut buttons stay in place (and keep focus); only the box below them is redrawn.
       var chips = ['all'].concat(LIB_FOLDERS).map(function (k) {
-        return h('button', { type: 'button', class: 'ads-filter', 'data-key': k, 'aria-pressed': String(k === libFolder), onclick: function () {
+        return h('button', { type: 'button', class: 'camp-filter', 'data-key': k, 'aria-pressed': String(k === libFolder), onclick: function () {
           libFolder = k; libSub = null; // All closes the open folder
           syncChips();
           fillFolders();
@@ -2070,13 +2070,13 @@
       });
       var tags = tagFilter();
       ui = {
-        row: h('div', { class: 'ads-libbar' }, [h('div', { class: 'ads-chips', role: 'group', 'aria-label': t('lf.show') }, chips), tags.el]),
+        row: h('div', { class: 'camp-libbar' }, [h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('lf.show') }, chips), tags.el]),
         chips: chips,
         tags: tags,
-        active: h('div', { class: 'ads-libtags', hidden: true }),
+        active: h('div', { class: 'camp-libtags', hidden: true }),
         bar: editBar(),
-        box: h('div', { class: 'ads-folders' }),
-        none: h('p', { class: 'ads-note', hidden: true }, t('lf.noMatch')),
+        box: h('div', { class: 'camp-folders' }),
+        none: h('p', { class: 'camp-note', hidden: true }, t('lf.noMatch')),
         samples: h('div', {})
       };
       body.innerHTML = '';
@@ -2144,24 +2144,24 @@
     // The opened pictures come into view when they start below the screen (a phone shows the tiles in
     // several rows). Nothing moves when they are already in view.
     function reveal() {
-      var p = $('.ads-fpanel', ui.box);
+      var p = $('.camp-fpanel', ui.box);
       if (!p || p.getBoundingClientRect().top < window.innerHeight - 160) return;
       var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       p.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     }
     function tiles(list) {
-      var panelId = 'ads-fpanel-' + tok;
-      return h('ul', { class: 'ads-ftiles' }, list.map(function (f) {
+      var panelId = 'camp-fpanel-' + tok;
+      return h('ul', { class: 'camp-ftiles' }, list.map(function (f) {
         var archive = f.key === 'archive', open = f.key === libFolder;
-        var newest = f.items[0], cover = newest ? imageEl(newest.id, 'ads-ftile__img') : null;
+        var newest = f.items[0], cover = newest ? imageEl(newest.id, 'camp-ftile__img') : null;
         if (cover && cover.tagName === 'IMG') cover.alt = '';
-        else cover = h('span', { class: 'ads-ftile__empty' }, [folderIcon(archive, 40), f.items.length ? null : h('span', {}, t('lf.emptyFolder'))]);
-        return h('li', {}, h('button', { type: 'button', class: 'ads-ftile', 'data-focus': 'tile:' + f.key, 'aria-expanded': String(open), 'aria-controls': open ? panelId : null,
+        else cover = h('span', { class: 'camp-ftile__empty' }, [folderIcon(archive, 40), f.items.length ? null : h('span', {}, t('lf.emptyFolder'))]);
+        return h('li', {}, h('button', { type: 'button', class: 'camp-ftile', 'data-focus': 'tile:' + f.key, 'aria-expanded': String(open), 'aria-controls': open ? panelId : null,
           onclick: function () { toggleFolder(f.key, 'tile:' + f.key); } }, [
-          h('span', { class: 'ads-ftile__cover' }, cover),
-          h('span', { class: 'ads-ftile__body' }, [
-            h('span', { class: 'ads-ftile__name' }, [folderIcon(archive), t('lf.f.' + f.key)]),
-            h('span', { class: 'ads-ftile__meta' }, metaText(f.items))
+          h('span', { class: 'camp-ftile__cover' }, cover),
+          h('span', { class: 'camp-ftile__body' }, [
+            h('span', { class: 'camp-ftile__name' }, [folderIcon(archive), t('lf.f.' + f.key)]),
+            h('span', { class: 'camp-ftile__meta' }, metaText(f.items))
           ])
         ]));
       }));
@@ -2170,31 +2170,31 @@
     // (or the line of sub-folders, and the chosen sub-folder's pictures below it).
     function panel(f) {
       var archive = f.key === 'archive', name = t('lf.f.' + f.key), subs = subsOf(f.key, f.items);
-      var kids = [h('div', { class: 'ads-fhead' }, [
-        h('h2', { class: 'ads-fhead__title' }, [folderIcon(archive, 24), name]),
-        h('span', { class: 'ads-fhead__meta' }, metaText(f.items)),
-        h('button', { type: 'button', class: 'ads-iconbtn ads-fpanel__close', 'aria-label': t('lf.close', { name: name }), onclick: function () { toggleFolder(f.key, 'tile:' + f.key); } }, '✕')
+      var kids = [h('div', { class: 'camp-fhead' }, [
+        h('h2', { class: 'camp-fhead__title' }, [folderIcon(archive, 24), name]),
+        h('span', { class: 'camp-fhead__meta' }, metaText(f.items)),
+        h('button', { type: 'button', class: 'camp-iconbtn camp-fpanel__close', 'aria-label': t('lf.close', { name: name }), onclick: function () { toggleFolder(f.key, 'tile:' + f.key); } }, '✕')
       ])];
       if (subs) {
         if (libSub && subs.indexOf(libSub) === -1) libSub = null;
-        kids.push(h('div', { class: 'ads-subs', role: 'group', 'aria-label': t('lf.subs', { name: name }) },
+        kids.push(h('div', { class: 'camp-subs', role: 'group', 'aria-label': t('lf.subs', { name: name }) },
           subs.filter(function (s) { return !libTags.length || subItems(f.items, s).length; }).map(function (s) {
-            return h('button', { type: 'button', class: 'ads-subbtn', 'data-focus': 'sub:' + s, 'aria-pressed': String(libSub === s), onclick: function () {
+            return h('button', { type: 'button', class: 'camp-subbtn', 'data-focus': 'sub:' + s, 'aria-pressed': String(libSub === s), onclick: function () {
               libSub = libSub === s ? null : s;
               fillFolders('sub:' + s);
-            } }, [subLabel(s), h('span', { class: 'ads-subbtn__n' }, num(subItems(f.items, s).length))]);
+            } }, [subLabel(s), h('span', { class: 'camp-subbtn__n' }, num(subItems(f.items, s).length))]);
           })));
-        kids.push(libSub ? grid(subItems(f.items, libSub), 'lf.empty.type', { type: subLabel(libSub) }) : h('p', { class: 'ads-hint ads-fnote' }, t('lf.subsHint')));
+        kids.push(libSub ? grid(subItems(f.items, libSub), 'lf.empty.type', { type: subLabel(libSub) }) : h('p', { class: 'camp-hint camp-fnote' }, t('lf.subsHint')));
       } else {
-        if (archive && f.items.length) kids.push(h('p', { class: 'ads-hint ads-fnote' }, t('lf.archiveNote', { days: lr.archiveDays })));
+        if (archive && f.items.length) kids.push(h('p', { class: 'camp-hint camp-fnote' }, t('lf.archiveNote', { days: lr.archiveDays })));
         kids.push(grid(f.items, 'lf.empty.' + f.key, { days: lr.archiveDays }));
       }
-      return h('section', { class: 'ads-fpanel', id: 'ads-fpanel-' + tok, 'aria-label': name }, kids);
+      return h('section', { class: 'camp-fpanel', id: 'camp-fpanel-' + tok, 'aria-label': name }, kids);
     }
     function syncChips() { ui.chips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === libFolder)); }); }
     function grid(items, emptyKey, vars) {
-      if (!items.length) return h('p', { class: 'ads-note ads-fnote' }, t(emptyKey, vars));
-      return h('ul', { class: 'ads-libgrid' }, items.map(function (im) { return card(im); }));
+      if (!items.length) return h('p', { class: 'camp-note camp-fnote' }, t(emptyKey, vars));
+      return h('ul', { class: 'camp-libgrid' }, items.map(function (im) { return card(im); }));
     }
     // A picture: name on two lines at most (the whole name on hover and in the details). Edit mode:
     // the card is a tick box. Otherwise a click opens the details. noPick: samples are never ticked.
@@ -2202,24 +2202,24 @@
       var title = lname(im, 'title'), facts = [];
       if (im.bytes) facts.push(fmtBytes(im.bytes));
       if (im.width && im.height) facts.push(t('lib.dims', { w: im.width, h: im.height }));
-      var img = imageEl(im.id, 'ads-libitem__img');
+      var img = imageEl(im.id, 'camp-libitem__img');
       if (img.tagName === 'IMG') img.alt = ''; // the name is said once, by the card
-      var info = h('div', { class: 'ads-libitem__body' }, [
-        libCompany === 'all' && !im.sample ? h('span', { class: 'ads-cotag' }, coName(im.business)) : null,
-        facts.length ? h('span', { class: 'ads-sub' }, facts.join(' · ')) : null,
-        im.archivedAt ? h('span', { class: 'ads-sub ads-sub--act' }, t('lf.deletesOn', { date: fmtDate(purgeDay(im)) }))
-          : im.createdAt ? h('span', { class: 'ads-sub' }, fmtDateTime(im.createdAt)) : null
+      var info = h('div', { class: 'camp-libitem__body' }, [
+        libCompany === 'all' && !im.sample ? h('span', { class: 'camp-cotag' }, coName(im.business)) : null,
+        facts.length ? h('span', { class: 'camp-sub' }, facts.join(' · ')) : null,
+        im.archivedAt ? h('span', { class: 'camp-sub camp-sub--act' }, t('lf.deletesOn', { date: fmtDate(purgeDay(im)) }))
+          : im.createdAt ? h('span', { class: 'camp-sub' }, fmtDateTime(im.createdAt)) : null
       ]);
       if (libEdit && !noPick) {
-        var id = 'ads-sel-' + im.id;
-        var cb = h('input', { type: 'checkbox', id: id, class: 'ads-libitem__check', checked: !!libSel[im.id] });
+        var id = 'camp-sel-' + im.id;
+        var cb = h('input', { type: 'checkbox', id: id, class: 'camp-libitem__check', checked: !!libSel[im.id] });
         cb.addEventListener('change', function () { if (cb.checked) libSel[im.id] = true; else delete libSel[im.id]; ui.bar.update(); });
-        return h('li', { class: 'ads-libitem ads-libitem--pick' }, [
-          h('label', { class: 'ads-libitem__open', for: id, title: title }, [cb, img, h('span', { class: 'ads-libitem__title' }, title)]), info]);
+        return h('li', { class: 'camp-libitem camp-libitem--pick' }, [
+          h('label', { class: 'camp-libitem__open', for: id, title: title }, [cb, img, h('span', { class: 'camp-libitem__title' }, title)]), info]);
       }
-      return h('li', { class: 'ads-libitem' }, [
-        h('button', { type: 'button', class: 'ads-libitem__open', 'data-id': im.id, title: title, 'aria-label': t('lf.open', { name: title }), onclick: function () { openDetails(im); } },
-          [img, h('span', { class: 'ads-libitem__title' }, title)]), info]);
+      return h('li', { class: 'camp-libitem' }, [
+        h('button', { type: 'button', class: 'camp-libitem__open', 'data-id': im.id, title: title, 'aria-label': t('lf.open', { name: title }), onclick: function () { openDetails(im); } },
+          [img, h('span', { class: 'camp-libitem__title' }, title)]), info]);
     }
 
     /* ---- tag filter (right of the shortcut row) and the row of chosen tags ---- */
@@ -2229,15 +2229,15 @@
       return seen;
     }
     function tagFilter() {
-      var panelId = 'ads-tagpanel-' + tok;
-      var btn = h('button', { type: 'button', class: 'ads-filter ads-tagfilter__btn', 'aria-expanded': 'false', 'aria-controls': panelId, onclick: function () {
+      var panelId = 'camp-tagpanel-' + tok;
+      var btn = h('button', { type: 'button', class: 'camp-filter camp-tagfilter__btn', 'aria-expanded': 'false', 'aria-controls': panelId, onclick: function () {
         show(btn.getAttribute('aria-expanded') !== 'true');
       } });
-      var list = h('div', { class: 'ads-tagfilter__list' });
-      var clear = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () { libTags = []; redraw(); changed(); btn.focus(); } }, t('lf.tags.clear'));
-      var panel = h('div', { class: 'ads-tagfilter__panel', id: panelId, role: 'group', 'aria-label': t('lf.tags.filter'), hidden: true },
-        [h('p', { class: 'ads-hint' }, t('lf.tags.hint')), list, clear]);
-      var wrap = h('div', { class: 'ads-tagfilter' }, [btn, panel]);
+      var list = h('div', { class: 'camp-tagfilter__list' });
+      var clear = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () { libTags = []; redraw(); changed(); btn.focus(); } }, t('lf.tags.clear'));
+      var panel = h('div', { class: 'camp-tagfilter__panel', id: panelId, role: 'group', 'aria-label': t('lf.tags.filter'), hidden: true },
+        [h('p', { class: 'camp-hint' }, t('lf.tags.hint')), list, clear]);
+      var wrap = h('div', { class: 'camp-tagfilter' }, [btn, panel]);
       function show(on) {
         panel.hidden = !on;
         btn.setAttribute('aria-expanded', String(on));
@@ -2247,8 +2247,8 @@
         var counts = allTags(), names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b); });
         list.innerHTML = '';
         clear.hidden = !libTags.length;
-        if (!names.length) { list.appendChild(h('p', { class: 'ads-note' }, t('lf.tags.noneYet'))); return; }
-        list.appendChild(h('ul', { class: 'ads-tagfilter__opts' }, names.map(function (tag, i) {
+        if (!names.length) { list.appendChild(h('p', { class: 'camp-note' }, t('lf.tags.noneYet'))); return; }
+        list.appendChild(h('ul', { class: 'camp-tagfilter__opts' }, names.map(function (tag, i) {
           var id = panelId + '-' + i;
           var cb = h('input', { type: 'checkbox', id: id, checked: libTags.indexOf(tag) !== -1 });
           cb.addEventListener('change', function () {
@@ -2256,7 +2256,7 @@
             clear.hidden = !libTags.length;
             changed();
           });
-          return h('li', {}, h('label', { class: 'ads-tagfilter__opt', for: id }, [cb, h('span', { class: 'ads-tagfilter__name' }, tag), h('span', { class: 'ads-sub' }, num(counts[tag]))]));
+          return h('li', {}, h('label', { class: 'camp-tagfilter__opt', for: id }, [cb, h('span', { class: 'camp-tagfilter__name' }, tag), h('span', { class: 'camp-sub' }, num(counts[tag]))]));
         })));
       }
       function label() {
@@ -2278,12 +2278,12 @@
       row.innerHTML = '';
       row.hidden = !libTags.length;
       if (!libTags.length) return;
-      append(row, [h('span', { class: 'ads-sub' }, t('lf.tags.active'))].concat(libTags.map(function (tag) {
-        return h('button', { type: 'button', class: 'ads-tag', 'aria-label': t('lf.tags.removeF', { tag: tag }), onclick: function () {
+      append(row, [h('span', { class: 'camp-sub' }, t('lf.tags.active'))].concat(libTags.map(function (tag) {
+        return h('button', { type: 'button', class: 'camp-tag', 'aria-label': t('lf.tags.removeF', { tag: tag }), onclick: function () {
           libTags = libTags.filter(function (x) { return x !== tag; });
           ui.tags.redraw(); ui.tags.changed();
           ui.tags.btn.focus();
-        } }, [tag, h('span', { class: 'ads-tag__x', 'aria-hidden': 'true' }, '✕')]);
+        } }, [tag, h('span', { class: 'camp-tag__x', 'aria-hidden': 'true' }, '✕')]);
       })));
     }
 
@@ -2296,31 +2296,31 @@
       if (ui) fillFolders();
     }
     function editBar() {
-      var count = h('span', { class: 'ads-editbar__count', 'aria-live': 'polite', tabindex: '-1' });
+      var count = h('span', { class: 'camp-editbar__count', 'aria-live': 'polite', tabindex: '-1' });
       function small(key, kind, fn) {
-        return h('button', { type: 'button', class: 'ads-btn ads-btn--small ' + (kind === 'danger' ? 'ads-btn--danger' : kind === 'ghost' ? 'ads-btn--ghost' : 'ads-btn--primary'), onclick: fn }, t(key));
+        return h('button', { type: 'button', class: 'camp-btn camp-btn--small ' + (kind === 'danger' ? 'camp-btn--danger' : kind === 'ghost' ? 'camp-btn--ghost' : 'camp-btn--primary'), onclick: fn }, t(key));
       }
       var all1 = small('lf.selAll', 'ghost', function () {
-        [].forEach.call(ui.box.querySelectorAll('.ads-libitem__check'), function (c) { c.checked = true; libSel[c.id.slice(8)] = true; });
+        [].forEach.call(ui.box.querySelectorAll('.camp-libitem__check'), function (c) { c.checked = true; libSel[c.id.slice(8)] = true; });
         update();
       });
       var none1 = small('lf.selNone', 'ghost', function () {
         libSel = {};
-        [].forEach.call(ui.box.querySelectorAll('.ads-libitem__check'), function (c) { c.checked = false; });
+        [].forEach.call(ui.box.querySelectorAll('.camp-libitem__check'), function (c) { c.checked = false; });
         update(); all1.focus();
       });
       var arch = small('lf.archive', 'primary', function () { act('archive'); });
       var rest = small('lf.restore', 'primary', function () { act('restore'); });
       var del = small('lf.delete', 'danger', function () { act('delete'); });
       var busy = false;
-      var el = h('div', { class: 'ads-editbar', role: 'region', 'aria-label': t('lf.bar'), hidden: true },
-        [count, h('div', { class: 'ads-editbar__tools' }, [all1, none1, arch, rest, del])]);
+      var el = h('div', { class: 'camp-editbar', role: 'region', 'aria-label': t('lf.bar'), hidden: true },
+        [count, h('div', { class: 'camp-editbar__tools' }, [all1, none1, arch, rest, del])]);
       function picked() { return all.filter(function (im) { return libSel[im.id]; }); }
       function update() {
         el.hidden = !libEdit;
         if (!libEdit) return;
         var sel = picked(), toArch = sel.filter(function (im) { return !im.archivedAt; }), toRest = sel.filter(function (im) { return im.archivedAt; });
-        var boxes = ui.box.querySelectorAll('.ads-libitem__check').length; // none while folder tiles are shown
+        var boxes = ui.box.querySelectorAll('.camp-libitem__check').length; // none while folder tiles are shown
         count.textContent = sel.length ? t('lf.sel', { n: num(sel.length) }) : t(boxes ? 'lf.editHint' : 'lf.editTiles');
         none1.hidden = !sel.length;
         arch.textContent = t('lf.archive') + (toArch.length ? ' (' + num(toArch.length) + ')' : '');
@@ -2365,8 +2365,8 @@
     /* ---- details window: the picture, its facts and its tags ---- */
     function openDetails(im) {
       var title = lname(im, 'title'), tags = im.tags.slice(), changed = false, saving = false, src = imageUri(im);
-      var big = src ? h('img', { class: 'ads-libdlg__img' + (im.kind === 'element' ? ' ads-img--element' : ''), src: src, alt: title })
-        : h('div', { class: 'ads-libdlg__img ads-img-empty' }, t('common.noImage'));
+      var big = src ? h('img', { class: 'camp-libdlg__img' + (im.kind === 'element' ? ' camp-img--element' : ''), src: src, alt: title })
+        : h('div', { class: 'camp-libdlg__img camp-img-empty' }, t('common.noImage'));
       var size = [];
       if (im.bytes) size.push(fmtBytes(im.bytes));
       if (im.width && im.height) size.push(t('lib.dims', { w: im.width, h: im.height }));
@@ -2378,17 +2378,17 @@
       if (!im.sample) facts.push([t('lf.d.folder'), im.archivedAt ? t('lf.d.from', { folder: folderLabel(im) }) : folderLabel(im)]);
       if (im.createdAt) facts.push([t('lf.d.added'), fmtDateTime(im.createdAt)]);
       if (im.archivedAt) facts.push([t('lf.d.archived'), t('lf.d.deletes', { date: fmtDate(purgeDay(im), true) })]);
-      var list = h('ul', { class: 'ads-tags' }), note = h('p', { class: 'ads-hint', 'aria-live': 'polite' });
-      var input = h('input', { type: 'text', id: 'ads-tag-new', class: 'ads-input', maxlength: '200', autocomplete: 'off', list: 'ads-tag-sugg', 'aria-describedby': 'ads-tag-new-hint' });
+      var list = h('ul', { class: 'camp-tags' }), note = h('p', { class: 'camp-hint', 'aria-live': 'polite' });
+      var input = h('input', { type: 'text', id: 'camp-tag-new', class: 'camp-input', maxlength: '200', autocomplete: 'off', list: 'camp-tag-sugg', 'aria-describedby': 'camp-tag-new-hint' });
       var known = Object.keys(allTags()).sort(function (a, b) { return a.localeCompare(b); });
-      var addBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: add }, t('lf.tags.add'));
+      var addBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: add }, t('lf.tags.add'));
       function drawTags() {
         list.innerHTML = '';
-        if (!tags.length) { list.appendChild(h('li', { class: 'ads-hint' }, t('lf.tags.none'))); return; }
+        if (!tags.length) { list.appendChild(h('li', { class: 'camp-hint' }, t('lf.tags.none'))); return; }
         tags.forEach(function (tag) {
-          list.appendChild(h('li', {}, h('button', { type: 'button', class: 'ads-tag', 'aria-label': t('lf.tags.remove', { tag: tag }), onclick: function () {
+          list.appendChild(h('li', {}, h('button', { type: 'button', class: 'camp-tag', 'aria-label': t('lf.tags.remove', { tag: tag }), onclick: function () {
             save(tags.filter(function (x) { return x !== tag; }));
-          } }, [tag, h('span', { class: 'ads-tag__x', 'aria-hidden': 'true' }, '✕')])));
+          } }, [tag, h('span', { class: 'camp-tag__x', 'aria-hidden': 'true' }, '✕')])));
         });
       }
       function add() {
@@ -2414,16 +2414,16 @@
       }
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
       drawTags();
-      var tagBox = im.sample ? h('p', { class: 'ads-note' }, t('lf.d.sample')) : h('div', { class: 'ads-libdlg__tags' }, [
-        h('h3', { class: 'ads-h3' }, t('lf.tags.title')), list,
-        h('label', { class: 'ads-label', for: 'ads-tag-new' }, t('lf.tags.addLabel')),
-        h('div', { class: 'ads-libdlg__add' }, [input, addBtn]),
-        h('datalist', { id: 'ads-tag-sugg' }, known.map(function (tag) { return h('option', { value: tag }); })),
-        h('p', { class: 'ads-hint', id: 'ads-tag-new-hint' }, t('lf.tags.hintDlg', { max: lr.maxTags })), note]);
+      var tagBox = im.sample ? h('p', { class: 'camp-note' }, t('lf.d.sample')) : h('div', { class: 'camp-libdlg__tags' }, [
+        h('h3', { class: 'camp-h3' }, t('lf.tags.title')), list,
+        h('label', { class: 'camp-label', for: 'camp-tag-new' }, t('lf.tags.addLabel')),
+        h('div', { class: 'camp-libdlg__add' }, [input, addBtn]),
+        h('datalist', { id: 'camp-tag-sugg' }, known.map(function (tag) { return h('option', { value: tag }); })),
+        h('p', { class: 'camp-hint', id: 'camp-tag-new-hint' }, t('lf.tags.hintDlg', { max: lr.maxTags })), note]);
       openDialog({
         title: t('lf.dlg.title'), wide: true, cancelLabel: 'common.close',
-        body: h('div', { class: 'ads-libdlg' }, [h('div', { class: 'ads-libdlg__media' }, big),
-          h('div', { class: 'ads-libdlg__info' }, [kv(facts), im.url ? h('p', {}, h('a', { class: 'ads-link', href: im.url, target: '_blank', rel: 'noopener' }, t('lf.d.open'))) : null, tagBox])])
+        body: h('div', { class: 'camp-libdlg' }, [h('div', { class: 'camp-libdlg__media' }, big),
+          h('div', { class: 'camp-libdlg__info' }, [kv(facts), im.url ? h('p', {}, h('a', { class: 'camp-link', href: im.url, target: '_blank', rel: 'noopener' }, t('lf.d.open'))) : null, tagBox])])
       }).then(function () { if (changed && !stale(tok)) load(im.id); });
     }
 
@@ -2442,27 +2442,27 @@
         // Opened from Elements (or one of its types) the window starts on Elements (and that type).
         var where = libFolder === 'elements' ? 'elements' : 'uploads', sendBtn = null;
         var type = where === 'elements' && libSub && libSub !== 'none' ? libSub : '';
-        var typeSel = select('ads-up-type', [['', t('lf.dlg.typeChoose')]].concat(lr.elementTypes.map(function (ty) { return [ty, t('lf.el.' + ty)]; })), type, function (v) { type = v; upd(); });
-        var typeField = field('lf.dlg.type', typeSel, null, 'ads-up-type');
+        var typeSel = select('camp-up-type', [['', t('lf.dlg.typeChoose')]].concat(lr.elementTypes.map(function (ty) { return [ty, t('lf.el.' + ty)]; })), type, function (v) { type = v; upd(); });
+        var typeField = field('lf.dlg.type', typeSel, null, 'camp-up-type');
         function upd() { typeField.hidden = where !== 'elements'; if (sendBtn) sendBtn.disabled = !ok.length || (where === 'elements' && !type); }
-        var places = h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('lf.dlg.where'))].concat(['uploads', 'elements'].map(function (k) {
-          var r = h('input', { type: 'radio', name: 'ads-up-where', id: 'ads-up-' + k, value: k, checked: k === where });
+        var places = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('lf.dlg.where'))].concat(['uploads', 'elements'].map(function (k) {
+          var r = h('input', { type: 'radio', name: 'camp-up-where', id: 'camp-up-' + k, value: k, checked: k === where });
           r.addEventListener('change', function () { where = k; upd(); });
-          return h('label', { class: 'ads-option', for: 'ads-up-' + k }, [r, h('span', {}, [h('strong', {}, t('lf.f.' + k)), h('span', { class: 'ads-sub' }, t('lf.dlg.' + k + '.d'))])]);
+          return h('label', { class: 'camp-option', for: 'camp-up-' + k }, [r, h('span', {}, [h('strong', {}, t('lf.f.' + k)), h('span', { class: 'camp-sub' }, t('lf.dlg.' + k + '.d'))])]);
         })));
-        var fileList = h('ul', { class: 'ads-filelist' }, list.map(function (x) {
-          return h('li', { class: 'ads-filelist__item' }, [
-            h('span', { class: 'ads-filelist__name' }, x.file.name),
-            h('span', { class: 'ads-filelist__size' }, fmtBytes(x.file.size)),
-            h('span', { class: 'ads-filelist__state ads-filelist__state--' + (x.problem ? 'bad' : 'ok') }, x.problem ? t(x.problem.key, x.problem.vars) : t('lib.dlg.ok'))
+        var fileList = h('ul', { class: 'camp-filelist' }, list.map(function (x) {
+          return h('li', { class: 'camp-filelist__item' }, [
+            h('span', { class: 'camp-filelist__name' }, x.file.name),
+            h('span', { class: 'camp-filelist__size' }, fmtBytes(x.file.size)),
+            h('span', { class: 'camp-filelist__state camp-filelist__state--' + (x.problem ? 'bad' : 'ok') }, x.problem ? t(x.problem.key, x.problem.vars) : t('lib.dlg.ok'))
           ]);
         }));
         var skipped = list.length - ok.length;
         upd();
         openDialog({
           title: t('lib.dlg.title'), wide: true,
-          body: h('div', {}, [fileList, skipped && ok.length ? h('p', { class: 'ads-note' }, t('lib.dlg.skip', { n: skipped })) : null,
-            ok.length ? places : h('p', { class: 'ads-warn' }, t('lib.dlg.none')), ok.length ? typeField : null]),
+          body: h('div', {}, [fileList, skipped && ok.length ? h('p', { class: 'camp-note' }, t('lib.dlg.skip', { n: skipped })) : null,
+            ok.length ? places : h('p', { class: 'camp-warn' }, t('lib.dlg.none')), ok.length ? typeField : null]),
           actions: [{ label: t(ok.length === 1 ? 'lib.uploadOne' : 'lib.uploadN', { n: ok.length }), value: 'go', disabled: !ok.length }],
           onOpen: function (dlg, btns) { sendBtn = btns.go || null; upd(); }
         }).then(function (v) {
@@ -2515,7 +2515,7 @@
     return '<svg viewBox="0 0 ' + logo[0] + ' ' + logo[1] + '" aria-hidden="true" focusable="false">' + logo[2].replace(/lg-/g, 'lg' + n + '-') + '</svg>';
   }
   function logoMark(id) {
-    var logo = (window.AdsLogos || {})[id], s = h('span', { class: 'ads-logo-sm', 'aria-hidden': 'true' });
+    var logo = (window.AdsLogos || {})[id], s = h('span', { class: 'camp-logo-sm', 'aria-hidden': 'true' });
     if (logo) s.innerHTML = logoSvg(logo);
     return s;
   }
@@ -2524,12 +2524,12 @@
   // moves the choice to a ready maker; it returns the maker in use, or null when none is ready.
   function makerField(name, value, onPick) {
     var radios = {}, notes = {}, ready = { gemini: true, openai: true };
-    var box = h('fieldset', { class: 'ads-fieldset ads-makers' }, [h('legend', { class: 'ads-label' }, t('aimg.maker'))].concat(MAKERS.map(function (m) {
+    var box = h('fieldset', { class: 'camp-fieldset camp-makers' }, [h('legend', { class: 'camp-label' }, t('aimg.maker'))].concat(MAKERS.map(function (m) {
       var id = name + '-' + m;
       radios[m] = h('input', { type: 'radio', name: name, id: id, value: m, checked: m === value, 'aria-describedby': id + '-d' });
       radios[m].addEventListener('change', function () { rememberMaker(m); onPick(m); });
-      notes[m] = h('span', { class: 'ads-sub', id: id + '-d' }, t('aimg.maker.' + m + '.d'));
-      return h('label', { class: 'ads-option ads-maker', for: id }, [radios[m], logoMark(m), h('span', {}, [h('strong', {}, t('aimg.maker.' + m)), notes[m]])]);
+      notes[m] = h('span', { class: 'camp-sub', id: id + '-d' }, t('aimg.maker.' + m + '.d'));
+      return h('label', { class: 'camp-option camp-maker', for: id }, [radios[m], logoMark(m), h('span', {}, [h('strong', {}, t('aimg.maker.' + m)), notes[m]])]);
     })));
     box.setReady = function (r) {
       ready = r && typeof r === 'object' ? { gemini: !!r.gemini, openai: !!r.openai } : { gemini: true, openai: false };
@@ -2569,18 +2569,18 @@
     if (aiJob) { toast(t('aimg.busy'), 'act'); return; }
     var biz = libTarget(), remaining = null, go = null;
     var o = { prompt: aiLast.prompt, aspect: aiLast.aspect, quality: aiLast.quality, refs: aiLast.refs.slice(), maker: lastMaker() };
-    var makers = makerField('ads-ai-mk', o.maker, function (m) { o.maker = m; upd(); });
-    var quota = h('p', { class: 'ads-note', 'aria-live': 'polite' }, t('aimg.quota.loading'));
-    var ta = h('textarea', { id: 'ads-ai-prompt', class: 'ads-input ads-textarea', rows: '5', maxlength: '2000', placeholder: t('aimg.prompt.ph'), 'aria-describedby': 'ads-ai-prompt-hint' });
+    var makers = makerField('camp-ai-mk', o.maker, function (m) { o.maker = m; upd(); });
+    var quota = h('p', { class: 'camp-note', 'aria-live': 'polite' }, t('aimg.quota.loading'));
+    var ta = h('textarea', { id: 'camp-ai-prompt', class: 'camp-input camp-textarea', rows: '5', maxlength: '2000', placeholder: t('aimg.prompt.ph'), 'aria-describedby': 'camp-ai-prompt-hint' });
     ta.value = o.prompt;
     ta.addEventListener('input', function () { o.prompt = ta.value; upd(); });
-    var aspect = select('ads-ai-aspect', AI_ASPECTS.map(function (a) { return [a, t('aimg.aspect.' + a.replace(':', 'x'))]; }), o.aspect, function (v) { o.aspect = v; });
-    var quality = h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('aimg.quality'))].concat(['standard', 'high'].map(function (q) {
-      var r = h('input', { type: 'radio', name: 'ads-ai-q', id: 'ads-ai-q-' + q, value: q, checked: q === o.quality });
+    var aspect = select('camp-ai-aspect', AI_ASPECTS.map(function (a) { return [a, t('aimg.aspect.' + a.replace(':', 'x'))]; }), o.aspect, function (v) { o.aspect = v; });
+    var quality = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.quality'))].concat(['standard', 'high'].map(function (q) {
+      var r = h('input', { type: 'radio', name: 'camp-ai-q', id: 'camp-ai-q-' + q, value: q, checked: q === o.quality });
       r.addEventListener('change', function () { o.quality = q; });
-      return h('label', { class: 'ads-option', for: 'ads-ai-q-' + q }, [r, h('span', {}, [h('strong', {}, t('aimg.q.' + q)), h('span', { class: 'ads-sub' }, t('aimg.q.' + q + '.d'))])]);
+      return h('label', { class: 'camp-option', for: 'camp-ai-q-' + q }, [r, h('span', {}, [h('strong', {}, t('aimg.q.' + q)), h('span', { class: 'camp-sub' }, t('aimg.q.' + q + '.d'))])]);
     })));
-    var refsBox = h('div', {}, h('p', { class: 'ads-note' }, t('aimg.loading')));
+    var refsBox = h('div', {}, h('p', { class: 'camp-note' }, t('aimg.loading')));
     function upd() { if (go) go.disabled = !(remaining > 0 && makers.isReady(o.maker) && o.prompt.replace(/\s+/g, ' ').trim().length >= 3); }
 
     // The business's own uploads can be a starting point (a product photo, the logo).
@@ -2588,34 +2588,34 @@
       var mine = list.filter(function (x) { return !x.sample && x.url; }), boxes = [];
       o.refs = o.refs.filter(function (id) { return mine.some(function (x) { return x.id === id; }); });
       refsBox.innerHTML = '';
-      if (!mine.length) { refsBox.appendChild(h('p', { class: 'ads-note' }, t('aimg.refs.none'))); return; }
+      if (!mine.length) { refsBox.appendChild(h('p', { class: 'camp-note' }, t('aimg.refs.none'))); return; }
       function limit() { boxes.forEach(function (cb) { cb.disabled = !cb.checked && o.refs.length >= AI_MAX_REFS; }); }
-      refsBox.appendChild(h('p', { class: 'ads-hint' }, t('aimg.refs.hint')));
-      refsBox.appendChild(h('ul', { class: 'ads-aipicks' }, mine.map(function (im) {
-        var id = 'ads-ai-ref-' + im.id;
+      refsBox.appendChild(h('p', { class: 'camp-hint' }, t('aimg.refs.hint')));
+      refsBox.appendChild(h('ul', { class: 'camp-aipicks' }, mine.map(function (im) {
+        var id = 'camp-ai-ref-' + im.id;
         var cb = h('input', { type: 'checkbox', id: id, value: im.id, checked: o.refs.indexOf(im.id) !== -1 });
         cb.addEventListener('change', function () {
           o.refs = cb.checked ? o.refs.concat(im.id) : o.refs.filter(function (x) { return x !== im.id; });
           limit();
         });
         boxes.push(cb);
-        return h('li', {}, h('label', { class: 'ads-aipick', for: id }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'ads-aipick__name' }, im.title)]));
+        return h('li', {}, h('label', { class: 'camp-aipick', for: id }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
       })));
       limit();
-    }).catch(function () { refsBox.innerHTML = ''; refsBox.appendChild(h('p', { class: 'ads-note' }, t('aimg.refs.none'))); });
+    }).catch(function () { refsBox.innerHTML = ''; refsBox.appendChild(h('p', { class: 'camp-note' }, t('aimg.refs.none'))); });
 
     api.aiImageStatus(biz).then(function (r) {
       remaining = r.remaining;
       o.maker = makers.setReady(r.makers) || o.maker;
       quota.textContent = !makers.anyReady() ? t('aimg.maker.none') : r.remaining > 0 ? t('aimg.quota', { n: r.remaining, limit: r.limit }) : t('aimg.err.limit');
-      if (r.remaining <= 0 || !makers.anyReady()) quota.className = 'ads-warn';
+      if (r.remaining <= 0 || !makers.anyReady()) quota.className = 'camp-warn';
       upd();
-    }).catch(function (e) { quota.textContent = aiErrText(e); quota.className = 'ads-warn'; });
+    }).catch(function (e) { quota.textContent = aiErrText(e); quota.className = 'camp-warn'; });
 
     openDialog({
       title: t('aimg.title'), wide: true,
-      body: h('div', {}, [quota, field('aimg.prompt', ta, t('aimg.prompt.hint'), 'ads-ai-prompt'), makers, field('aimg.aspect', aspect, null, 'ads-ai-aspect'), quality,
-        h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('aimg.refs', { max: AI_MAX_REFS })), refsBox])]),
+      body: h('div', {}, [quota, field('aimg.prompt', ta, t('aimg.prompt.hint'), 'camp-ai-prompt'), makers, field('aimg.aspect', aspect, null, 'camp-ai-aspect'), quality,
+        h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.refs', { max: AI_MAX_REFS })), refsBox])]),
       actions: [{ label: t('aimg.go'), value: 'go', disabled: true }],
       onOpen: function (dlg, btns) { go = btns.go; upd(); ta.focus(); }
     }).then(function (v) { if (v === 'go') runAi(biz, o); });
@@ -2642,10 +2642,10 @@
     var im = r.image;
     openDialog({
       title: t('aimg.done.title'), wide: true,
-      body: h('div', { class: 'ads-airesult' }, [
-        h('img', { class: 'ads-airesult__img', src: im.url, alt: im.title, width: String(im.width || 1024), height: String(im.height || 1024) }),
+      body: h('div', { class: 'camp-airesult' }, [
+        h('img', { class: 'camp-airesult__img', src: im.url, alt: im.title, width: String(im.width || 1024), height: String(im.height || 1024) }),
         h('p', {}, t('aimg.done.saved')),
-        h('p', { class: 'ads-note' }, t('aimg.quota', { n: r.remaining, limit: r.limit }))
+        h('p', { class: 'camp-note' }, t('aimg.quota', { n: r.remaining, limit: r.limit }))
       ]),
       cancelLabel: 'aimg.close',
       actions: [{ label: t('common.delete'), value: 'delete', kind: 'danger' }, { label: t('aimg.again'), value: 'again' }]
@@ -2671,11 +2671,11 @@
       cacheImages(list);
       var mine = list.filter(function (x) { return !x.sample && x.url; }), useBtn = null;
       var pick = mine.some(function (x) { return x.id === current; }) ? current : '';
-      var body = !mine.length ? h('p', { class: 'ads-note' }, t('pd.lib.none')) : h('ul', { class: 'ads-aipicks' }, mine.map(function (im) {
-        var id = 'ads-lp-' + im.id;
-        var r = h('input', { type: 'radio', name: 'ads-lp', id: id, value: im.id, checked: im.id === pick });
+      var body = !mine.length ? h('p', { class: 'camp-note' }, t('pd.lib.none')) : h('ul', { class: 'camp-aipicks' }, mine.map(function (im) {
+        var id = 'camp-lp-' + im.id;
+        var r = h('input', { type: 'radio', name: 'camp-lp', id: id, value: im.id, checked: im.id === pick });
         r.addEventListener('change', function () { pick = im.id; if (useBtn) useBtn.disabled = false; });
-        return h('li', {}, h('label', { class: 'ads-aipick', for: id, title: im.title }, [r, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'ads-aipick__name' }, im.title)]));
+        return h('li', {}, h('label', { class: 'camp-aipick', for: id, title: im.title }, [r, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
       }));
       return openDialog({
         title: t('pd.lib.title'), wide: true, body: body,
@@ -2799,25 +2799,25 @@
     var colorFields = []; // [{ groupId, el }]: an option's colour field shows only in the name-colour group
     var tokensHint = null, colourBox = null, groupsBox = null, noGroups = null, addGroupBtn = null;
     var body = h('div', {}, live ? skeleton(4) : null);
-    var status = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
+    var status = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
     var picker = h('input', { type: 'file', multiple: true, accept: rules.accept, hidden: true });
     picker.addEventListener('change', function () { var f = [].slice.call(picker.files || []); picker.value = ''; if (f.length) bulk(f); });
     var xls = h('input', { type: 'file', hidden: true, accept: '.xlsx,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet' });
     xls.addEventListener('change', function () { var f = xls.files && xls.files[0]; xls.value = ''; if (f) readLibrary(f); });
     function whenReady(fn) { return function () { if (styJob) toast(t('lib.busy'), 'act'); else if (loaded) fn(); }; }
-    render(h('div', { class: 'ads-styles' }, [
+    render(h('div', { class: 'camp-styles' }, [
       pageHead('sty.nav', live ? [
-        h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: whenReady(function () { xls.click(); }) }, t('sty.imp')),
-        h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: whenReady(function () { picker.click(); }) }, t('sty.bulk'))
+        h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: whenReady(function () { xls.click(); }) }, t('sty.imp')),
+        h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: whenReady(function () { picker.click(); }) }, t('sty.bulk'))
       ] : []),
-      h('p', { class: 'ads-note' }, t('sty.intro')),
-      settings.businesses.length > 1 ? h('div', { class: 'ads-cofilter' }, [
-        h('label', { class: 'ads-label', for: 'ads-sty-co' }, t('co.filter')),
-        select('ads-sty-co', settings.businesses.map(function (b) { return [b.id, b.name + (b.id === ctx.business ? ' ' + t('co.filter.this') : '')]; }), styBiz(), function (v) {
+      h('p', { class: 'camp-note' }, t('sty.intro')),
+      settings.businesses.length > 1 ? h('div', { class: 'camp-cofilter' }, [
+        h('label', { class: 'camp-label', for: 'camp-sty-co' }, t('co.filter')),
+        select('camp-sty-co', settings.businesses.map(function (b) { return [b.id, b.name + (b.id === ctx.business ? ' ' + t('co.filter.this') : '')]; }), styBiz(), function (v) {
           styCompany = v === ctx.business ? null : v; route();
         }),
-        h('p', { class: 'ads-hint' }, t('sty.coHint'))]) : null,
-      live ? null : h('p', { class: 'ads-warn' }, t('sty.mock')),
+        h('p', { class: 'camp-hint' }, t('sty.coHint'))]) : null,
+      live ? null : h('p', { class: 'camp-warn' }, t('sty.mock')),
       picker, xls, status, body
     ]), 'sty.nav');
     if (!live) return;
@@ -2835,22 +2835,22 @@
         if (stale(tok)) return;
         loaded = false;
         body.innerHTML = '';
-        body.appendChild(h('div', { class: 'ads-warn', role: 'alert' }, [h('p', {}, errText(e) || t('common.errorText')),
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { body.innerHTML = ''; body.appendChild(skeleton(4)); load(); } }, t('common.retry'))]));
+        body.appendChild(h('div', { class: 'camp-warn', role: 'alert' }, [h('p', {}, errText(e) || t('common.errorText')),
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { body.innerHTML = ''; body.appendChild(skeleton(4)); load(); } }, t('common.retry'))]));
       });
     }
     function groupById(id) { return groups.filter(function (g) { return g.id === id; })[0] || null; }
     function draw() {
       body.innerHTML = ''; cards = {}; colorFields = [];
-      tokensHint = h('p', { class: 'ads-hint ads-tokens' });
+      tokensHint = h('p', { class: 'camp-hint camp-tokens' });
       colourBox = h('div', {});
-      noGroups = h('p', { class: 'ads-note' }, t('sty.groups.none'));
+      noGroups = h('p', { class: 'camp-note' }, t('sty.groups.none'));
       groupsBox = h('div', {}, noGroups);
-      addGroupBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: addGroup }, t('sty.grp.add'));
+      addGroupBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: addGroup }, t('sty.grp.add'));
       body.appendChild(templateCard());
       body.appendChild(colourBox);
       body.appendChild(groupsBox);
-      body.appendChild(h('div', { class: 'ads-btnrow ads-addgroup' }, addGroupBtn));
+      body.appendChild(h('div', { class: 'camp-btnrow camp-addgroup' }, addGroupBtn));
       groups.forEach(function (g) { groupsBox.appendChild(groupSection(g)); });
       syncMeta();
     }
@@ -2868,23 +2868,23 @@
     function templateCard() {
       var s = ps || { template: '', rules: '', textAi: '', textOverlay: '', aspect: '3:4' };
       // maxlength = the database limits (0029: template 8000, rules 4000, the two texts 2000)
-      function box(id, key, rows, max) { return h('textarea', { id: id, class: 'ads-input ads-textarea', rows: String(rows), maxlength: String(max), spellcheck: 'false', lang: 'en' }, s[key] || ''); }
-      var tpl = box('ads-sty-tpl', 'template', 10, 8000), rulesBox = box('ads-sty-rules', 'rules', 4, 4000), tAi = box('ads-sty-tai', 'textAi', 3, 2000), tOv = box('ads-sty-tov', 'textOverlay', 3, 2000);
+      function box(id, key, rows, max) { return h('textarea', { id: id, class: 'camp-input camp-textarea', rows: String(rows), maxlength: String(max), spellcheck: 'false', lang: 'en' }, s[key] || ''); }
+      var tpl = box('camp-sty-tpl', 'template', 10, 8000), rulesBox = box('camp-sty-rules', 'rules', 4, 4000), tAi = box('camp-sty-tai', 'textAi', 3, 2000), tOv = box('camp-sty-tov', 'textOverlay', 3, 2000);
       var aspects = api.pictureAspects;
-      var aspect = select('ads-sty-aspect', aspects.map(function (a) { return [a, styleLabelAspect(a)]; }), aspects.indexOf(s.aspect) !== -1 ? s.aspect : '3:4', function () {});
-      var save = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () {
+      var aspect = select('camp-sty-aspect', aspects.map(function (a) { return [a, styleLabelAspect(a)]; }), aspects.indexOf(s.aspect) !== -1 ? s.aspect : '3:4', function () {});
+      var save = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () {
         save.disabled = true;
         api.savePictureSettings(styBiz(), { template: tpl.value, rules: rulesBox.value, textAi: tAi.value, textOverlay: tOv.value, aspect: aspect.value })
           .then(function (r) { ps = r; toast(t('sty.tpl.saved')); }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); })
           .then(function () { save.disabled = false; });
       } }, t('sty.tpl.save'));
-      return h('section', { class: 'ads-card', 'aria-labelledby': 'ads-sty-tpl-h' }, [
-        h('h2', { class: 'ads-h2', id: 'ads-sty-tpl-h' }, t('sty.tpl')),
-        h('p', { class: 'ads-hint ads-tokens' }, t('sty.tpl.tokens')), tokensHint,
-        field('sty.tpl.master', tpl, null, 'ads-sty-tpl'), field('sty.tpl.rules', rulesBox, null, 'ads-sty-rules'),
-        field('sty.tpl.textAi', tAi, null, 'ads-sty-tai'), field('sty.tpl.textOverlay', tOv, null, 'ads-sty-tov'),
-        field('sty.tpl.aspect', aspect, null, 'ads-sty-aspect'),
-        h('div', { class: 'ads-btnrow' }, save)
+      return h('section', { class: 'camp-card', 'aria-labelledby': 'camp-sty-tpl-h' }, [
+        h('h2', { class: 'camp-h2', id: 'camp-sty-tpl-h' }, t('sty.tpl')),
+        h('p', { class: 'camp-hint camp-tokens' }, t('sty.tpl.tokens')), tokensHint,
+        field('sty.tpl.master', tpl, null, 'camp-sty-tpl'), field('sty.tpl.rules', rulesBox, null, 'camp-sty-rules'),
+        field('sty.tpl.textAi', tAi, null, 'camp-sty-tai'), field('sty.tpl.textOverlay', tOv, null, 'camp-sty-tov'),
+        field('sty.tpl.aspect', aspect, null, 'camp-sty-aspect'),
+        h('div', { class: 'camp-btnrow' }, save)
       ]);
     }
     // "Name colour on the picture comes from: <group>", one group at most.
@@ -2892,13 +2892,13 @@
       colourBox.innerHTML = '';
       if (!groups.length) return;
       var cur = groups.filter(function (g) { return g.nameColor; })[0];
-      var sel = select('ads-sty-nc', [['', t('sty.color.none')]].concat(groups.map(function (g) { return [g.id, g.name + ' {' + g.token + '}']; })), cur ? cur.id : '', function () {});
-      sel.setAttribute('aria-describedby', 'ads-sty-nc-hint');
-      var save = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { setNameColour(sel.value, save); } }, t('sty.color.save'));
-      colourBox.appendChild(h('section', { class: 'ads-card', 'aria-labelledby': 'ads-sty-nc-h' }, [
-        h('h2', { class: 'ads-h2', id: 'ads-sty-nc-h' }, t('sty.color.title')),
-        field('sty.color.from', sel, t('sty.color.hint'), 'ads-sty-nc'),
-        h('div', { class: 'ads-btnrow' }, save)
+      var sel = select('camp-sty-nc', [['', t('sty.color.none')]].concat(groups.map(function (g) { return [g.id, g.name + ' {' + g.token + '}']; })), cur ? cur.id : '', function () {});
+      sel.setAttribute('aria-describedby', 'camp-sty-nc-hint');
+      var save = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { setNameColour(sel.value, save); } }, t('sty.color.save'));
+      colourBox.appendChild(h('section', { class: 'camp-card', 'aria-labelledby': 'camp-sty-nc-h' }, [
+        h('h2', { class: 'camp-h2', id: 'camp-sty-nc-h' }, t('sty.color.title')),
+        field('sty.color.from', sel, t('sty.color.hint'), 'camp-sty-nc'),
+        h('div', { class: 'camp-btnrow' }, save)
       ]));
     }
     // The old group is switched off first, then the new one on, so two are never on together.
@@ -2915,17 +2915,17 @@
     }
     // A group: heading + its token, letter and picture kind; "Edit group" (Save, Delete); its option cards.
     function groupSection(g) {
-      var pre = 'ads-sty-g' + (++seq);
-      var heading = h('h2', { class: 'ads-h2 ads-grouphead', id: pre + '-h', tabindex: '-1' }), meta = h('p', { class: 'ads-hint ads-grouphead__meta' });
-      var grid = h('div', { class: 'ads-stylegrid' }), empty = h('p', { class: 'ads-note' }, t('sty.none'));
-      var name = h('input', { type: 'text', id: pre + '-name', class: 'ads-input', value: g.name, maxlength: '60', autocomplete: 'off' });
-      var token = h('input', { type: 'text', id: pre + '-token', class: 'ads-input ads-input--caps', value: g.token, maxlength: '20', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': pre + '-token-hint' });
-      var prefix = h('input', { type: 'text', id: pre + '-prefix', class: 'ads-input ads-input--caps', value: g.prefix, maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': pre + '-prefix-hint' });
+      var pre = 'camp-sty-g' + (++seq);
+      var heading = h('h2', { class: 'camp-h2 camp-grouphead', id: pre + '-h', tabindex: '-1' }), meta = h('p', { class: 'camp-hint camp-grouphead__meta' });
+      var grid = h('div', { class: 'camp-stylegrid' }), empty = h('p', { class: 'camp-note' }, t('sty.none'));
+      var name = h('input', { type: 'text', id: pre + '-name', class: 'camp-input', value: g.name, maxlength: '60', autocomplete: 'off' });
+      var token = h('input', { type: 'text', id: pre + '-token', class: 'camp-input camp-input--caps', value: g.token, maxlength: '20', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': pre + '-token-hint' });
+      var prefix = h('input', { type: 'text', id: pre + '-prefix', class: 'camp-input camp-input--caps', value: g.prefix, maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': pre + '-prefix-hint' });
       var kind = select(pre + '-kind', [['element', t('sty.grp.kind.element')], ['picture', t('sty.grp.kind.picture')]], g.pictureKind, function () {});
-      var err = h('p', { class: 'ads-hint ads-hint--warn', role: 'alert' });
-      var saveBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: save }, t('sty.grp.save'));
-      var delBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost', onclick: del }, t('sty.grp.delete'));
-      var addBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () {
+      var err = h('p', { class: 'camp-hint camp-hint--warn', role: 'alert' });
+      var saveBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: save }, t('sty.grp.save'));
+      var delBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost', onclick: del }, t('sty.grp.delete'));
+      var addBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () {
         var sort = styles.reduce(function (a, s) { return s.groupId === g.id ? Math.max(a, s.sort) : a; }, 0) + 1;
         var s = { id: null, business: styBiz(), groupId: g.id, code: nextCode(g.prefix), name: '', prompt: '', imageId: null, textColor: null, active: true, sort: sort };
         styles.push(s);
@@ -2933,14 +2933,14 @@
         grid.appendChild(card); empty.hidden = true;
         card.querySelectorAll('input[type=text]')[1].focus(); // the name (the code is filled in)
       } });
-      var section = h('section', { class: 'ads-card', 'aria-labelledby': pre + '-h' }, [
+      var section = h('section', { class: 'camp-card', 'aria-labelledby': pre + '-h' }, [
         heading, meta,
-        h('details', { class: 'ads-details ads-grouphead__edit' }, [h('summary', {}, t('sty.grp.edit')), h('div', { class: 'ads-grouphead__form' }, [
-          h('div', { class: 'ads-row' }, [field('sty.grp.name', name, null, pre + '-name'), field('sty.grp.kind', kind, null, pre + '-kind')]),
-          h('div', { class: 'ads-row' }, [field('sty.grp.token', token, t('sty.grp.token.hint'), pre + '-token'), field('sty.grp.prefix', prefix, t('sty.grp.prefix.hint'), pre + '-prefix')]),
-          err, h('div', { class: 'ads-btnrow' }, [saveBtn, delBtn])
+        h('details', { class: 'camp-details camp-grouphead__edit' }, [h('summary', {}, t('sty.grp.edit')), h('div', { class: 'camp-grouphead__form' }, [
+          h('div', { class: 'camp-row' }, [field('sty.grp.name', name, null, pre + '-name'), field('sty.grp.kind', kind, null, pre + '-kind')]),
+          h('div', { class: 'camp-row' }, [field('sty.grp.token', token, t('sty.grp.token.hint'), pre + '-token'), field('sty.grp.prefix', prefix, t('sty.grp.prefix.hint'), pre + '-prefix')]),
+          err, h('div', { class: 'camp-btnrow' }, [saveBtn, delBtn])
         ])]),
-        empty, grid, h('div', { class: 'ads-btnrow' }, addBtn)
+        empty, grid, h('div', { class: 'camp-btnrow' }, addBtn)
       ]);
       var mine = styles.filter(function (s) { return s.groupId === g.id; });
       mine.forEach(function (s) { grid.appendChild(styleCard(s, g, addBtn)); });
@@ -2987,32 +2987,32 @@
     // One option: code, name, reference picture, prompt, (name-colour group) colour, active; Save, Delete.
     // Picture changes of a saved option are saved at once; a new option keeps them until Save.
     function styleCard(s, g, addBtn) {
-      var pre = 'ads-sty-o' + (++seq), imageId = s.imageId;
-      var head = h('h3', { class: 'ads-style__title', id: pre + '-h' });
-      var code = h('input', { type: 'text', id: pre + '-code', class: 'ads-input ads-input--caps', value: s.code, maxlength: '3', autocomplete: 'off', spellcheck: 'false' });
-      var name = h('input', { type: 'text', id: pre + '-name', class: 'ads-input', value: s.name, maxlength: '80', autocomplete: 'off' });
-      var prompt = h('textarea', { id: pre + '-prompt', class: 'ads-input ads-textarea', rows: '5', maxlength: '3000', spellcheck: 'false', lang: 'en' }, s.prompt);
-      var color = h('input', { type: 'color', id: pre + '-color', class: 'ads-color', value: /^#[0-9a-f]{6}$/i.test(s.textColor || '') ? s.textColor.toLowerCase() : NAME_COLOR.toLowerCase() });
-      var colorHex = h('span', { class: 'ads-color__hex', 'aria-hidden': 'true' }, color.value.toUpperCase());
+      var pre = 'camp-sty-o' + (++seq), imageId = s.imageId;
+      var head = h('h3', { class: 'camp-style__title', id: pre + '-h' });
+      var code = h('input', { type: 'text', id: pre + '-code', class: 'camp-input camp-input--caps', value: s.code, maxlength: '3', autocomplete: 'off', spellcheck: 'false' });
+      var name = h('input', { type: 'text', id: pre + '-name', class: 'camp-input', value: s.name, maxlength: '80', autocomplete: 'off' });
+      var prompt = h('textarea', { id: pre + '-prompt', class: 'camp-input camp-textarea', rows: '5', maxlength: '3000', spellcheck: 'false', lang: 'en' }, s.prompt);
+      var color = h('input', { type: 'color', id: pre + '-color', class: 'camp-color', value: /^#[0-9a-f]{6}$/i.test(s.textColor || '') ? s.textColor.toLowerCase() : NAME_COLOR.toLowerCase() });
+      var colorHex = h('span', { class: 'camp-color__hex', 'aria-hidden': 'true' }, color.value.toUpperCase());
       color.addEventListener('input', function () { colorHex.textContent = color.value.toUpperCase(); });
       // Ticked (the default): the colour follows the banner of each finished picture (white on dark, green on light).
       var auto = h('input', { type: 'checkbox', id: pre + '-auto', checked: !/^#[0-9a-f]{6}$/i.test(s.textColor || '') });
       function autoSync() { color.disabled = auto.checked; colorHex.hidden = auto.checked; }
       auto.addEventListener('change', autoSync); autoSync();
-      var colorField = h('div', { class: 'ads-field' }, [h('label', { class: 'ads-label', for: pre + '-color' }, t('sty.color')),
-        h('span', { class: 'ads-color__row' }, [h('label', { class: 'ads-option ads-option--inline', for: pre + '-auto' }, [auto, h('span', {}, t('sty.colorAuto'))]), color, colorHex])]);
+      var colorField = h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: pre + '-color' }, t('sty.color')),
+        h('span', { class: 'camp-color__row' }, [h('label', { class: 'camp-option camp-option--inline', for: pre + '-auto' }, [auto, h('span', {}, t('sty.colorAuto'))]), color, colorHex])]);
       colorFields.push({ groupId: g.id, el: colorField });
       colorField.hidden = !g.nameColor;
       var active = h('input', { type: 'checkbox', id: pre + '-active', checked: s.active !== false });
-      var pic = h('div', { class: 'ads-style__pic' });
+      var pic = h('div', { class: 'camp-style__pic' });
       var file = h('input', { type: 'file', accept: api.imageRules.accept, hidden: true });
-      var upBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () { file.click(); } }, t('sty.upload'));
-      var chooseBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () {
+      var upBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () { file.click(); } }, t('sty.upload'));
+      var chooseBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () {
         chooseLibraryImage(styBiz(), imageId).then(function (id) { if (id) setPicture(id); }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
       } }, t('sty.choose'));
-      var removeBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--danger-ghost', onclick: function () { setPicture(null); upBtn.focus(); } }, t('sty.removePic'));
-      var saveBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: saveCard }, t('sty.save'));
-      var delBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost', onclick: del }, t('sty.delete'));
+      var removeBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--danger-ghost', onclick: function () { setPicture(null); upBtn.focus(); } }, t('sty.removePic'));
+      var saveBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: saveCard }, t('sty.save'));
+      var delBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost', onclick: del }, t('sty.delete'));
       file.addEventListener('change', function () {
         var f = file.files && file.files[0]; file.value = '';
         if (!f) return;
@@ -3025,7 +3025,7 @@
       function title() { head.textContent = s.id ? s.code + ' — ' + s.name : t('sty.new'); }
       function drawPic() {
         pic.innerHTML = '';
-        pic.appendChild(imageId && imageById(imageId) ? imageEl(imageId, 'ads-style__img') : h('div', { class: 'ads-style__img ads-img-empty' }, t(imageId ? 'common.noImage' : 'sty.noPic')));
+        pic.appendChild(imageId && imageById(imageId) ? imageEl(imageId, 'camp-style__img') : h('div', { class: 'camp-style__img camp-img-empty' }, t(imageId ? 'common.noImage' : 'sty.noPic')));
         removeBtn.hidden = !imageId;
       }
       function setPicture(id) {
@@ -3061,14 +3061,14 @@
           }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
         });
       }
-      var card = h('article', { class: 'ads-style', 'aria-labelledby': pre + '-h' }, [
+      var card = h('article', { class: 'camp-style', 'aria-labelledby': pre + '-h' }, [
         head,
-        h('div', { class: 'ads-style__picrow' }, [pic, h('div', { class: 'ads-style__picbtns' }, [upBtn, chooseBtn, removeBtn]), file]),
-        h('div', { class: 'ads-row ads-row--code' }, [field('sty.code', code, null, pre + '-code'), field('sty.name', name, null, pre + '-name')]),
+        h('div', { class: 'camp-style__picrow' }, [pic, h('div', { class: 'camp-style__picbtns' }, [upBtn, chooseBtn, removeBtn]), file]),
+        h('div', { class: 'camp-row camp-row--code' }, [field('sty.code', code, null, pre + '-code'), field('sty.name', name, null, pre + '-name')]),
         field('sty.prompt', prompt, null, pre + '-prompt'),
         colorField,
-        h('label', { class: 'ads-option ads-option--inline', for: pre + '-active' }, [active, h('span', {}, t('sty.active'))]),
-        h('div', { class: 'ads-btnrow' }, [saveBtn, delBtn])
+        h('label', { class: 'camp-option camp-option--inline', for: pre + '-active' }, [active, h('span', {}, t('sty.active'))]),
+        h('div', { class: 'camp-btnrow' }, [saveBtn, delBtn])
       ]);
       var link = { setImage: function (id) { imageId = id; s.imageId = id; drawPic(); } };
       if (s.id) cards[s.id] = link;
@@ -3078,11 +3078,11 @@
     // "Add a group": name; token suggested from the name in capitals; letter = the token's first letter
     // when free, else the first free letter; picture kind.
     function addGroup() {
-      var name = h('input', { type: 'text', id: 'ads-sty-ng-name', class: 'ads-input', maxlength: '60', autocomplete: 'off', 'aria-describedby': 'ads-sty-ng-name-hint' });
-      var token = h('input', { type: 'text', id: 'ads-sty-ng-token', class: 'ads-input ads-input--caps', maxlength: '20', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'ads-sty-ng-token-hint' });
-      var prefix = h('input', { type: 'text', id: 'ads-sty-ng-prefix', class: 'ads-input ads-input--caps', maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'ads-sty-ng-prefix-hint', value: freePrefix(groups, '') });
-      var kind = select('ads-sty-ng-kind', [['element', t('sty.grp.kind.element')], ['picture', t('sty.grp.kind.picture')]], 'element', function () {});
-      var err = h('p', { class: 'ads-hint ads-hint--warn', role: 'alert' });
+      var name = h('input', { type: 'text', id: 'camp-sty-ng-name', class: 'camp-input', maxlength: '60', autocomplete: 'off', 'aria-describedby': 'camp-sty-ng-name-hint' });
+      var token = h('input', { type: 'text', id: 'camp-sty-ng-token', class: 'camp-input camp-input--caps', maxlength: '20', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'camp-sty-ng-token-hint' });
+      var prefix = h('input', { type: 'text', id: 'camp-sty-ng-prefix', class: 'camp-input camp-input--caps', maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'camp-sty-ng-prefix-hint', value: freePrefix(groups, '') });
+      var kind = select('camp-sty-ng-kind', [['element', t('sty.grp.kind.element')], ['picture', t('sty.grp.kind.picture')]], 'element', function () {});
+      var err = h('p', { class: 'camp-hint camp-hint--warn', role: 'alert' });
       var tokenTyped = false, prefixTyped = false, created = null;
       name.addEventListener('input', function () {
         if (!tokenTyped) token.value = tokenFrom(name.value);
@@ -3092,8 +3092,8 @@
       prefix.addEventListener('input', function () { prefixTyped = true; });
       openDialog({
         title: t('sty.grp.addTitle'),
-        body: h('div', {}, [field('sty.grp.name', name, t('sty.grp.name.hint'), 'ads-sty-ng-name'), field('sty.grp.token', token, t('sty.grp.token.hint'), 'ads-sty-ng-token'),
-          field('sty.grp.prefix', prefix, t('sty.grp.prefix.hint'), 'ads-sty-ng-prefix'), field('sty.grp.kind', kind, null, 'ads-sty-ng-kind'), err]),
+        body: h('div', {}, [field('sty.grp.name', name, t('sty.grp.name.hint'), 'camp-sty-ng-name'), field('sty.grp.token', token, t('sty.grp.token.hint'), 'camp-sty-ng-token'),
+          field('sty.grp.prefix', prefix, t('sty.grp.prefix.hint'), 'camp-sty-ng-prefix'), field('sty.grp.kind', kind, null, 'camp-sty-ng-kind'), err]),
         actions: [{ label: t('sty.grp.create'), value: 'add' }],
         onOpen: function () { name.focus(); },
         onAction: function () {
@@ -3111,7 +3111,7 @@
         groupsBox.appendChild(sec);
         syncMeta();
         toast(t('sty.grp.saved', { name: created.name }));
-        $('.ads-grouphead', sec).focus();
+        $('.camp-grouphead', sec).focus();
       });
     }
     // Many files at once: each file whose name starts with a code goes to the library (as its group's
@@ -3127,16 +3127,16 @@
         return { file: f, style: s, problem: problem, dup: dup };
       });
       var ok = list.filter(function (x) { return x.style && !x.problem && !x.dup; });
-      var rows = h('ul', { class: 'ads-filelist' }, list.map(function (x) {
+      var rows = h('ul', { class: 'camp-filelist' }, list.map(function (x) {
         var good = x.style && !x.problem && !x.dup;
         var text = x.problem ? t(x.problem.key, x.problem.vars) : !x.style ? t('sty.bulk.noMatch')
           : x.dup ? t('sty.bulk.dup', { code: x.style.code }) : t('sty.bulk.match', { code: x.style.code, name: x.style.name });
-        return h('li', { class: 'ads-filelist__item' }, [h('span', { class: 'ads-filelist__name' }, x.file.name), h('span', { class: 'ads-filelist__size' }, fmtBytes(x.file.size)),
-          h('span', { class: 'ads-filelist__state ads-filelist__state--' + (good ? 'ok' : 'bad') }, text)]);
+        return h('li', { class: 'camp-filelist__item' }, [h('span', { class: 'camp-filelist__name' }, x.file.name), h('span', { class: 'camp-filelist__size' }, fmtBytes(x.file.size)),
+          h('span', { class: 'camp-filelist__state camp-filelist__state--' + (good ? 'ok' : 'bad') }, text)]);
       }));
       openDialog({
         title: t('sty.bulk.title'), wide: true,
-        body: h('div', {}, [h('p', { class: 'ads-note' }, t('sty.bulk.intro')), rows, ok.length ? null : h('p', { class: 'ads-warn' }, t('sty.bulk.none'))]),
+        body: h('div', {}, [h('p', { class: 'camp-note' }, t('sty.bulk.intro')), rows, ok.length ? null : h('p', { class: 'camp-warn' }, t('sty.bulk.none'))]),
         actions: [{ label: t(ok.length === 1 ? 'lib.uploadOne' : 'lib.uploadN', { n: ok.length }), value: true, disabled: !ok.length }]
       }).then(function (yes) { if (yes) runBulk(ok); });
     }
@@ -3187,28 +3187,28 @@
       groups.forEach(function (g) { byToken[g.token] = g; });
       styles.forEach(function (s) { if (s.id && styleKey(s.code)) byCode[styleKey(s.code)] = s; });
       var tplKeys = ['template', 'rules', 'textAi', 'textOverlay'].filter(function (k) { return lib.settings[k]; });
-      var replace = h('input', { type: 'checkbox', id: 'ads-imp-tpl', checked: !ps || !String(ps.template || '').trim() });
+      var replace = h('input', { type: 'checkbox', id: 'camp-imp-tpl', checked: !ps || !String(ps.template || '').trim() });
       var nothing = !lib.groups.length && !tplKeys.length;
-      var list = h('ul', { class: 'ads-filelist' }, lib.groups.map(function (gr) {
+      var list = h('ul', { class: 'camp-filelist' }, lib.groups.map(function (gr) {
         var ex = byToken[gr.token], a = 0, b = 0;
         gr.options.forEach(function (o) { if (byCode[styleKey(o.code)]) b++; else a++; });
-        return h('li', { class: 'ads-filelist__item' }, [
-          h('span', { class: 'ads-filelist__name' }, gr.sheet + ' → {' + gr.token + '}'),
-          h('span', { class: 'ads-filelist__size' }, ex ? t('sty.imp.existing', { name: ex.name }) : t('sty.imp.newGroup', { name: gr.name, prefix: freePrefix(groups, gr.prefix) })),
-          h('span', { class: 'ads-filelist__state ads-filelist__state--ok' }, t('sty.imp.opts', { n: gr.options.length, a: a, b: b }) + (gr.skipped ? ' · ' + t('sty.imp.skipped', { n: gr.skipped }) : ''))
+        return h('li', { class: 'camp-filelist__item' }, [
+          h('span', { class: 'camp-filelist__name' }, gr.sheet + ' → {' + gr.token + '}'),
+          h('span', { class: 'camp-filelist__size' }, ex ? t('sty.imp.existing', { name: ex.name }) : t('sty.imp.newGroup', { name: gr.name, prefix: freePrefix(groups, gr.prefix) })),
+          h('span', { class: 'camp-filelist__state camp-filelist__state--ok' }, t('sty.imp.opts', { n: gr.options.length, a: a, b: b }) + (gr.skipped ? ' · ' + t('sty.imp.skipped', { n: gr.skipped }) : ''))
         ]);
       }));
       openDialog({
         title: t('sty.imp.title'), wide: true,
         body: h('div', {}, [
-          h('p', { class: 'ads-note' }, t('sty.imp.intro')),
+          h('p', { class: 'camp-note' }, t('sty.imp.intro')),
           kv([[t('stock.pv.file'), file.name]]),
-          nothing ? h('p', { class: 'ads-warn' }, t('sty.imp.none')) : null,
-          lib.groups.length ? h('h3', { class: 'ads-h3' }, t('sty.imp.groups', { n: lib.groups.length })) : null,
+          nothing ? h('p', { class: 'camp-warn' }, t('sty.imp.none')) : null,
+          lib.groups.length ? h('h3', { class: 'camp-h3' }, t('sty.imp.groups', { n: lib.groups.length })) : null,
           lib.groups.length ? list : null,
-          h('h3', { class: 'ads-h3' }, t('sty.tpl')),
+          h('h3', { class: 'camp-h3' }, t('sty.tpl')),
           h('p', {}, tplKeys.length ? t('sty.imp.tpl', { list: tplKeys.map(function (k) { return t(LIB_TPL_LABELS[k]); }).join(', ') }) : t('sty.imp.noTpl')),
-          tplKeys.length ? h('label', { class: 'ads-option ads-option--inline', for: 'ads-imp-tpl' }, [replace, h('span', {}, t('sty.imp.replace'))]) : null
+          tplKeys.length ? h('label', { class: 'camp-option camp-option--inline', for: 'camp-imp-tpl' }, [replace, h('span', {}, t('sty.imp.replace'))]) : null
         ]),
         actions: [{ label: t('sty.imp.go'), value: 'go', disabled: nothing }]
       }).then(function (v) { if (v === 'go' && !stale(tok)) runImport(lib, !!(tplKeys.length && replace.checked)); });
@@ -3270,22 +3270,22 @@
 
   function viewProducts(tok) {
     var SI = window.AdsStockImport, busy = false, tplBusy = false;
-    var shopTip = h('span', { class: 'ads-tip', id: 'ads-shop-tip', role: 'tooltip' });
-    var shopBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', hidden: true, 'aria-describedby': 'ads-shop-tip' }, t('shop.sync'));
+    var shopTip = h('span', { class: 'camp-tip', id: 'camp-shop-tip', role: 'tooltip' });
+    var shopBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', hidden: true, 'aria-describedby': 'camp-shop-tip' }, t('shop.sync'));
     var current = []; // this business's stock products (no samples): "new" and "updated" are counted against it
     var body = h('div', {}, skeleton(4));
-    var status = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
+    var status = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
     var picker = h('input', { type: 'file', hidden: true,
       accept: '.xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv' });
     picker.addEventListener('change', function () { var f = picker.files && picker.files[0]; picker.value = ''; if (f) readFile(f); });
     render(h('div', {}, [
       // The file format shows when the pointer rests on (or the keyboard reaches) Upload stock file (owner, 15 Nov 2026).
       pageHead('nav.products', [
-        h('span', { class: 'ads-tipwrap' }, [
-          h('button', { type: 'button', class: 'ads-btn ads-btn--primary', 'aria-describedby': 'ads-s-fmt', onclick: function () { if (busy) toast(t('lib.busy'), 'act'); else picker.click(); } }, t('stock.upload')),
-          h('span', { class: 'ads-tip ads-tip--start', id: 'ads-s-fmt', role: 'tooltip' }, [h('strong', { class: 'ads-tip__title' }, t('stock.fmt.title')), h('span', {}, rich(t('stock.fmt')))])]),
-        h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: getTemplate }, t('stock.template')),
-        liveMode() ? h('span', { class: 'ads-tipwrap' }, [shopBtn, shopTip]) : soonBtn('stock.connect')
+        h('span', { class: 'camp-tipwrap' }, [
+          h('button', { type: 'button', class: 'camp-btn camp-btn--primary', 'aria-describedby': 'camp-s-fmt', onclick: function () { if (busy) toast(t('lib.busy'), 'act'); else picker.click(); } }, t('stock.upload')),
+          h('span', { class: 'camp-tip camp-tip--start', id: 'camp-s-fmt', role: 'tooltip' }, [h('strong', { class: 'camp-tip__title' }, t('stock.fmt.title')), h('span', {}, rich(t('stock.fmt')))])]),
+        h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: getTemplate }, t('stock.template')),
+        liveMode() ? h('span', { class: 'camp-tipwrap' }, [shopBtn, shopTip]) : soonBtn('stock.connect')
       ]),
       picker, status, body
     ]), 'nav.products');
@@ -3337,8 +3337,8 @@
       body.innerHTML = '';
       if (current.length) {
         var last = current.reduce(function (a, p) { return p.updatedAt && p.updatedAt > a ? p.updatedAt : a; }, '');
-        var search = h('input', { type: 'search', id: 'ads-s-q', class: 'ads-input', value: stockQuery, placeholder: t('stock.search'), 'aria-label': t('stock.search'), autocomplete: 'off' });
-        var count = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' }), table = h('div', {});
+        var search = h('input', { type: 'search', id: 'camp-s-q', class: 'camp-input', value: stockQuery, placeholder: t('stock.search'), 'aria-label': t('stock.search'), autocomplete: 'off' });
+        var count = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' }), table = h('div', {});
         var fill = function () {
           var q = normName(stockQuery);
           var hits = current.filter(function (p) { return !q || normName(p.name).indexOf(q) !== -1; });
@@ -3348,20 +3348,20 @@
           if (hits.length) table.appendChild(stockTable(hits.slice(0, STOCK_SHOW)));
         };
         search.addEventListener('input', function () { stockQuery = search.value; fill(); });
-        body.appendChild(h('p', { class: 'ads-note' }, t('stock.last', { date: last ? fmtDateTime(last) : '-', n: num(current.length) })));
-        body.appendChild(h('div', { class: 'ads-search' }, search));
+        body.appendChild(h('p', { class: 'camp-note' }, t('stock.last', { date: last ? fmtDateTime(last) : '-', n: num(current.length) })));
+        body.appendChild(h('div', { class: 'camp-search' }, search));
         body.appendChild(count); body.appendChild(table);
         fill();
       } else {
         body.appendChild(emptyState('stock.emptyTitle', 'stock.emptyText'));
       }
       if (samples.length) {
-        body.appendChild(h('details', { class: 'ads-details ads-samples' }, [
+        body.appendChild(h('details', { class: 'camp-details camp-samples' }, [
           h('summary', {}, t('stock.samples', { n: samples.length })),
-          h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('stock.samples', { n: samples.length }) }, h('table', { class: 'ads-table ads-table--stack' }, [
+          h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('stock.samples', { n: samples.length }) }, h('table', { class: 'camp-table camp-table--stack' }, [
             h('thead', {}, h('tr', {}, [h('th', { scope: 'col' }, t('stock.col.name')), h('th', { scope: 'col' }, t('stock.col.price'))])),
             h('tbody', {}, samples.map(function (p) {
-              return h('tr', {}, [h('td', { 'data-label': t('stock.col.name'), class: 'ads-wrap' }, lname(p, 'name')), h('td', { 'data-label': t('stock.col.price'), class: 'ads-num' }, gel(p.price))]);
+              return h('tr', {}, [h('td', { 'data-label': t('stock.col.name'), class: 'camp-wrap' }, lname(p, 'name')), h('td', { 'data-label': t('stock.col.price'), class: 'camp-num' }, gel(p.price))]);
             }))
           ]))
         ]));
@@ -3369,7 +3369,7 @@
     }
     var COLS = ['pd.col.photo', 'stock.col.name', 'stock.col.qty', 'stock.col.price', 'stock.col.updated', 'col.actions'];
     function stockTable(rows) {
-      return h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('nav.products') }, h('table', { class: 'ads-table ads-table--stack' }, [
+      return h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('nav.products') }, h('table', { class: 'camp-table camp-table--stack' }, [
         h('thead', {}, h('tr', {}, COLS.map(function (c) { return h('th', { scope: 'col' }, t(c)); }))),
         h('tbody', {}, rows.map(function (p) { return row(p); }))
       ]));
@@ -3379,18 +3379,18 @@
       var ph = photoOf(p), tr = null;
       tr = h('tr', {}, [
         h('td', { 'data-label': t(COLS[0]) }, ph
-          ? h('img', { class: 'ads-pthumb', src: imageUri(ph), alt: t('pd.photoAlt', { name: p.name }), loading: 'lazy', width: '48', height: '48' })
-          : h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', 'aria-label': t('pd.addPhotoAria', { name: p.name }), onclick: function () { details(p, tr, true); } }, t('pd.addPhoto'))),
-        h('td', { 'data-label': t(COLS[1]), class: 'ads-wrap' }, h('span', { class: 'ads-pname' }, [
+          ? h('img', { class: 'camp-pthumb', src: imageUri(ph), alt: t('pd.photoAlt', { name: p.name }), loading: 'lazy', width: '48', height: '48' })
+          : h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', 'aria-label': t('pd.addPhotoAria', { name: p.name }), onclick: function () { details(p, tr, true); } }, t('pd.addPhoto'))),
+        h('td', { 'data-label': t(COLS[1]), class: 'camp-wrap' }, h('span', { class: 'camp-pname' }, [
           h('span', {}, p.name),
-          p.displayName ? h('span', { class: 'ads-sub' }, t('pd.on', { name: p.displayName })) : null,
-          p.nameEn ? h('span', { class: 'ads-sub' }, t('pd.en', { name: p.nameEn })) : null,
-          p.aiNote ? h('span', { class: 'ads-sub' }, t('pd.note', { note: p.aiNote })) : null
+          p.displayName ? h('span', { class: 'camp-sub' }, t('pd.on', { name: p.displayName })) : null,
+          p.nameEn ? h('span', { class: 'camp-sub' }, t('pd.en', { name: p.nameEn })) : null,
+          p.aiNote ? h('span', { class: 'camp-sub' }, t('pd.note', { note: p.aiNote })) : null
         ])),
-        h('td', { 'data-label': t(COLS[2]), class: 'ads-num' }, h('span', {}, p.quantity === 0 ? [qty(0), ' ', pill(t('stock.out'), 'out')] : qty(p.quantity))),
-        h('td', { 'data-label': t(COLS[3]), class: 'ads-num' }, gel(p.price)),
+        h('td', { 'data-label': t(COLS[2]), class: 'camp-num' }, h('span', {}, p.quantity === 0 ? [qty(0), ' ', pill(t('stock.out'), 'out')] : qty(p.quantity))),
+        h('td', { 'data-label': t(COLS[3]), class: 'camp-num' }, gel(p.price)),
         h('td', { 'data-label': t(COLS[4]) }, p.updatedAt ? fmtDateTime(p.updatedAt) : '-'),
-        h('td', { 'data-label': t(COLS[5]), class: 'ads-actions' }, h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost',
+        h('td', { 'data-label': t(COLS[5]), class: 'camp-actions' }, h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost',
           'aria-label': t('pd.detailsAria', { name: p.name }), onclick: function () { details(p, tr, false); } }, t('pd.details')))
       ]);
       return tr;
@@ -3399,18 +3399,18 @@
     // description for the picture AI. Nothing is saved before Save; an uploaded photo is already in the library.
     function details(p, tr, photoFirst) {
       var biz = ctx.business, imageId = p.imageId || null, uploading = false, saveBtn = null;
-      var photo = h('div', { class: 'ads-pd__photo' });
-      var pstatus = h('p', { class: 'ads-note ads-status', 'aria-live': 'polite' });
-      var saveStatus = h('p', { class: 'ads-hint ads-hint--warn', role: 'alert' });
+      var photo = h('div', { class: 'camp-pd__photo' });
+      var pstatus = h('p', { class: 'camp-note camp-status', 'aria-live': 'polite' });
+      var saveStatus = h('p', { class: 'camp-hint camp-hint--warn', role: 'alert' });
       var file = h('input', { type: 'file', accept: api.imageRules.accept, hidden: true });
-      var upBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () { if (!uploading) file.click(); } }, t('pd.upload'));
-      var chooseBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () {
+      var upBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () { if (!uploading) file.click(); } }, t('pd.upload'));
+      var chooseBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () {
         chooseLibraryImage(biz, imageId).then(function (id) { if (id) { imageId = id; drawPhoto(); } }, function (e) { pstatus.textContent = t('toast.failed') + ' ' + errText(e); });
       } }, t('pd.choose'));
-      var removeBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--danger-ghost', onclick: function () { imageId = null; drawPhoto(); upBtn.focus(); } }, t('pd.remove'));
-      var dn = h('input', { type: 'text', id: 'ads-pd-dn', class: 'ads-input', value: p.displayName || '', maxlength: '200', autocomplete: 'off', placeholder: p.name, 'aria-describedby': 'ads-pd-dn-hint' });
-      var en = h('input', { type: 'text', id: 'ads-pd-en', class: 'ads-input', value: p.nameEn || '', maxlength: '200', autocomplete: 'off', lang: 'en', 'aria-describedby': 'ads-pd-en-hint' });
-      var note = h('textarea', { id: 'ads-pd-note', class: 'ads-input ads-textarea ads-textarea--short', rows: '3', maxlength: '500', lang: 'en', 'aria-describedby': 'ads-pd-note-hint' }, p.aiNote || '');
+      var removeBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--danger-ghost', onclick: function () { imageId = null; drawPhoto(); upBtn.focus(); } }, t('pd.remove'));
+      var dn = h('input', { type: 'text', id: 'camp-pd-dn', class: 'camp-input', value: p.displayName || '', maxlength: '200', autocomplete: 'off', placeholder: p.name, 'aria-describedby': 'camp-pd-dn-hint' });
+      var en = h('input', { type: 'text', id: 'camp-pd-en', class: 'camp-input', value: p.nameEn || '', maxlength: '200', autocomplete: 'off', lang: 'en', 'aria-describedby': 'camp-pd-en-hint' });
+      var note = h('textarea', { id: 'camp-pd-note', class: 'camp-input camp-textarea camp-textarea--short', rows: '3', maxlength: '500', lang: 'en', 'aria-describedby': 'camp-pd-note-hint' }, p.aiNote || '');
       file.addEventListener('change', function () {
         var f = file.files && file.files[0]; file.value = '';
         if (!f) return;
@@ -3427,21 +3427,21 @@
       function drawPhoto() {
         var im = imageId ? imageById(imageId) : null;
         photo.innerHTML = '';
-        photo.appendChild(im && imageUri(im) ? h('img', { class: 'ads-pd__img', src: imageUri(im), alt: t('pd.photoAlt', { name: p.name }) })
-          : h('div', { class: 'ads-pd__img ads-img-empty' }, t(imageId ? 'common.noImage' : 'pd.noPhoto')));
+        photo.appendChild(im && imageUri(im) ? h('img', { class: 'camp-pd__img', src: imageUri(im), alt: t('pd.photoAlt', { name: p.name }) })
+          : h('div', { class: 'camp-pd__img camp-img-empty' }, t(imageId ? 'common.noImage' : 'pd.noPhoto')));
         removeBtn.hidden = !imageId;
       }
       drawPhoto();
       openDialog({
         title: t('pd.title', { name: p.name }), wide: true,
         body: h('div', {}, [
-          liveMode() ? null : h('p', { class: 'ads-warn' }, t('lib.mockNote')),
-          h('h3', { class: 'ads-h3 ads-pd__h' }, t('pd.photo')),
-          h('div', { class: 'ads-pd__row' }, [photo, h('div', { class: 'ads-pd__btns' }, [upBtn, chooseBtn, removeBtn])]), file,
-          h('p', { class: 'ads-hint' }, t('pd.photoHint', { mb: api.imageRules.maxMb })), pstatus,
-          field('pd.displayName', dn, t('pd.displayName.hint', { name: p.name }), 'ads-pd-dn'),
-          field('pd.nameEn', en, t('pd.nameEn.hint'), 'ads-pd-en'),
-          field('pd.aiNote', note, t('pd.aiNote.hint'), 'ads-pd-note'),
+          liveMode() ? null : h('p', { class: 'camp-warn' }, t('lib.mockNote')),
+          h('h3', { class: 'camp-h3 camp-pd__h' }, t('pd.photo')),
+          h('div', { class: 'camp-pd__row' }, [photo, h('div', { class: 'camp-pd__btns' }, [upBtn, chooseBtn, removeBtn])]), file,
+          h('p', { class: 'camp-hint' }, t('pd.photoHint', { mb: api.imageRules.maxMb })), pstatus,
+          field('pd.displayName', dn, t('pd.displayName.hint', { name: p.name }), 'camp-pd-dn'),
+          field('pd.nameEn', en, t('pd.nameEn.hint'), 'camp-pd-en'),
+          field('pd.aiNote', note, t('pd.aiNote.hint'), 'camp-pd-note'),
           saveStatus
         ]),
         actions: [{ label: t('pd.save'), value: 'save' }],
@@ -3460,7 +3460,7 @@
         if (stale(tok) || !tr.parentNode) return;
         var nr = row(p);
         tr.parentNode.replaceChild(nr, tr);
-        nr.querySelector('.ads-actions button').focus();
+        nr.querySelector('.camp-actions button').focus();
       });
     }
     function getTemplate() {
@@ -3485,7 +3485,7 @@
     function showFileError(file, err) {
       openDialog({
         title: t('stock.err.title'), noCancel: true, actions: [{ label: t('common.close'), value: true }],
-        body: h('div', {}, [h('p', {}, h('strong', {}, file.name)), h('p', {}, t(err.key, err.vars)), h('p', { class: 'ads-note' }, rich(t('stock.fmt')))])
+        body: h('div', {}, [h('p', {}, h('strong', {}, file.name)), h('p', {}, t(err.key, err.vars)), h('p', { class: 'camp-note' }, rich(t('stock.fmt')))])
       });
     }
     // What will happen, before anything is saved: the counts, every skipped row, the notes, the first rows.
@@ -3498,11 +3498,11 @@
       var box = h('div', {}, [
         kv([[t('stock.pv.file'), file.name], [t('stock.pv.sheet'), res.sheet], [t('stock.pv.header'), String(res.headerRow)],
           [t('stock.pv.columns'), [res.columns.name, res.columns.quantity, res.columns.price].map(colName).join(' · ')]]),
-        h('p', { class: 'ads-total' }, t('stock.pv.summary', { n: num(res.totalRows), r: num(ready), a: num(added), b: num(changed), s: num(res.problems.length) })),
-        untouched ? h('p', { class: 'ads-note' }, t('stock.pv.untouched', { m: num(untouched) })) : null,
+        h('p', { class: 'camp-total' }, t('stock.pv.summary', { n: num(res.totalRows), r: num(ready), a: num(added), b: num(changed), s: num(res.problems.length) })),
+        untouched ? h('p', { class: 'camp-note' }, t('stock.pv.untouched', { m: num(untouched) })) : null,
         issues('stock.pv.problems', res.problems, 'act'),
         issues('stock.pv.notes', res.notes, 'watch'),
-        ready ? firstRows(res.rows.slice(0, 10)) : h('p', { class: 'ads-warn' }, t('stock.pv.nothing'))
+        ready ? firstRows(res.rows.slice(0, 10)) : h('p', { class: 'camp-warn' }, t('stock.pv.nothing'))
       ]);
       openDialog({
         title: t('stock.pv.title'), body: box, wide: true,
@@ -3513,20 +3513,20 @@
     function issues(titleKey, list, mod) {
       if (!list.length) return null;
       var MAX = 50;
-      var ul = h('ul', { class: 'ads-issues ads-issues--' + mod }, list.slice(0, MAX).map(function (p) {
+      var ul = h('ul', { class: 'camp-issues camp-issues--' + mod }, list.slice(0, MAX).map(function (p) {
         return h('li', {}, [h('strong', {}, t('stock.pv.row', { n: p.row })), ' ', t(p.key, p.vars)]);
       }));
-      if (list.length > MAX) ul.appendChild(h('li', { class: 'ads-issues__more' }, t('stock.pv.more', { n: num(list.length - MAX) })));
-      return h('div', {}, [h('h3', { class: 'ads-h3' }, t(titleKey, { n: num(list.length) })), ul]);
+      if (list.length > MAX) ul.appendChild(h('li', { class: 'camp-issues__more' }, t('stock.pv.more', { n: num(list.length - MAX) })));
+      return h('div', {}, [h('h3', { class: 'camp-h3' }, t(titleKey, { n: num(list.length) })), ul]);
     }
     function firstRows(rows) {
       var cols = ['stock.pv.rowCol', 'stock.col.name', 'stock.col.qty', 'stock.col.price'];
       return h('div', {}, [
-        h('h3', { class: 'ads-h3' }, t('stock.pv.first', { n: rows.length })),
-        h('div', { class: 'ads-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('stock.pv.first', { n: rows.length }) }, h('table', { class: 'ads-table ads-table--compact' }, [
+        h('h3', { class: 'camp-h3' }, t('stock.pv.first', { n: rows.length })),
+        h('div', { class: 'camp-tablewrap', tabindex: '0', role: 'region', 'aria-label': t('stock.pv.first', { n: rows.length }) }, h('table', { class: 'camp-table camp-table--compact' }, [
           h('thead', {}, h('tr', {}, cols.map(function (c) { return h('th', { scope: 'col' }, t(c)); }))),
           h('tbody', {}, rows.map(function (r) {
-            return h('tr', {}, [h('td', {}, String(r.row)), h('td', { class: 'ads-wrap' }, r.name), h('td', { class: 'ads-num' }, qty(r.quantity)), h('td', { class: 'ads-num' }, gel(r.sell_price))]);
+            return h('tr', {}, [h('td', {}, String(r.row)), h('td', { class: 'camp-wrap' }, r.name), h('td', { class: 'camp-num' }, qty(r.quantity)), h('td', { class: 'camp-num' }, gel(r.sell_price))]);
           }))
         ]))
       ]);
@@ -3586,17 +3586,17 @@
   var SVC_PLAIN = '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linejoin="round"/>';
   var SVC_BADGE = {
     ok: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    warn: '<svg viewBox="0 0 20 18" aria-hidden="true" focusable="false"><path class="ads-svcicon__tri" d="M10 1.5L19 16.5H1z" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 6.3v4.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="13.7" r="1.15" fill="#fff"/></svg>'
+    warn: '<svg viewBox="0 0 20 18" aria-hidden="true" focusable="false"><path class="camp-svcicon__tri" d="M10 1.5L19 16.5H1z" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 6.3v4.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="13.7" r="1.15" fill="#fff"/></svg>'
   };
   // The icon of one service: its logo on a white square; a green tick (works) or a red warning sign (its key
   // failed the last test) at the corner.
   function svcIcon(id, state) {
     var logo = (window.AdsLogos || {})[id] || null;
-    var img = h('span', { class: 'ads-svcicon__img' + (logo && logo[0] > 2 * logo[1] ? ' ads-svcicon__img--wide' : ''), 'aria-hidden': 'true' });
+    var img = h('span', { class: 'camp-svcicon__img' + (logo && logo[0] > 2 * logo[1] ? ' camp-svcicon__img--wide' : ''), 'aria-hidden': 'true' });
     img.innerHTML = logo ? logoSvg(logo)
       : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SVC_PLAIN + '</svg>';
     if (SVC_BADGE[state]) {
-      var badge = h('span', { class: 'ads-svcicon__badge ads-svcicon__badge--' + state });
+      var badge = h('span', { class: 'camp-svcicon__badge camp-svcicon__badge--' + state });
       badge.innerHTML = SVC_BADGE[state];
       img.appendChild(badge);
     }
@@ -3635,10 +3635,10 @@
     var live = liveMode(), L = settings.limits;
     var biz = settings.businesses.filter(function (b) { return b.id === ctx.business; })[0] || settings.businesses[0] || null;
     function card(id, titleKey, kids, mod) {
-      return h('section', { class: 'ads-card' + (mod ? ' ads-card--' + mod : ''), 'aria-labelledby': 'ads-set-' + id },
-        [h('h2', { class: 'ads-h2', id: 'ads-set-' + id }, t(titleKey))].concat(kids));
+      return h('section', { class: 'camp-card' + (mod ? ' camp-card--' + mod : ''), 'aria-labelledby': 'camp-set-' + id },
+        [h('h2', { class: 'camp-h2', id: 'camp-set-' + id }, t(titleKey))].concat(kids));
     }
-    function btns(list) { return h('div', { class: 'ads-btnrow' }, list); }
+    function btns(list) { return h('div', { class: 'camp-btnrow' }, list); }
     function connOf(provider, business) {
       return keys.list.filter(function (c) { return c.provider === provider && (business ? c.business_id === business : !c.business_id); })[0] || null;
     }
@@ -3652,25 +3652,25 @@
       var legacy = !c && ((s.id === 'meta' && biz && biz.id === 'edelweiss' && biz.pageId) || s.id === 'gemini');
       var st = c ? (c.status === 'ok' ? pill(t('key.st.ok', { hint: c.secret_hint || '' }), 'on') : pill(t('key.st.error'), 'out'))
         : legacy ? pill(t('set.st.server'), 'on') : pill(t('set.st.none'), 'off');
-      var kids = [h('p', { class: 'ads-note' }, t('set.use.' + s.id))];
+      var kids = [h('p', { class: 'camp-note' }, t('set.use.' + s.id))];
       if (c) {
-        kids.push(h('p', { class: 'ads-sub' }, t('key.checked', { when: c.checked_at ? fmtDateTime(c.checked_at) : '—' })));
-        if (c.status !== 'ok' && c.status_message) kids.push(h('p', { class: 'ads-warn' }, c.status_message));
+        kids.push(h('p', { class: 'camp-sub' }, t('key.checked', { when: c.checked_at ? fmtDateTime(c.checked_at) : '—' })));
+        if (c.status !== 'ok' && c.status_message) kids.push(h('p', { class: 'camp-warn' }, c.status_message));
         if (s.id === 'meta' && c.status === 'ok') kids.push(metaFound(c, business));
-        else if (c.info && c.info.models != null) kids.push(h('p', { class: 'ads-sub' }, t('key.models', { n: c.info.models })));
-      } else if (legacy) kids.push(h('p', { class: 'ads-hint' }, t(s.id === 'meta' ? 'key.legacyMeta' : 'key.legacyGemini')));
+        else if (c.info && c.info.models != null) kids.push(h('p', { class: 'camp-sub' }, t('key.models', { n: c.info.models })));
+      } else if (legacy) kids.push(h('p', { class: 'camp-hint' }, t(s.id === 'meta' ? 'key.legacyMeta' : 'key.legacyGemini')));
       if (canEdit) {
-        var inId = 'ads-key-' + s.id + (business ? '-' + business : '');
-        var input = h('input', { type: 'password', id: inId, class: 'ads-input', autocomplete: 'off', spellcheck: 'false', placeholder: t(c ? 'key.replacePh' : 'key.pastePh') });
-        var msg = h('p', { class: 'ads-hint', 'aria-live': 'polite' });
+        var inId = 'camp-key-' + s.id + (business ? '-' + business : '');
+        var input = h('input', { type: 'password', id: inId, class: 'camp-input', autocomplete: 'off', spellcheck: 'false', placeholder: t(c ? 'key.replacePh' : 'key.pastePh') });
+        var msg = h('p', { class: 'camp-hint', 'aria-live': 'polite' });
         // A key that was not saved: a clearly visible warning, a toast, and an empty field (14 Nov 2026: a grey
         // line under a still-filled field looked like "saved").
         var notSaved = function (text) {
-          input.value = ''; msg.className = 'ads-warn'; msg.textContent = text; toast(t('key.notSaved'), 'act');
+          input.value = ''; msg.className = 'camp-warn'; msg.textContent = text; toast(t('key.notSaved'), 'act');
         };
-        var saveB = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () {
+        var saveB = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () {
           var v = input.value.trim();
-          msg.className = 'ads-hint';
+          msg.className = 'camp-hint';
           if (!v) { msg.textContent = t('key.empty'); input.focus(); return; }
           // A key of another service (e.g. a Claude key in the ChatGPT row) is refused here, before it goes anywhere.
           var kind = keyKind(v);
@@ -3687,12 +3687,12 @@
         kids.push(field(c ? 'key.newKey' : 'key.key', input, null, inId), msg);
         var bl = [saveB];
         if (c) {
-          bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function (ev) {
+          bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (ev) {
             var b = ev.currentTarget; b.disabled = true;
             api.testConnection(c.id).then(function () { toast(t('key.testOk'), 'info'); openKey = s.id; refresh(); },
               function (e) { toast(t('key.failed') + (e && e.message ? ' ' + e.message : ''), 'act'); openKey = s.id; refresh(); });
           } }, t('key.test')));
-          bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost', onclick: function () {
+          bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost', onclick: function () {
             confirmDialog({ title: t('key.remove'), message: t('key.removeQ', { name: t('set.svc.' + s.id) }), confirmLabel: t('key.removeYes'), danger: true }).then(function (yes) {
               if (!yes) return;
               api.removeConnection(c.id).then(function () { toast(t('key.removed'), 'info'); refresh(); },
@@ -3700,10 +3700,10 @@
             });
           } }, t('key.remove')));
         }
-        if (legacy && s.id === 'meta') bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')));
-        if (legacy && s.id === 'gemini') bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function (e) { testGemini(e.currentTarget); } }, t('aimg.test.btn')));
+        if (legacy && s.id === 'meta') bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')));
+        if (legacy && s.id === 'gemini') bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (e) { testGemini(e.currentTarget); } }, t('aimg.test.btn')));
         kids.push(btns(bl));
-      } else kids.push(h('p', { class: 'ads-hint' }, t(business ? 'key.onlyAdmins' : 'key.onlyAgencyAdmins')));
+      } else kids.push(h('p', { class: 'camp-hint' }, t(business ? 'key.onlyAdmins' : 'key.onlyAgencyAdmins')));
       // For its icon tile (svcTiles): works / problem / not connected, the status chip and what opens below.
       return { id: s.id, state: c ? (c.status === 'ok' ? 'ok' : 'warn') : legacy ? 'ok' : 'none', pill: st,
         chosen: !!business && chosen(s), body: kids };
@@ -3711,21 +3711,21 @@
     // What a Meta token reaches, and "Use for <company>": the Page (with its Instagram) and the ad account.
     function metaFound(c, business) {
       var info = c.info || {}, pages = info.pages || [], accts = info.ad_accounts || [];
-      var box = h('div', { class: 'ads-keyfound' }, [h('p', { class: 'ads-sub' }, t('key.meta.owner', { name: (info.owner && info.owner.name) || '—' }))]);
-      if (!pages.length && !accts.length) { box.appendChild(h('p', { class: 'ads-warn' }, t('key.meta.nothing'))); return box; }
+      var box = h('div', { class: 'camp-keyfound' }, [h('p', { class: 'camp-sub' }, t('key.meta.owner', { name: (info.owner && info.owner.name) || '—' }))]);
+      if (!pages.length && !accts.length) { box.appendChild(h('p', { class: 'camp-warn' }, t('key.meta.nothing'))); return box; }
       var cur = settings.businesses.filter(function (b) { return b.id === business; })[0] || {};
       var curAcct = cur.accounts && cur.accounts[0] ? cur.accounts[0].id : '';
       // Preselect what the company uses now when the token reaches it, else the first thing the token reaches
       // (never an empty choice by accident: that would clear the company's Page or ad account).
       var has = function (list, id) { return !!id && list.some(function (x) { return x.id === id; }); };
-      var pageSel = select('ads-meta-page-' + business, [['', t('key.meta.noPage')]].concat(pages.map(function (x) {
+      var pageSel = select('camp-meta-page-' + business, [['', t('key.meta.noPage')]].concat(pages.map(function (x) {
         return [x.id, x.name + (x.instagram ? ' · Instagram @' + x.instagram : '')];
       })), has(pages, cur.pageId) ? cur.pageId : (pages[0] ? pages[0].id : ''), function () {});
-      var acctSel = select('ads-meta-acct-' + business, [['', t('key.meta.noAcct')]].concat(accts.map(function (x) {
+      var acctSel = select('camp-meta-acct-' + business, [['', t('key.meta.noAcct')]].concat(accts.map(function (x) {
         return [x.id, x.name + ' (' + x.id + (x.currency ? ', ' + x.currency : '') + ')'];
       })), has(accts, curAcct) ? curAcct : (accts[0] ? accts[0].id : ''), function () {});
       var canUse = !!access && access.role === 'admin';
-      var use = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', disabled: !canUse, onclick: function () {
+      var use = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', disabled: !canUse, onclick: function () {
         var pg = pages.filter(function (x) { return x.id === pageSel.value; })[0] || null;
         var ac = accts.filter(function (x) { return x.id === acctSel.value; })[0] || null;
         // Replacing a Page or ad account the company already uses needs a yes first.
@@ -3740,8 +3740,8 @@
         });
       } }, t('key.meta.use', { name: bizName(business) }));
       append(box, [field('key.meta.page', pageSel, null, pageSel.id), field('key.meta.acct', acctSel, null, acctSel.id), btns([use])]);
-      if (info.pages_error) box.appendChild(h('p', { class: 'ads-hint' }, t('key.meta.pagesErr') + ' ' + info.pages_error));
-      if (info.ad_accounts_error) box.appendChild(h('p', { class: 'ads-hint' }, t('key.meta.acctErr') + ' ' + info.ad_accounts_error));
+      if (info.pages_error) box.appendChild(h('p', { class: 'camp-hint' }, t('key.meta.pagesErr') + ' ' + info.pages_error));
+      if (info.ad_accounts_error) box.appendChild(h('p', { class: 'camp-hint' }, t('key.meta.acctErr') + ' ' + info.ad_accounts_error));
       return box;
     }
     // One service: a closed row (name + status chip); opened, it shows what it is for, the key fields and the buttons.
@@ -3751,28 +3751,28 @@
       var c = connOf('shopify', business), info = (c && c.info) || {}, sh = info.shop || {};
       var canEdit = !!access && access.role === 'admin';
       var st = c ? (c.status === 'ok' ? pill(t('shop.st.ok', { name: sh.name || sh.domain || 'Shopify' }), 'on') : pill(t('key.st.error'), 'out')) : pill(t('set.st.none'), 'off');
-      var kids = [h('p', { class: 'ads-note' }, t('set.use.shopify'))];
+      var kids = [h('p', { class: 'camp-note' }, t('set.use.shopify'))];
       if (c) {
-        kids.push(h('p', { class: 'ads-sub' }, t('shop.found', { name: sh.name || '—', domain: sh.domain || '—', cur: sh.currency || '—' })));
-        kids.push(h('p', { class: 'ads-sub' }, info.last_sync_at ? t('shop.lastSync', { when: fmtDateTime(info.last_sync_at), n: info.last_sync_products || 0 }) : t('shop.neverSynced')));
-        if (c.status !== 'ok' && c.status_message) kids.push(h('p', { class: 'ads-warn' }, c.status_message));
+        kids.push(h('p', { class: 'camp-sub' }, t('shop.found', { name: sh.name || '—', domain: sh.domain || '—', cur: sh.currency || '—' })));
+        kids.push(h('p', { class: 'camp-sub' }, info.last_sync_at ? t('shop.lastSync', { when: fmtDateTime(info.last_sync_at), n: info.last_sync_products || 0 }) : t('shop.neverSynced')));
+        if (c.status !== 'ok' && c.status_message) kids.push(h('p', { class: 'camp-warn' }, c.status_message));
       }
       if (canEdit) {
-        var pre = 'ads-shop-' + business;
-        var shopIn = h('input', { type: 'text', id: pre + '-shop', class: 'ads-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'my-store.myshopify.com' });
+        var pre = 'camp-shop-' + business;
+        var shopIn = h('input', { type: 'text', id: pre + '-shop', class: 'camp-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'my-store.myshopify.com' });
         shopIn.value = sh.domain || '';
-        var idIn = h('input', { type: 'text', id: pre + '-id', class: 'ads-input', autocomplete: 'off', spellcheck: 'false', placeholder: t('shop.idPh') });
-        var secIn = h('input', { type: 'password', id: pre + '-secret', class: 'ads-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'shpss_…' });
-        var msg = h('p', { class: 'ads-hint', 'aria-live': 'polite' });
-        var saveB = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () {
+        var idIn = h('input', { type: 'text', id: pre + '-id', class: 'camp-input', autocomplete: 'off', spellcheck: 'false', placeholder: t('shop.idPh') });
+        var secIn = h('input', { type: 'password', id: pre + '-secret', class: 'camp-input', autocomplete: 'off', spellcheck: 'false', placeholder: 'shpss_…' });
+        var msg = h('p', { class: 'camp-hint', 'aria-live': 'polite' });
+        var saveB = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () {
           var v = { shop: shopIn.value.trim(), client_id: idIn.value.trim(), client_secret: secIn.value.trim() };
-          msg.className = 'ads-hint';
+          msg.className = 'camp-hint';
           if (!v.shop || !v.client_id || !v.client_secret) { msg.textContent = t('shop.fill'); (!v.shop ? shopIn : !v.client_id ? idIn : secIn).focus(); return; }
           saveB.disabled = true; msg.textContent = t('key.testing');
           api.saveConnection('shopify', business, JSON.stringify(v)).then(function () {
             secIn.value = ''; toast(t('key.saved', { name: 'Shopify' }), 'info'); openKey = 'shopify'; refresh();
           }, function (e) {
-            saveB.disabled = false; secIn.value = ''; msg.className = 'ads-warn';
+            saveB.disabled = false; secIn.value = ''; msg.className = 'camp-warn';
             msg.textContent = t('key.failed') + (e && e.message ? ' ' + e.message : ''); toast(t('key.notSaved'), 'act');
           });
         } }, t(c ? 'key.replace' : 'key.saveTest'));
@@ -3780,12 +3780,12 @@
           field('shop.f.secret', secIn, t('shop.where'), secIn.id), msg);
         var bl = [saveB];
         if (c) {
-          bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function (ev) {
+          bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (ev) {
             var b = ev.currentTarget; b.disabled = true;
             api.testConnection(c.id).then(function () { toast(t('key.testOk'), 'info'); openKey = 'shopify'; refresh(); },
               function (e) { toast(t('key.failed') + (e && e.message ? ' ' + e.message : ''), 'act'); openKey = 'shopify'; refresh(); });
           } }, t('key.test')));
-          bl.push(h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost', onclick: function () {
+          bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost', onclick: function () {
             confirmDialog({ title: t('key.remove'), message: t('key.removeQ', { name: 'Shopify' }), confirmLabel: t('key.removeYes'), danger: true }).then(function (yes) {
               if (!yes) return;
               api.removeConnection(c.id).then(function () { toast(t('key.removed'), 'info'); refresh(); },
@@ -3794,25 +3794,25 @@
           } }, t('key.remove')));
         }
         kids.push(btns(bl));
-      } else kids.push(h('p', { class: 'ads-hint' }, t('key.onlyAdmins')));
+      } else kids.push(h('p', { class: 'camp-hint' }, t('key.onlyAdmins')));
       return { id: 'shopify', state: c ? (c.status === 'ok' ? 'ok' : 'warn') : 'none', pill: st, chosen: !!business && chosen(s), body: kids };
     }
     function service(s, business) {
       if (live && s.id === 'shopify' && business) return shopifyRow(s, business);
       if (live && KEY_LIVE.indexOf(s.id) !== -1) return keyRow(s, business);
       var onServer = live && (s.id === 'meta' || s.id === 'gemini'); // live mode: these keys already sit in the server's secrets
-      var kids = [h('p', { class: 'ads-note' }, t('set.use.' + s.id))];
+      var kids = [h('p', { class: 'camp-note' }, t('set.use.' + s.id))];
       (s.fields || []).forEach(function (f, i) {
-        var id = 'ads-key-' + s.id + '-' + i;
-        kids.push(field(f[0], h('input', { type: f[1], id: id, class: 'ads-input', disabled: true, autocomplete: 'off', spellcheck: 'false',
+        var id = 'camp-key-' + s.id + '-' + i;
+        kids.push(field(f[0], h('input', { type: f[1], id: id, class: 'camp-input', disabled: true, autocomplete: 'off', spellcheck: 'false',
           placeholder: t(onServer ? 'set.keyServer' : 'set.keyPh') }), null, id));
       });
       var b = s.connect ? [soonBtn(s.connect)] : [soonBtn('set.save'), soonBtn('set.remove', { danger: true })];
       if (s.id === 'meta') {
-        b.push(live ? h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')) : soonBtn('health.btn'));
+        b.push(live ? h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')) : soonBtn('health.btn'));
       }
       if (s.id === 'gemini') {
-        b.push(live ? h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function (e) { testGemini(e.currentTarget); } }, t('aimg.test.btn')) : soonBtn('aimg.test.btn'));
+        b.push(live ? h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function (e) { testGemini(e.currentTarget); } }, t('aimg.test.btn')) : soonBtn('aimg.test.btn'));
       }
       kids.push(btns(b));
       return { id: s.id, state: onServer ? 'ok' : 'soon', pill: pill(t(onServer ? 'set.st.server' : 'set.st.none'), onServer ? 'on' : 'off'),
@@ -3821,7 +3821,7 @@
     // Services as a row of icon tiles; a click opens that service in the panel below the row (one at a time),
     // a second click, Close or Esc closes it. gid: the row's id; list: what keyRow() / service() return.
     function svcTiles(gid, list) {
-      var panel = h('div', { class: 'ads-svcpanel', id: 'ads-svcpanel-' + gid, role: 'region', hidden: true });
+      var panel = h('div', { class: 'camp-svcpanel', id: 'camp-svcpanel-' + gid, role: 'region', hidden: true });
       var tiles = [];
       function close(back) {
         tiles.forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
@@ -3832,9 +3832,9 @@
         close(null);
         tile.setAttribute('aria-expanded', 'true');
         panel.setAttribute('aria-labelledby', tile.id);
-        append(panel, [h('div', { class: 'ads-svcpanel__head' }, [
-          h('h3', { class: 'ads-h3' }, t('set.svc.' + it.id)), it.chosen ? pill(t('set.chosen'), 'picture') : null, it.pill,
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small ads-svcpanel__close', onclick: function () { close(tile); } }, t('common.close'))
+        append(panel, [h('div', { class: 'camp-svcpanel__head' }, [
+          h('h3', { class: 'camp-h3' }, t('set.svc.' + it.id)), it.chosen ? pill(t('set.chosen'), 'picture') : null, it.pill,
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small camp-svcpanel__close', onclick: function () { close(tile); } }, t('common.close'))
         ])].concat(it.body));
         panel.hidden = false;
       }
@@ -3844,51 +3844,51 @@
         e.stopPropagation(); close(tile || null);
       });
       list.forEach(function (it) {
-        var tile = h('button', { type: 'button', class: 'ads-svcicon ads-svcicon--' + it.state, id: 'ads-svctile-' + gid + '-' + it.id,
+        var tile = h('button', { type: 'button', class: 'camp-svcicon camp-svcicon--' + it.state, id: 'camp-svctile-' + gid + '-' + it.id,
           'aria-expanded': 'false', 'aria-controls': panel.id }, [
           svcIcon(it.id, it.state),
-          h('span', { class: 'ads-svcicon__name' }, t('set.svc.' + it.id)),
-          it.state === 'soon' ? h('span', { class: 'ads-svcicon__soon', 'aria-hidden': 'true' }, t('set.tile.soon')) : null,
+          h('span', { class: 'camp-svcicon__name' }, t('set.svc.' + it.id)),
+          it.state === 'soon' ? h('span', { class: 'camp-svcicon__soon', 'aria-hidden': 'true' }, t('set.tile.soon')) : null,
           h('span', { class: 'visually-hidden' }, ', ' + t(it.state === 'soon' ? 'set.tile.soonLong' : 'set.tile.' + it.state))
         ]);
         tile.addEventListener('click', function () { if (tile.getAttribute('aria-expanded') === 'true') close(null); else open(it, tile); });
         tiles.push(tile);
         if (openKey === it.id) open(it, tile);
       });
-      return [h('div', { class: 'ads-svcgrid' }, tiles), panel];
+      return [h('div', { class: 'camp-svcgrid' }, tiles), panel];
     }
     // The services ticked for this company (channels and work tools) come first in their group.
     function chosen(s) {
       return !!biz && ((s.ch || []).some(function (c) { return biz.channels.indexOf(c) !== -1; }) || (!!s.tool && biz.tools.indexOf(s.tool) !== -1));
     }
-    var conn = [h('p', {}, t('set.conn.intro')), h('p', { class: 'ads-warn' }, t('set.conn.security'))];
+    var conn = [h('p', {}, t('set.conn.intro')), h('p', { class: 'camp-warn' }, t('set.conn.security'))];
     SERVICES.forEach(function (g) {
       var list = g[1].filter(chosen).concat(g[1].filter(function (s) { return !chosen(s); }));
-      conn.push(h('h3', { class: 'ads-h3 ads-svcgroup' }, t('set.grp.' + g[0])));
+      conn.push(h('h3', { class: 'camp-h3 camp-svcgroup' }, t('set.grp.' + g[0])));
       conn = conn.concat(svcTiles(g[0], list.map(function (s) { return service(s, biz ? biz.id : null); })));
     });
-    var ai = [h('p', {}, t('key.ai.intro')), h('p', { class: 'ads-warn' }, t('set.conn.security')),
-      keys.err ? h('p', { class: 'ads-warn' }, t('key.err.db')) : null].concat(
+    var ai = [h('p', {}, t('key.ai.intro')), h('p', { class: 'camp-warn' }, t('set.conn.security')),
+      keys.err ? h('p', { class: 'camp-warn' }, t('key.err.db')) : null].concat(
       svcTiles('ai', AI_SERVICES.map(function (s) { return service(s, null); })));
-    if (keys.err) conn.splice(2, 0, h('p', { class: 'ads-warn' }, t('key.err.db')));
-    var notify = h('fieldset', { class: 'ads-fieldset', disabled: true }, [h('legend', { class: 'visually-hidden' }, t('set.notify'))].concat(['rejected', 'daily', 'lowStock', 'weekly'].map(function (k) {
-      var id = 'ads-set-n-' + k;
-      return h('label', { class: 'ads-option ads-option--off', for: id }, [h('input', { type: 'checkbox', id: id, disabled: true }), h('span', {}, t('set.n.' + k))]);
+    if (keys.err) conn.splice(2, 0, h('p', { class: 'camp-warn' }, t('key.err.db')));
+    var notify = h('fieldset', { class: 'camp-fieldset', disabled: true }, [h('legend', { class: 'visually-hidden' }, t('set.notify'))].concat(['rejected', 'daily', 'lowStock', 'weekly'].map(function (k) {
+      var id = 'camp-set-n-' + k;
+      return h('label', { class: 'camp-option camp-option--off', for: id }, [h('input', { type: 'checkbox', id: id, disabled: true }), h('span', {}, t('set.n.' + k))]);
     })));
     var danger = [['export', false], ['delHistory', true], ['delLibrary', true], ['delProducts', true], ['delAccount', true]].map(function (d) {
-      var id = 'ads-set-d-' + d[0];
-      return h('div', { class: 'ads-dz' }, [h('p', { class: 'ads-dz__text', id: id }, t('set.' + d[0] + '.d')), soonBtn('set.' + d[0], { danger: d[1], describedBy: id })]);
+      var id = 'camp-set-d-' + d[0];
+      return h('div', { class: 'camp-dz' }, [h('p', { class: 'camp-dz__text', id: id }, t('set.' + d[0] + '.d')), soonBtn('set.' + d[0], { danger: d[1], describedBy: id })]);
     });
-    render(h('div', { class: 'ads-settings' }, [
+    render(h('div', { class: 'camp-settings' }, [
       pageHead('nav.settings'),
-      h('p', { class: 'ads-note' }, t('set.intro')),
+      h('p', { class: 'camp-note' }, t('set.intro')),
       card('account', 'set.account', [h('p', {}, t('set.signedIn', { email: user ? user.email : '' })), btns([soonBtn('set.changePassword'), soonBtn('set.signOutAll')])]),
       card('companies', 'co.title', companiesCard()),
       card('ai', 'key.ai.title', ai),
-      biz ? h('section', { class: 'ads-card', 'aria-labelledby': 'ads-set-conn' },
-        [h('h2', { class: 'ads-h2', id: 'ads-set-conn' }, t('set.connFor', { name: biz.name })), h('p', { class: 'ads-note' }, t('set.conn.perCompany'))].concat(conn)) : null,
+      biz ? h('section', { class: 'camp-card', 'aria-labelledby': 'camp-set-conn' },
+        [h('h2', { class: 'camp-h2', id: 'camp-set-conn' }, t('set.connFor', { name: biz.name })), h('p', { class: 'camp-note' }, t('set.conn.perCompany'))].concat(conn)) : null,
       card('limits', 'set.limits', [
-        h('p', { class: 'ads-note' }, t(live ? 'set.lim.live' : 'set.lim.mock')),
+        h('p', { class: 'camp-note' }, t(live ? 'set.lim.live' : 'set.lim.mock')),
         kv([[t('set.lim.daily'), money(L.maxDailyBudget)],
           [t('set.lim.total'), L.maxTotalBudget != null ? money(L.maxTotalBudget) : t('set.lim.derived', { total: money(L.maxDailyBudget * L.maxDays) })],
           [t('set.lim.days'), t('set.lim.daysN', { n: L.maxDays })]]),
@@ -3896,8 +3896,8 @@
       ]),
       card('team', 'set.team', teamCard()),
       card('goals', 'goal.title', goalsCard()),
-      card('notify', 'set.notify', [h('p', { class: 'ads-note' }, t('set.notify.note')), notify]),
-      card('data', 'set.data', [h('p', { class: 'ads-note' }, t('set.data.note'))].concat(danger), 'danger')
+      card('notify', 'set.notify', [h('p', { class: 'camp-note' }, t('set.notify.note')), notify]),
+      card('data', 'set.data', [h('p', { class: 'camp-note' }, t('set.data.note'))].concat(danger), 'danger')
     ]), 'nav.settings');
     openKey = null;
   }
@@ -3905,21 +3905,21 @@
   /* ---------------------------------------------------------------------
      12. AI Assistant (mock replies; never acts by itself)
      --------------------------------------------------------------------- */
-  function chatLog() { return $('#ads-chat-log'); }
+  function chatLog() { return $('#camp-chat-log'); }
   function addMsg(m) { chat.push(m); drawChat(); }
   function drawChat() {
     var log = chatLog(); if (!log) return;
     log.innerHTML = '';
-    if (!chat.length) log.appendChild(h('p', { class: 'ads-note' }, t('ai.hello')));
+    if (!chat.length) log.appendChild(h('p', { class: 'camp-note' }, t('ai.hello')));
     chat.forEach(function (m) {
-      var el = h('div', { class: 'ads-msg ads-msg--' + m.role }, [h('p', {}, m.text)]);
+      var el = h('div', { class: 'camp-msg camp-msg--' + m.role }, [h('p', {}, m.text)]);
       if (m.tool) el.appendChild(toolCard(m));
       log.appendChild(el);
     });
     log.scrollTop = log.scrollHeight;
   }
   function toolCard(m) {
-    var tl = m.tool, p = tl.params, card = h('div', { class: 'ads-tool' });
+    var tl = m.tool, p = tl.params, card = h('div', { class: 'camp-tool' });
     var rows;
     if (tl.kind === 'create_campaign') {
       card.appendChild(h('strong', {}, t('tool.createCampaign', { daily: money(p.dailyBudget), days: p.days })));
@@ -3932,17 +3932,17 @@
       rows = [[t('col.status'), t('status.active') + ' > ' + t('status.paused')]];
     }
     card.appendChild(kv(rows));
-    if (tl.kind === 'create_campaign') card.appendChild(h('p', { class: 'ads-note' }, t('tool.pausedNote')));
-    if (tl.state) { card.appendChild(h('p', { class: 'ads-tool__state' }, t('tool.state.' + tl.state))); return card; }
+    if (tl.kind === 'create_campaign') card.appendChild(h('p', { class: 'camp-note' }, t('tool.pausedNote')));
+    if (tl.state) { card.appendChild(h('p', { class: 'camp-tool__state' }, t('tool.state.' + tl.state))); return card; }
     function done(state, toastKey) { tl.state = state; if (toastKey) toast(t(toastKey)); drawChat(); }
-    var bar = h('div', { class: 'ads-btnrow' }, [
-      h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--primary', onclick: function () {
+    var bar = h('div', { class: 'camp-btnrow' }, [
+      h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--primary', onclick: function () {
         var job = tl.kind === 'create_campaign' ? api.createCampaign(p, 'assistant')
           : tl.kind === 'create_post' ? api.savePost(p, 'assistant') : api.moveCampaign(p.id, 'paused', 'assistant');
         job.then(function () { done('approved', 'tool.done'); }).catch(function (e) { toast(t('toast.failed') + ' ' + e.message, 'act'); });
       } }, t('tool.approve')),
-      h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () { done('rejected'); } }, t('tool.reject')),
-      tl.kind !== 'pause_campaign' ? h('button', { type: 'button', class: 'ads-btn ads-btn--small ads-btn--ghost', onclick: function () {
+      h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () { done('rejected'); } }, t('tool.reject')),
+      tl.kind !== 'pause_campaign' ? h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () {
         tl.state = 'edited'; drawChat(); closeDrawer(true);
         if (tl.kind === 'create_campaign') { wizard = newWizard({ name: p.name, goal: p.goal, accountId: p.accountId, dailyBudget: p.dailyBudget, days: p.days, location: p.audience.location, caption: p.caption, imageIds: p.imageIds }); go('#/campaigns/new'); }
         else { composerPrefill = { caption: p.caption, productIds: (p.productIds || []).slice(), imageIds: (p.imageIds || []).slice() }; go('#/posts/new'); }
@@ -3998,16 +3998,16 @@
   }
   function buildAssistant() {
     assistant.innerHTML = '';
-    var input = h('input', { type: 'text', id: 'ads-chat-in', class: 'ads-input', autocomplete: 'off', 'aria-label': t('ai.input'), placeholder: t('ai.input') });
-    assistant.appendChild(h('div', { class: 'ads-drawer__head' }, [
-      h('h2', { class: 'ads-h2', id: 'ads-ai-title' }, t('ai.title')),
-      h('button', { type: 'button', class: 'ads-iconbtn', 'aria-label': t('common.close'), onclick: function () { closeDrawer(); } }, '✕')]));
-    assistant.appendChild(h('p', { class: 'ads-note ads-ai__note' }, t('ai.note')));
-    assistant.appendChild(h('div', { id: 'ads-chat-log', class: 'ads-chat', role: 'log', 'aria-live': 'polite', tabindex: '0', 'aria-label': t('ai.title') }));
-    assistant.appendChild(h('div', { class: 'ads-chips ads-chips--wrap' }, ['ai.chip1', 'ai.chip2', 'ai.chip3', 'ai.chip4'].map(function (k) {
-      return h('button', { type: 'button', class: 'ads-filter', onclick: function () { ask(t(k)); } }, t(k));
+    var input = h('input', { type: 'text', id: 'camp-chat-in', class: 'camp-input', autocomplete: 'off', 'aria-label': t('ai.input'), placeholder: t('ai.input') });
+    assistant.appendChild(h('div', { class: 'camp-drawer__head' }, [
+      h('h2', { class: 'camp-h2', id: 'camp-ai-title' }, t('ai.title')),
+      h('button', { type: 'button', class: 'camp-iconbtn', 'aria-label': t('common.close'), onclick: function () { closeDrawer(); } }, '✕')]));
+    assistant.appendChild(h('p', { class: 'camp-note camp-ai__note' }, t('ai.note')));
+    assistant.appendChild(h('div', { id: 'camp-chat-log', class: 'camp-chat', role: 'log', 'aria-live': 'polite', tabindex: '0', 'aria-label': t('ai.title') }));
+    assistant.appendChild(h('div', { class: 'camp-chips camp-chips--wrap' }, ['ai.chip1', 'ai.chip2', 'ai.chip3', 'ai.chip4'].map(function (k) {
+      return h('button', { type: 'button', class: 'camp-filter', onclick: function () { ask(t(k)); } }, t(k));
     })));
-    assistant.appendChild(h('form', { class: 'ads-chatform', onsubmit: function (e) { e.preventDefault(); ask(input.value); input.value = ''; } }, [input, h('button', { type: 'submit', class: 'ads-btn ads-btn--primary' }, t('ai.send'))]));
+    assistant.appendChild(h('form', { class: 'camp-chatform', onsubmit: function (e) { e.preventDefault(); ask(input.value); input.value = ''; } }, [input, h('button', { type: 'submit', class: 'camp-btn camp-btn--primary' }, t('ai.send'))]));
     drawChat();
   }
 
@@ -4022,21 +4022,21 @@
   // Ticks in a fieldset. options: [[value, label]]. The fieldset gets .values() = the ticked values.
   function checkGroup(name, legendKey, options, values, hintKey) {
     var boxes = [];
-    var fs = h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t(legendKey)),
-      hintKey ? h('p', { class: 'ads-hint' }, t(hintKey)) : null,
-      h('div', { class: 'ads-checks' }, options.map(function (o) {
+    var fs = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t(legendKey)),
+      hintKey ? h('p', { class: 'camp-hint' }, t(hintKey)) : null,
+      h('div', { class: 'camp-checks' }, options.map(function (o) {
         var id = name + '-' + o[0];
         var cb = h('input', { type: 'checkbox', id: id, value: o[0], checked: (values || []).indexOf(o[0]) !== -1 });
         boxes.push(cb);
-        return h('label', { class: 'ads-option', for: id }, [cb, h('span', {}, o[1])]);
+        return h('label', { class: 'camp-option', for: id }, [cb, h('span', {}, o[1])]);
       }))]);
     fs.values = function () { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); };
     return fs;
   }
-  function formError() { return h('p', { class: 'ads-warn', role: 'alert', hidden: true }); }
+  function formError() { return h('p', { class: 'camp-warn', role: 'alert', hidden: true }); }
   function showFormError(el, e) { el.textContent = errText(e) || t('toast.failed'); el.hidden = false; }
   function textArea(id, value, max, rows) {
-    var a = h('textarea', { id: id, class: 'ads-input ads-textarea', maxlength: String(max), rows: String(rows || 3) });
+    var a = h('textarea', { id: id, class: 'camp-input camp-textarea', maxlength: String(max), rows: String(rows || 3) });
     a.value = value || '';
     return a;
   }
@@ -4047,26 +4047,26 @@
   function companyForm(c) {
     var R = api.workspaceRules;
     c = c || { name: '', about: '', goal: '', channels: [], tools: [], workType: '', inbox: false };
-    var name = h('input', { type: 'text', id: 'ads-co-name', class: 'ads-input', maxlength: '80', autocomplete: 'organization', value: c.name || '' });
-    var about = textArea('ads-co-about', c.about, R.textMax), goal = textArea('ads-co-goal', c.goal, R.textMax);
-    var channels = checkGroup('ads-co-ch', 'co.channels', R.channels.map(function (k) { return [k, t('ch.' + k)]; }), c.channels, 'co.channels.hint');
-    var tools = checkGroup('ads-co-tl', 'co.tools', R.tools.map(function (k) { return [k, t('tool.' + k)]; }), c.tools, 'co.tools.hint');
+    var name = h('input', { type: 'text', id: 'camp-co-name', class: 'camp-input', maxlength: '80', autocomplete: 'organization', value: c.name || '' });
+    var about = textArea('camp-co-about', c.about, R.textMax), goal = textArea('camp-co-goal', c.goal, R.textMax);
+    var channels = checkGroup('camp-co-ch', 'co.channels', R.channels.map(function (k) { return [k, t('ch.' + k)]; }), c.channels, 'co.channels.hint');
+    var tools = checkGroup('camp-co-tl', 'co.tools', R.tools.map(function (k) { return [k, t('tool.' + k)]; }), c.tools, 'co.tools.hint');
     var work = c.workType || 'both';
-    var inbox = h('input', { type: 'checkbox', id: 'ads-co-inbox', checked: !!c.inbox });
+    var inbox = h('input', { type: 'checkbox', id: 'camp-co-inbox', checked: !!c.inbox });
     return {
       name: name,
       parts: [
-        h('div', { class: 'ads-coform__part' }, [
-          field('co.name', name, null, 'ads-co-name'),
-          field('co.about', about, t('co.about.hint'), 'ads-co-about'),
-          field('co.goal', goal, t('co.goal.hint'), 'ads-co-goal')
+        h('div', { class: 'camp-coform__part' }, [
+          field('co.name', name, null, 'camp-co-name'),
+          field('co.about', about, t('co.about.hint'), 'camp-co-about'),
+          field('co.goal', goal, t('co.goal.hint'), 'camp-co-goal')
         ]),
-        h('div', { class: 'ads-coform__part' }, [channels]),
-        h('div', { class: 'ads-coform__part' }, [
-          radioGroup('ads-co-wt', 'co.work', R.workTypes.map(function (k) { return [k, 'co.wt.' + k, 'co.wt.' + k + '.d']; }), work, function (v) { work = v; }),
+        h('div', { class: 'camp-coform__part' }, [channels]),
+        h('div', { class: 'camp-coform__part' }, [
+          radioGroup('camp-co-wt', 'co.work', R.workTypes.map(function (k) { return [k, 'co.wt.' + k, 'co.wt.' + k + '.d']; }), work, function (v) { work = v; }),
           tools,
-          h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('co.inboxLegend')),
-            h('label', { class: 'ads-option', for: 'ads-co-inbox' }, [inbox, h('span', {}, [h('strong', {}, t('co.inbox')), h('span', { class: 'ads-sub' }, t('co.inbox.d'))])])])
+          h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('co.inboxLegend')),
+            h('label', { class: 'camp-option', for: 'camp-co-inbox' }, [inbox, h('span', {}, [h('strong', {}, t('co.inbox')), h('span', { class: 'camp-sub' }, t('co.inbox.d'))])])])
         ])
       ],
       read: function () {
@@ -4093,8 +4093,8 @@
     var f = companyForm(c), saved = null, err = formError();
     return openDialog({
       title: c ? t('co.editTitle', { name: c.name }) : t('co.addTitle'), wide: true,
-      body: h('div', { class: 'ads-coform' }, [f.parts[0], h('h3', { class: 'ads-h3' }, t('co.step.channels')), f.parts[1],
-        h('h3', { class: 'ads-h3' }, t('co.step.work')), f.parts[2], err]),
+      body: h('div', { class: 'camp-coform' }, [f.parts[0], h('h3', { class: 'camp-h3' }, t('co.step.channels')), f.parts[1],
+        h('h3', { class: 'camp-h3' }, t('co.step.work')), f.parts[2], err]),
       actions: [{ value: 'save', label: t(c ? 'co.save' : 'co.create') }],
       onAction: function () {
         err.hidden = true;
@@ -4113,11 +4113,11 @@
   function openOnboarding() {
     var f = companyForm(null), step = 0, done = false, closeIt = null, busy = false;
     var keys = ['co.step.about', 'co.step.channels', 'co.step.work'];
-    var count = h('p', { class: 'ads-onb__count', 'aria-live': 'polite' });
-    var panel = h('div', { class: 'ads-onb__panel' }), err = formError();
-    var back = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { show(step - 1); } }, t('common.back'));
-    var next = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: forward }, t('common.next'));
-    var skip = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { if (closeIt) closeIt(null); } }, t('onb.skip'));
+    var count = h('p', { class: 'camp-onb__count', 'aria-live': 'polite' });
+    var panel = h('div', { class: 'camp-onb__panel' }), err = formError();
+    var back = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { show(step - 1); } }, t('common.back'));
+    var next = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: forward }, t('common.next'));
+    var skip = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { if (closeIt) closeIt(null); } }, t('onb.skip'));
     function show(i) {
       step = i; err.hidden = true;
       panel.innerHTML = ''; panel.appendChild(f.parts[i]);
@@ -4144,8 +4144,8 @@
     }
     return openDialog({
       title: t('onb.title'), wide: true, noCancel: true,
-      body: h('div', { class: 'ads-onb' }, [h('p', {}, t('onb.intro')), count, panel, err,
-        h('div', { class: 'ads-onb__nav' }, [skip, h('span', { class: 'ads-onb__gap' }), back, next])]),
+      body: h('div', { class: 'camp-onb' }, [h('p', {}, t('onb.intro')), count, panel, err,
+        h('div', { class: 'camp-onb__nav' }, [skip, h('span', { class: 'camp-onb__gap' }), back, next])]),
       onOpen: function (dlg, btns, close) { closeIt = close; show(0); }
     }).then(function () {
       if (done) return;
@@ -4158,41 +4158,41 @@
   // Pages that need a company, while there is none (D-49): one way out, "Create a company".
   function viewNoCompany(titleKey) {
     render(h('div', {}, [pageHead(titleKey), emptyState('co.first.title', 'co.first.text',
-      h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { companyDialog(null); } }, t('co.add')))]), titleKey);
+      h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { companyDialog(null); } }, t('co.add')))]), titleKey);
   }
 
   /* ---- Settings: the Companies card and the Team card ---- */
   function companiesCard() {
     var live = liveMode(), list = settings.businesses;
-    var items = list.length ? h('ul', { class: 'ads-colist' }, list.map(function (c) {
+    var items = list.length ? h('ul', { class: 'camp-colist' }, list.map(function (c) {
       var cur = c.id === ctx.business;
-      return h('li', { class: 'ads-colist__item' + (cur ? ' is-current' : '') }, [
-        h('div', { class: 'ads-colist__head' }, [h('strong', { class: 'ads-colist__name' }, c.name), cur ? pill(t('co.current'), 'on') : null]),
-        c.about ? h('p', { class: 'ads-colist__about' }, c.about) : null,
+      return h('li', { class: 'camp-colist__item' + (cur ? ' is-current' : '') }, [
+        h('div', { class: 'camp-colist__head' }, [h('strong', { class: 'camp-colist__name' }, c.name), cur ? pill(t('co.current'), 'on') : null]),
+        c.about ? h('p', { class: 'camp-colist__about' }, c.about) : null,
         kv([[t('co.k.channels'), c.channels.length ? c.channels.map(function (k) { return t('ch.' + k); }).join(', ') : t('co.none.dash')],
           [t('co.k.work'), c.workType ? t('co.wt.' + c.workType) : t('co.none.dash')],
           [t('set.biz.accounts'), c.accounts.length ? c.accounts.map(function (a) { return a.name; }).join(', ') : t('co.noAccounts')]]),
-        h('div', { class: 'ads-btnrow' }, [
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { companyDialog(c); } }, t('co.edit')),
-          cur ? null : h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { switchCompany(c.id); } }, t('co.switch'))
+        h('div', { class: 'camp-btnrow' }, [
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { companyDialog(c); } }, t('co.edit')),
+          cur ? null : h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { switchCompany(c.id); } }, t('co.switch'))
         ])
       ]);
     })) : h('p', {}, t('co.none.text'));
-    return [h('p', { class: 'ads-note' }, t(live ? 'co.live' : 'co.note')), items,
-      h('div', { class: 'ads-btnrow' }, [h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { companyDialog(null); } }, t('co.add'))])];
+    return [h('p', { class: 'camp-note' }, t(live ? 'co.live' : 'co.note')), items,
+      h('div', { class: 'camp-btnrow' }, [h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { companyDialog(null); } }, t('co.add'))])];
   }
   function roleOptions() { return api.workspaceRules.roles.map(function (r) { return [r, 'role.' + r, 'role.' + r + '.d']; }); }
   // Invite (m = null) or change a member's role and companies. Resolves true when saved.
   function memberDialog(m) {
     var ok = false, role = m ? m.role : 'viewer', err = formError();
-    var email = h('input', { type: 'email', id: 'ads-tm-email', class: 'ads-input', maxlength: '200', autocomplete: 'off', spellcheck: 'false', value: m ? m.email : '', disabled: !!m });
+    var email = h('input', { type: 'email', id: 'camp-tm-email', class: 'camp-input', maxlength: '200', autocomplete: 'off', spellcheck: 'false', value: m ? m.email : '', disabled: !!m });
     var cos = settings.businesses.length
-      ? checkGroup('ads-tm-co', 'team.companies', settings.businesses.map(function (b) { return [b.id, b.name]; }), m ? m.companies : [], 'team.companies.hint')
-      : h('p', { class: 'ads-note' }, t('team.noCos'));
+      ? checkGroup('camp-tm-co', 'team.companies', settings.businesses.map(function (b) { return [b.id, b.name]; }), m ? m.companies : [], 'team.companies.hint')
+      : h('p', { class: 'camp-note' }, t('team.noCos'));
     return openDialog({
       title: m ? t('team.changeTitle', { email: m.email }) : t('team.inviteTitle'), wide: true,
-      body: h('div', { class: 'ads-coform' }, [field('team.email', email, m ? null : t('team.email.hint'), 'ads-tm-email'),
-        radioGroup('ads-tm-role', 'team.role', roleOptions(), role, function (v) { role = v; }), cos, err]),
+      body: h('div', { class: 'camp-coform' }, [field('team.email', email, m ? null : t('team.email.hint'), 'camp-tm-email'),
+        radioGroup('camp-tm-role', 'team.role', roleOptions(), role, function (v) { role = v; }), cos, err]),
       actions: [{ value: 'save', label: t(m ? 'team.save' : 'team.send') }],
       onAction: function () {
         err.hidden = true;
@@ -4207,26 +4207,26 @@
   }
   function teamCard() {
     var live = liveMode(), box = h('div', {}, skeleton(2));
-    var invite = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { memberDialog(null).then(function (ok) { if (ok) load(); }); } }, t('team.invite'));
+    var invite = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { memberDialog(null).then(function (ok) { if (ok) load(); }); } }, t('team.invite'));
     function scope(m) { return m.companies.length ? m.companies.map(bizName).join(', ') : t('team.allCos'); }
     function load() {
       api.listMembers().then(draw, function (e) {
         box.innerHTML = '';
         // Only Admins for all companies manage the team (0039); others see a plain note.
-        if (e && e.key === 'team.err.notAllowed') { invite.hidden = true; box.appendChild(h('p', { class: 'ads-note' }, t('team.onlyAdmins'))); return; }
+        if (e && e.key === 'team.err.notAllowed') { invite.hidden = true; box.appendChild(h('p', { class: 'camp-note' }, t('team.onlyAdmins'))); return; }
         box.appendChild(errorState(load));
       });
     }
     function draw(list) {
       box.innerHTML = '';
-      box.appendChild(h('ul', { class: 'ads-team' }, list.map(function (m) {
-        return h('li', { class: 'ads-team__row' }, [
-          h('div', { class: 'ads-team__who' }, [h('strong', { class: 'ads-team__mail' }, m.email + (m.me ? ' ' + t('team.you') : '')),
-            h('span', { class: 'ads-sub' }, t(m.companies.length ? 'team.scopeSome' : 'team.scopeAll', { list: scope(m) }))]),
-          h('div', { class: 'ads-team__tags' }, [pill(t('role.' + m.role), 'role-' + m.role), m.status === 'invited' ? pill(t('team.invited'), 'off') : null]),
-          m.me ? null : h('div', { class: 'ads-team__acts' }, [
-            h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { memberDialog(m).then(function (ok) { if (ok) load(); }); } }, t('team.change')),
-            h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost ads-btn--small', onclick: function () {
+      box.appendChild(h('ul', { class: 'camp-team' }, list.map(function (m) {
+        return h('li', { class: 'camp-team__row' }, [
+          h('div', { class: 'camp-team__who' }, [h('strong', { class: 'camp-team__mail' }, m.email + (m.me ? ' ' + t('team.you') : '')),
+            h('span', { class: 'camp-sub' }, t(m.companies.length ? 'team.scopeSome' : 'team.scopeAll', { list: scope(m) }))]),
+          h('div', { class: 'camp-team__tags' }, [pill(t('role.' + m.role), 'role-' + m.role), m.status === 'invited' ? pill(t('team.invited'), 'off') : null]),
+          m.me ? null : h('div', { class: 'camp-team__acts' }, [
+            h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { memberDialog(m).then(function (ok) { if (ok) load(); }); } }, t('team.change')),
+            h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function () {
               confirmDialog({ title: t(m.status === 'invited' ? 'team.cancelInvite' : 'team.remove'), message: t('team.removeQ', { email: m.email }), confirmLabel: t('team.removeYes'), danger: true }).then(function (yes) {
                 if (!yes) return;
                 api.removeMember(m.id).then(function () { toast(t('team.removed', { email: m.email }), 'info'); load(); }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
@@ -4237,10 +4237,10 @@
       })));
     }
     load();
-    return [h('p', { class: 'ads-note' }, t(live ? 'team.live' : 'team.note')), box,
-      h('details', { class: 'ads-details' }, [h('summary', {}, t('team.rolesTitle')),
+    return [h('p', { class: 'camp-note' }, t(live ? 'team.live' : 'team.note')), box,
+      h('details', { class: 'camp-details' }, [h('summary', {}, t('team.rolesTitle')),
         kv(roleOptions().map(function (r) { return [t(r[1]), t(r[2])]; }))]),
-      h('div', { class: 'ads-btnrow' }, [invite])];
+      h('div', { class: 'camp-btnrow' }, [invite])];
   }
 
   /* ---- Approvals board (D-52): Waiting for approval / Approved / Running, posts and campaigns ---- */
@@ -4250,7 +4250,7 @@
   function viewApprovals(tok) {
     var body = h('div', {}, skeleton(3));
     var kinds = ['all', 'post', 'campaign'].map(function (k) {
-      return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(k === apKind), onclick: function () {
+      return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(k === apKind), onclick: function () {
         apKind = k;
         kinds.forEach(function (b, i) { b.setAttribute('aria-pressed', String(['all', 'post', 'campaign'][i] === apKind)); });
         load();
@@ -4258,9 +4258,9 @@
     });
     render(h('div', {}, [
       pageHead('ap.nav'),
-      h('p', { class: 'ads-note' }, t('ap.intro', { name: bizName(ctx.business) })),
-      liveMode() ? h('p', { class: 'ads-warn' }, t('ap.sample')) : null,
-      h('div', { class: 'ads-chips', role: 'group', 'aria-label': t('ap.show') }, kinds),
+      h('p', { class: 'camp-note' }, t('ap.intro', { name: bizName(ctx.business) })),
+      liveMode() ? h('p', { class: 'camp-warn' }, t('ap.sample')) : null,
+      h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('ap.show') }, kinds),
       body
     ]), 'ap.nav');
     load();
@@ -4268,47 +4268,47 @@
       api.listApprovals({ business: ctx.business, kind: apKind === 'all' ? null : apKind }).then(function (r) {
         if (stale(tok)) return;
         body.innerHTML = '';
-        body.appendChild(h('div', { class: 'ads-board' }, ['waiting', 'approved', 'running'].map(function (col) {
+        body.appendChild(h('div', { class: 'camp-board' }, ['waiting', 'approved', 'running'].map(function (col) {
           var items = r[col];
-          return h('section', { class: 'ads-board__col ads-board__col--' + col, 'aria-labelledby': 'ads-ap-' + col }, [
-            h('h2', { class: 'ads-board__title', id: 'ads-ap-' + col, tabindex: '-1' }, [t('ap.col.' + col), h('span', { class: 'ads-board__n' }, num(items.length))]),
-            items.length ? h('ul', { class: 'ads-board__list' }, items.map(function (it) { return card(it, col); })) : h('p', { class: 'ads-note' }, t('ap.empty.' + col))
+          return h('section', { class: 'camp-board__col camp-board__col--' + col, 'aria-labelledby': 'camp-ap-' + col }, [
+            h('h2', { class: 'camp-board__title', id: 'camp-ap-' + col, tabindex: '-1' }, [t('ap.col.' + col), h('span', { class: 'camp-board__n' }, num(items.length))]),
+            items.length ? h('ul', { class: 'camp-board__list' }, items.map(function (it) { return card(it, col); })) : h('p', { class: 'camp-note' }, t('ap.empty.' + col))
           ]);
         })));
-        if (focusCol) { var hd = $('#ads-ap-' + focusCol, main); if (hd) hd.focus(); }
+        if (focusCol) { var hd = $('#camp-ap-' + focusCol, main); if (hd) hd.focus(); }
       }, function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(function () { load(); })); } });
     }
     function card(it, col) {
       var title = it.kind === 'campaign' ? it.name : it.caption ? (it.caption.length > 110 ? it.caption.slice(0, 110) + '…' : it.caption) : t('ap.noCaption');
       var meta = it.kind === 'campaign' ? t('ap.budget', { daily: money(it.dailyBudget), days: it.days, total: money(api.total(it)) })
         : it.when ? t(it.status === 'published' ? 'ap.publishedAt' : 'ap.scheduledAt', { when: fmtDateTime(it.when) }) : '';
-      var acts = [h('a', { class: 'ads-btn ads-btn--ghost ads-btn--small', href: it.kind === 'post' ? '#/posts/' + it.id : '#/campaigns' }, t('ap.open'))];
+      var acts = [h('a', { class: 'camp-btn camp-btn--ghost camp-btn--small', href: it.kind === 'post' ? '#/posts/' + it.id : '#/campaigns' }, t('ap.open'))];
       if (col === 'waiting') {
-        acts.unshift(h('button', { type: 'button', class: 'ads-btn ads-btn--primary ads-btn--small', onclick: function () {
+        acts.unshift(h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small', onclick: function () {
           api.approveItem(it.kind, it.id).then(function () { toast(t('ap.approvedToast', { name: title }), 'info'); load('approved'); },
             function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
         } }, t('ap.approve')),
-        h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { sendBackDialog(it, title).then(function (ok) { if (ok) load('waiting'); }); } }, t('ap.sendBack')));
+        h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { sendBackDialog(it, title).then(function (ok) { if (ok) load('waiting'); }); } }, t('ap.sendBack')));
       }
-      var img = it.imageIds && it.imageIds[0] ? imageEl(it.imageIds[0], 'ads-board__img') : null;
+      var img = it.imageIds && it.imageIds[0] ? imageEl(it.imageIds[0], 'camp-board__img') : null;
       if (img && img.tagName === 'IMG') img.alt = '';
-      return h('li', { class: 'ads-board__card' }, [
+      return h('li', { class: 'camp-board__card' }, [
         img,
-        h('div', { class: 'ads-board__body' }, [
-          h('div', { class: 'ads-board__top' }, [pill(t('ap.one.' + it.kind), it.kind === 'post' ? 'picture' : 'element'), chip(it.status)]),
-          h('p', { class: 'ads-board__name' }, title),
-          meta ? h('p', { class: 'ads-sub' }, meta) : null,
-          it.approval && it.approval.state === 'approved' ? h('p', { class: 'ads-sub' }, t('ap.by', { who: it.approval.by, when: fmtDateTime(it.approval.at) })) : null,
-          h('div', { class: 'ads-btnrow ads-btnrow--tight' }, acts)
+        h('div', { class: 'camp-board__body' }, [
+          h('div', { class: 'camp-board__top' }, [pill(t('ap.one.' + it.kind), it.kind === 'post' ? 'picture' : 'element'), chip(it.status)]),
+          h('p', { class: 'camp-board__name' }, title),
+          meta ? h('p', { class: 'camp-sub' }, meta) : null,
+          it.approval && it.approval.state === 'approved' ? h('p', { class: 'camp-sub' }, t('ap.by', { who: it.approval.by, when: fmtDateTime(it.approval.at) })) : null,
+          h('div', { class: 'camp-btnrow camp-btnrow--tight' }, acts)
         ])
       ]);
     }
   }
   function sendBackDialog(it, title) {
-    var note = textArea('ads-ap-note', '', api.workspaceRules.feedbackMax, 3), ok = false;
+    var note = textArea('camp-ap-note', '', api.workspaceRules.feedbackMax, 3), ok = false;
     return openDialog({
       title: t('ap.sendBackTitle'),
-      body: h('div', {}, [h('p', {}, rich(t('ap.sendBackText', { name: title }))), field('ap.note', note, t('ap.note.hint'), 'ads-ap-note')]),
+      body: h('div', {}, [h('p', {}, rich(t('ap.sendBackText', { name: title }))), field('ap.note', note, t('ap.note.hint'), 'camp-ap-note')]),
       actions: [{ value: 'send', label: t('ap.sendBack') }],
       onAction: function () {
         return api.sendBack(it.kind, it.id, note.value).then(function () { ok = true; toast(t('ap.sentBackToast'), 'info'); },
@@ -4321,12 +4321,12 @@
   /* ---- Brands (D-53): a company can have several; sample picture + feedback ---- */
   function viewBrands(tok) {
     var body = h('div', {}, skeleton(2));
-    var add = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { brandDialog(null).then(function (b) { if (b) load(b.id); }); } }, t('br.new'));
+    var add = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { brandDialog(null).then(function (b) { if (b) load(b.id); }); } }, t('br.new'));
     render(h('div', {}, [
       pageHead('br.nav', [add]),
       knowledgeCard(tok),
-      h('p', { class: 'ads-note' }, t('br.intro', { name: bizName(ctx.business) })),
-      liveMode() ? h('p', { class: 'ads-warn' }, t('br.sample')) : null,
+      h('p', { class: 'camp-note' }, t('br.intro', { name: bizName(ctx.business) })),
+      liveMode() ? h('p', { class: 'camp-warn' }, t('br.sample')) : null,
       body
     ]), 'br.nav');
     load();
@@ -4335,21 +4335,21 @@
         if (stale(tok)) return;
         body.innerHTML = '';
         if (!list.length) { body.appendChild(emptyState('br.none.title', 'br.none.text', null, { name: bizName(ctx.business) })); return; }
-        body.appendChild(h('ul', { class: 'ads-brands' }, list.map(card)));
-        var el = focusId ? $('.ads-brand__open[data-id="' + focusId + '"]', main) : null;
+        body.appendChild(h('ul', { class: 'camp-brands' }, list.map(card)));
+        var el = focusId ? $('.camp-brand__open[data-id="' + focusId + '"]', main) : null;
         if (el) el.focus();
       }, function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(function () { load(); })); } });
     }
     function card(b) {
-      return h('li', { class: 'ads-brand' }, [
+      return h('li', { class: 'camp-brand' }, [
         swatches(b.colors),
-        h('h2', { class: 'ads-h2 ads-brand__name' }, b.name),
-        b.about ? h('p', { class: 'ads-brand__about' }, b.about) : null,
+        h('h2', { class: 'camp-h2 camp-brand__name' }, b.name),
+        b.about ? h('p', { class: 'camp-brand__about' }, b.about) : null,
         kv([[t('br.k.feel'), b.feel || t('co.none.dash')], [t('br.k.voice'), b.voice || t('co.none.dash')]]),
-        h('p', { class: 'ads-sub' }, t(b.feedback.length === 1 ? 'br.fb1' : 'br.fbN', { n: b.feedback.length }) + ' · ' + t('br.updated', { when: fmtDate(b.updatedAt) })),
-        h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [
-          h('button', { type: 'button', class: 'ads-btn ads-btn--primary ads-btn--small ads-brand__open', 'data-id': b.id, onclick: function () { brandDialog(b).then(function (x) { load(x ? x.id : b.id); }); } }, t('br.open')),
-          h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost ads-btn--small', onclick: function () {
+        h('p', { class: 'camp-sub' }, t(b.feedback.length === 1 ? 'br.fb1' : 'br.fbN', { n: b.feedback.length }) + ' · ' + t('br.updated', { when: fmtDate(b.updatedAt) })),
+        h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
+          h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small camp-brand__open', 'data-id': b.id, onclick: function () { brandDialog(b).then(function (x) { load(x ? x.id : b.id); }); } }, t('br.open')),
+          h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function () {
             confirmDialog({ title: t('br.delete'), message: t('br.deleteQ', { name: b.name }), confirmLabel: t('br.deleteYes'), danger: true }).then(function (yes) {
               if (!yes) return;
               api.deleteBrand(b.id).then(function () { toast(t('br.deleted', { name: b.name }), 'info'); load(); }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
@@ -4364,9 +4364,9 @@
   // and the Products list with stock and price. Admins of the company change it; everyone else reads it.
   function knowledgeCard(tok) {
     var R = api.knowledgeRules, live = liveMode(), canEdit = !live || msgRole() === 'admin';
-    var box = h('details', { class: 'ads-card ads-kn' });
-    var sum = h('summary', { class: 'ads-kn__sum' }, [h('span', { class: 'ads-h2' }, t('kn.title')), h('span', { class: 'ads-sub ads-kn__count' }, '…')]);
-    var inner = h('div', { class: 'ads-kn__body' }, skeleton(3));
+    var box = h('details', { class: 'camp-card camp-kn' });
+    var sum = h('summary', { class: 'camp-kn__sum' }, [h('span', { class: 'camp-h2' }, t('kn.title')), h('span', { class: 'camp-sub camp-kn__count' }, '…')]);
+    var inner = h('div', { class: 'camp-kn__body' }, skeleton(3));
     append(box, [sum, inner]);
     var data = null, areas = {};
     Promise.all([api.getKnowledge(ctx.business), api.listProducts(ctx.business).catch(function () { return []; })]).then(function (r) {
@@ -4381,15 +4381,15 @@
     }
     function draw(products) {
       inner.innerHTML = '';
-      var grid = h('div', { class: 'ads-kn__grid' }, R.fields.map(function (k) {
-        var a = textArea('ads-kn-' + k, (data.sections || {})[k] || '', R.max, k === 'contacts' || k === 'faq' ? 6 : 4);
-        a.setAttribute('aria-describedby', 'ads-kn-' + k + '-hint');
+      var grid = h('div', { class: 'camp-kn__grid' }, R.fields.map(function (k) {
+        var a = textArea('camp-kn-' + k, (data.sections || {})[k] || '', R.max, k === 'contacts' || k === 'faq' ? 6 : 4);
+        a.setAttribute('aria-describedby', 'camp-kn-' + k + '-hint');
         a.disabled = !canEdit;
         a.addEventListener('input', count);
         areas[k] = a;
-        return field('kn.f.' + k, a, t('kn.h.' + k), 'ads-kn-' + k);
+        return field('kn.f.' + k, a, t('kn.h.' + k), 'camp-kn-' + k);
       }));
-      var saveBtn = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () {
+      var saveBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () {
         var s = {}; R.fields.forEach(function (k) { s[k] = areas[k].value; });
         saveBtn.disabled = true;
         api.saveKnowledge(ctx.business, s).then(function (res) {
@@ -4398,32 +4398,32 @@
           toast(t('kn.savedToast'), 'info');
         }, function (e) { saveBtn.disabled = false; toast(t('toast.failed') + ' ' + errText(e), 'act'); });
       } }, t('kn.save'));
-      var savedLine = h('p', { class: 'ads-hint' }, data.updatedAt ? t('kn.saved', { when: fmtDateTime(data.updatedAt) }) : '');
+      var savedLine = h('p', { class: 'camp-hint' }, data.updatedAt ? t('kn.saved', { when: fmtDateTime(data.updatedAt) }) : '');
       var inStock = products.filter(function (p) { return Number(p.quantity) > 0; }).length;
       append(inner, [
-        h('p', { class: 'ads-note' }, t('kn.intro', { name: bizName(ctx.business) })),
-        canEdit ? null : h('p', { class: 'ads-hint' }, t('kn.viewOnly')),
+        h('p', { class: 'camp-note' }, t('kn.intro', { name: bizName(ctx.business) })),
+        canEdit ? null : h('p', { class: 'camp-hint' }, t('kn.viewOnly')),
         grid,
-        canEdit ? h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [saveBtn, savedLine]) : savedLine,
+        canEdit ? h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [saveBtn, savedLine]) : savedLine,
         filesPart(),
-        h('p', { class: 'ads-note ads-kn__products' }, [t('kn.products', { n: products.length, k: inStock }) + ' ',
-          h('a', { class: 'ads-link', href: '#/products' }, t('kn.productsLink'))])
+        h('p', { class: 'camp-note camp-kn__products' }, [t('kn.products', { n: products.length, k: inStock }) + ' ',
+          h('a', { class: 'camp-link', href: '#/products' }, t('kn.productsLink'))])
       ]);
       count();
     }
     function filesPart() {
-      var list = h('ul', { class: 'ads-kn__files' });
+      var list = h('ul', { class: 'camp-kn__files' });
       function drawFiles() {
         list.innerHTML = '';
-        if (!data.files.length) { list.appendChild(h('li', { class: 'ads-hint' }, t('kn.files.none'))); return; }
+        if (!data.files.length) { list.appendChild(h('li', { class: 'camp-hint' }, t('kn.files.none'))); return; }
         data.files.forEach(function (f) {
-          list.appendChild(h('li', { class: 'ads-kn__file' }, [
-            h('span', { class: 'ads-kn__fname' }, f.name),
-            h('span', { class: 'ads-sub' }, t('kn.files.meta', { kind: f.kind.toUpperCase(), chars: f.chars.toLocaleString(), when: fmtDate(f.createdAt) })),
-            h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () {
-              openDialog({ title: f.name, wide: true, noCancel: true, body: h('pre', { class: 'ads-kn__text' }, f.text) });
+          list.appendChild(h('li', { class: 'camp-kn__file' }, [
+            h('span', { class: 'camp-kn__fname' }, f.name),
+            h('span', { class: 'camp-sub' }, t('kn.files.meta', { kind: f.kind.toUpperCase(), chars: f.chars.toLocaleString(), when: fmtDate(f.createdAt) })),
+            h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () {
+              openDialog({ title: f.name, wide: true, noCancel: true, body: h('pre', { class: 'camp-kn__text' }, f.text) });
             } }, t('kn.files.show')),
-            canEdit ? h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost ads-btn--small', onclick: function (e) {
+            canEdit ? h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function (e) {
               var btn = e.currentTarget;
               confirmDialog({ title: t('kn.files.delete'), message: t('kn.files.deleteQ', { name: f.name }), confirmLabel: t('kn.files.delete'), danger: true }).then(function (yes) {
                 if (!yes) return;
@@ -4436,10 +4436,10 @@
         });
       }
       drawFiles();
-      var kids = [h('h3', { class: 'ads-h3' }, t('kn.files.title')), h('p', { class: 'ads-hint' }, t('kn.files.hint', { n: R.files })), list];
+      var kids = [h('h3', { class: 'camp-h3' }, t('kn.files.title')), h('p', { class: 'camp-hint' }, t('kn.files.hint', { n: R.files })), list];
       if (canEdit && window.AdsKnowledgeImport) {
         var input = h('input', { type: 'file', accept: window.AdsKnowledgeImport.accept, class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });
-        var up = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { input.click(); } }, t('kn.files.upload'));
+        var up = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { input.click(); } }, t('kn.files.upload'));
         input.addEventListener('change', function () {
           var f = input.files && input.files[0]; input.value = '';
           if (!f) return;
@@ -4452,15 +4452,15 @@
           }).catch(function (e) { toast(f.name + ': ' + (e && e.key && e.key.indexOf('kn.') === 0 ? t(e.key, e.vars) : t('toast.failed') + ' ' + errText(e)), 'act'); })
             .then(function () { up.disabled = false; up.textContent = t('kn.files.upload'); });
         });
-        kids.push(h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [up, input]));
+        kids.push(h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [up, input]));
       }
-      return h('div', { class: 'ads-kn__filesbox' }, kids);
+      return h('div', { class: 'camp-kn__filesbox' }, kids);
     }
     return box;
   }
   function swatches(colors) {
-    return h('div', { class: 'ads-swatches', 'aria-hidden': 'true' }, (colors || []).map(function (c) {
-      var s = h('span', { class: 'ads-swatch' }); s.style.background = c; return s;
+    return h('div', { class: 'camp-swatches', 'aria-hidden': 'true' }, (colors || []).map(function (c) {
+      var s = h('span', { class: 'camp-swatch' }); s.style.background = c; return s;
     }));
   }
   // Placeholder for the AI sample picture (owner: "placeholders for now"): a mood card drawn from the
@@ -4476,51 +4476,51 @@
     x.font = '600 40px Georgia, serif'; x.fillText(String(b.name || '').slice(0, 24), 40, 190);
     x.font = '400 22px sans-serif'; x.fillText(String(b.feel || '').slice(0, 44), 40, 236);
     x.font = '500 16px sans-serif'; x.fillText(t('br.pic.stamp'), 40, H - 32);
-    return h('img', { class: 'ads-brand__pic', src: cv.toDataURL('image/png'), alt: t('br.pic.alt', { name: b.name }) });
+    return h('img', { class: 'camp-brand__pic', src: cv.toDataURL('image/png'), alt: t('br.pic.alt', { name: b.name }) });
   }
   // A brand: the texts, colours, files (placeholders), and the sample picture with feedback.
   // Resolves with the saved brand (or the brand as it was) or null.
   function brandDialog(b) {
     var R = api.workspaceRules, saved = null, err = formError();
     var biz = b ? b.business : ctx.business;
-    var company = select('ads-br-co', settings.businesses.map(function (x) { return [x.id, x.name]; }), biz, function (v) { biz = v; });
-    var name = h('input', { type: 'text', id: 'ads-br-name', class: 'ads-input', maxlength: '80', autocomplete: 'off', value: b ? b.name : '' });
+    var company = select('camp-br-co', settings.businesses.map(function (x) { return [x.id, x.name]; }), biz, function (v) { biz = v; });
+    var name = h('input', { type: 'text', id: 'camp-br-name', class: 'camp-input', maxlength: '80', autocomplete: 'off', value: b ? b.name : '' });
     var texts = {};
-    ['about', 'look', 'elements', 'feel', 'voice'].forEach(function (k) { texts[k] = textArea('ads-br-' + k, b ? b[k] : '', R.brandTextMax, k === 'about' ? 3 : 2); });
+    ['about', 'look', 'elements', 'feel', 'voice'].forEach(function (k) { texts[k] = textArea('camp-br-' + k, b ? b[k] : '', R.brandTextMax, k === 'about' ? 3 : 2); });
     // Colours: a colour picker + its hex code per row; up to R.brandColorsMax.
-    var colors = (b ? b.colors : []).slice(), colBox = h('div', { class: 'ads-colors' });
-    var addCol = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { colors.push('#F26B1D'); drawColors(colors.length - 1); } }, t('br.color.add'));
+    var colors = (b ? b.colors : []).slice(), colBox = h('div', { class: 'camp-colors' });
+    var addCol = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { colors.push('#F26B1D'); drawColors(colors.length - 1); } }, t('br.color.add'));
     function drawColors(focusIdx) {
       colBox.innerHTML = '';
       colors.forEach(function (c, i) {
-        var pick = h('input', { type: 'color', class: 'ads-color__pick', value: c.toLowerCase(), 'aria-label': t('br.color.pick', { n: i + 1 }) });
-        var hex = h('input', { type: 'text', class: 'ads-input ads-color__hex', maxlength: '7', value: c, spellcheck: 'false', 'aria-label': t('br.color.hex', { n: i + 1 }) });
+        var pick = h('input', { type: 'color', class: 'camp-color__pick', value: c.toLowerCase(), 'aria-label': t('br.color.pick', { n: i + 1 }) });
+        var hex = h('input', { type: 'text', class: 'camp-input camp-color__hex', maxlength: '7', value: c, spellcheck: 'false', 'aria-label': t('br.color.hex', { n: i + 1 }) });
         pick.addEventListener('input', function () { colors[i] = pick.value.toUpperCase(); hex.value = colors[i]; });
         hex.addEventListener('change', function () {
           var v = hex.value.trim().toUpperCase(); if (v && v[0] !== '#') v = '#' + v;
           if (/^#[0-9A-F]{6}$/.test(v)) { colors[i] = v; pick.value = v.toLowerCase(); hex.value = v; } else hex.value = colors[i];
         });
-        colBox.appendChild(h('div', { class: 'ads-color' }, [pick, hex,
-          h('button', { type: 'button', class: 'ads-iconbtn', 'aria-label': t('br.color.remove', { n: i + 1 }), onclick: function () { colors.splice(i, 1); drawColors(); addCol.focus(); } }, '✕')]));
+        colBox.appendChild(h('div', { class: 'camp-color' }, [pick, hex,
+          h('button', { type: 'button', class: 'camp-iconbtn', 'aria-label': t('br.color.remove', { n: i + 1 }), onclick: function () { colors.splice(i, 1); drawColors(); addCol.focus(); } }, '✕')]));
         if (focusIdx === i) hex.focus();
       });
       addCol.hidden = colors.length >= R.brandColorsMax;
     }
     drawColors();
     // Sample picture + feedback (needs a saved brand).
-    var sample = h('div', { class: 'ads-brand__sample' });
+    var sample = h('div', { class: 'camp-brand__sample' });
     function drawSample(cur) {
       sample.innerHTML = '';
-      if (!cur) { sample.appendChild(h('p', { class: 'ads-note' }, t('br.pic.saveFirst'))); return; }
-      var picBox = h('div', { class: 'ads-brand__picbox' }, h('p', { class: 'ads-note' }, t('br.pic.none')));
-      var right = textArea('ads-br-right', '', R.feedbackMax, 2), wrong = textArea('ads-br-wrong', '', R.feedbackMax, 2), fbErr = formError();
-      var list = h('ul', { class: 'ads-fblist' });
+      if (!cur) { sample.appendChild(h('p', { class: 'camp-note' }, t('br.pic.saveFirst'))); return; }
+      var picBox = h('div', { class: 'camp-brand__picbox' }, h('p', { class: 'camp-note' }, t('br.pic.none')));
+      var right = textArea('camp-br-right', '', R.feedbackMax, 2), wrong = textArea('camp-br-wrong', '', R.feedbackMax, 2), fbErr = formError();
+      var list = h('ul', { class: 'camp-fblist' });
       function drawList() {
         list.innerHTML = '';
-        if (!cur.feedback.length) { list.appendChild(h('li', { class: 'ads-hint' }, t('br.fb.none'))); return; }
+        if (!cur.feedback.length) { list.appendChild(h('li', { class: 'camp-hint' }, t('br.fb.none'))); return; }
         cur.feedback.forEach(function (f) {
-          list.appendChild(h('li', { class: 'ads-fblist__item' }, [
-            h('p', { class: 'ads-sub' }, t('br.fb.meta', { who: f.user, when: fmtDateTime(f.ts) })),
+          list.appendChild(h('li', { class: 'camp-fblist__item' }, [
+            h('p', { class: 'camp-sub' }, t('br.fb.meta', { who: f.user, when: fmtDateTime(f.ts) })),
             f.right ? h('p', {}, [h('strong', {}, t('br.fb.right') + ': '), f.right]) : null,
             f.wrong ? h('p', {}, [h('strong', {}, t('br.fb.wrong') + ': '), f.wrong]) : null
           ]));
@@ -4528,22 +4528,22 @@
       }
       drawList();
       append(sample, [
-        h('p', { class: 'ads-note' }, t('br.pic.note')),
-        h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { picBox.innerHTML = ''; picBox.appendChild(brandMoodCard(readBrand(cur))); } }, t('br.pic.make'))
+        h('p', { class: 'camp-note' }, t('br.pic.note')),
+        h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { picBox.innerHTML = ''; picBox.appendChild(brandMoodCard(readBrand(cur))); } }, t('br.pic.make'))
         ]),
         picBox,
-        field('br.fb.right', right, null, 'ads-br-right'),
-        field('br.fb.wrong', wrong, null, 'ads-br-wrong'),
+        field('br.fb.right', right, null, 'camp-br-right'),
+        field('br.fb.wrong', wrong, null, 'camp-br-wrong'),
         fbErr,
-        h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [h('button', { type: 'button', class: 'ads-btn ads-btn--primary ads-btn--small', onclick: function () {
+        h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small', onclick: function () {
           fbErr.hidden = true;
           api.addBrandFeedback(cur.id, { right: right.value, wrong: wrong.value }).then(function (item) {
             cur.feedback.unshift(item); right.value = ''; wrong.value = ''; drawList();
             toast(t('br.fb.saved'), 'info');
           }, function (e) { showFormError(fbErr, e); right.focus(); });
         } }, t('br.fb.save'))]),
-        h('h4', { class: 'ads-label' }, t('br.fb.list')),
+        h('h4', { class: 'camp-label' }, t('br.fb.list')),
         list
       ]);
     }
@@ -4555,18 +4555,18 @@
     drawSample(b);
     return openDialog({
       title: b ? t('br.editTitle', { name: b.name }) : t('br.newTitle'), wide: true, cancelLabel: 'common.close',
-      body: h('div', { class: 'ads-coform' }, [
-        h('div', { class: 'ads-row' }, [field('br.f.name', name, null, 'ads-br-name'), field('br.f.company', company, null, 'ads-br-co')]),
-        field('br.f.about', texts.about, t('br.f.about.hint'), 'ads-br-about'),
-        field('br.f.look', texts.look, t('br.f.look.hint'), 'ads-br-look'),
-        field('br.f.elements', texts.elements, null, 'ads-br-elements'),
-        field('br.f.feel', texts.feel, t('br.f.feel.hint'), 'ads-br-feel'),
-        field('br.f.voice', texts.voice, t('br.f.voice.hint'), 'ads-br-voice'),
-        h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('br.f.colors')), h('p', { class: 'ads-hint' }, t('br.f.colors.hint')), colBox, addCol]),
-        h('fieldset', { class: 'ads-fieldset' }, [h('legend', { class: 'ads-label' }, t('br.f.files')), h('p', { class: 'ads-hint' }, t('br.f.files.hint')),
-          h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [soonBtn('br.f.files.add', { small: true }), soonBtn('br.f.art.add', { small: true })])]),
+      body: h('div', { class: 'camp-coform' }, [
+        h('div', { class: 'camp-row' }, [field('br.f.name', name, null, 'camp-br-name'), field('br.f.company', company, null, 'camp-br-co')]),
+        field('br.f.about', texts.about, t('br.f.about.hint'), 'camp-br-about'),
+        field('br.f.look', texts.look, t('br.f.look.hint'), 'camp-br-look'),
+        field('br.f.elements', texts.elements, null, 'camp-br-elements'),
+        field('br.f.feel', texts.feel, t('br.f.feel.hint'), 'camp-br-feel'),
+        field('br.f.voice', texts.voice, t('br.f.voice.hint'), 'camp-br-voice'),
+        h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('br.f.colors')), h('p', { class: 'camp-hint' }, t('br.f.colors.hint')), colBox, addCol]),
+        h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('br.f.files')), h('p', { class: 'camp-hint' }, t('br.f.files.hint')),
+          h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [soonBtn('br.f.files.add', { small: true }), soonBtn('br.f.art.add', { small: true })])]),
         err,
-        h('h3', { class: 'ads-h3' }, t('br.pic.title')),
+        h('h3', { class: 'camp-h3' }, t('br.pic.title')),
         sample
       ]),
       actions: [{ value: 'save', label: t('br.save') }],
@@ -4589,15 +4589,15 @@
     var box = h('div', {});
     function draw() {
       box.innerHTML = '';
-      if (!goalsCache.length) box.appendChild(h('p', { class: 'ads-note' }, t('goal.none')));
+      if (!goalsCache.length) box.appendChild(h('p', { class: 'camp-note' }, t('goal.none')));
       else {
-        box.appendChild(h('ul', { class: 'ads-goals' }, goalsCache.map(function (g) {
-          return h('li', { class: 'ads-goal' }, [
-            h('div', { class: 'ads-goal__head' }, [h('span', { class: 'ads-goal__code' }, g.id), h('strong', {}, goalName(g))]),
-            h('p', { class: 'ads-goal__text' }, g.description),
-            h('div', { class: 'ads-btnrow ads-btnrow--tight' }, [
-              h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { goalDialog(g).then(function (x) { if (x) reload(); }); } }, t('goal.edit')),
-              h('button', { type: 'button', class: 'ads-btn ads-btn--danger-ghost ads-btn--small', onclick: function () {
+        box.appendChild(h('ul', { class: 'camp-goals' }, goalsCache.map(function (g) {
+          return h('li', { class: 'camp-goal' }, [
+            h('div', { class: 'camp-goal__head' }, [h('span', { class: 'camp-goal__code' }, g.id), h('strong', {}, goalName(g))]),
+            h('p', { class: 'camp-goal__text' }, g.description),
+            h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
+              h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { goalDialog(g).then(function (x) { if (x) reload(); }); } }, t('goal.edit')),
+              h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function () {
                 confirmDialog({ title: t('goal.delete'), message: t('goal.deleteQ', { name: g.id + ' · ' + goalName(g) }), confirmLabel: t('goal.deleteYes'), danger: true }).then(function (yes) {
                   if (!yes) return;
                   api.deleteGoal(g.id).then(reload, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
@@ -4610,20 +4610,20 @@
     }
     function reload() { return api.listGoals().then(function (list) { goalsCache = list; draw(); }); }
     draw();
-    return [h('p', { class: 'ads-note' }, t('goal.intro')), liveMode() ? h('p', { class: 'ads-warn' }, t('goal.sample')) : null, box,
-      h('div', { class: 'ads-btnrow' }, [h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { goalDialog(null).then(function (x) { if (x) reload(); }); } }, t('goal.add'))])];
+    return [h('p', { class: 'camp-note' }, t('goal.intro')), liveMode() ? h('p', { class: 'camp-warn' }, t('goal.sample')) : null, box,
+      h('div', { class: 'camp-btnrow' }, [h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { goalDialog(null).then(function (x) { if (x) reload(); }); } }, t('goal.add'))])];
   }
   function goalDialog(g) {
     var R = api.goalRules, saved = null, err = formError();
-    var name = h('input', { type: 'text', id: 'ads-goal-name', class: 'ads-input', maxlength: '60', value: g ? g.name : '' });
-    var nameKa = h('input', { type: 'text', id: 'ads-goal-ka', class: 'ads-input', maxlength: '60', value: g ? g.name_ka || '' : '' });
-    var desc = textArea('ads-goal-desc', g ? g.description : '', R.textMax, 3), tpl = textArea('ads-goal-tpl', g ? g.template_ka || '' : '', R.textMax, 3);
+    var name = h('input', { type: 'text', id: 'camp-goal-name', class: 'camp-input', maxlength: '60', value: g ? g.name : '' });
+    var nameKa = h('input', { type: 'text', id: 'camp-goal-ka', class: 'camp-input', maxlength: '60', value: g ? g.name_ka || '' : '' });
+    var desc = textArea('camp-goal-desc', g ? g.description : '', R.textMax, 3), tpl = textArea('camp-goal-tpl', g ? g.template_ka || '' : '', R.textMax, 3);
     return openDialog({
       title: g ? t('goal.editTitle', { code: g.id }) : t('goal.addTitle'), wide: true,
-      body: h('div', { class: 'ads-coform' }, [
-        h('div', { class: 'ads-row' }, [field('goal.f.name', name, null, 'ads-goal-name'), field('goal.f.nameKa', nameKa, null, 'ads-goal-ka')]),
-        field('goal.f.desc', desc, t('goal.f.desc.hint'), 'ads-goal-desc'),
-        field('goal.f.tpl', tpl, t('goal.f.tpl.hint'), 'ads-goal-tpl'),
+      body: h('div', { class: 'camp-coform' }, [
+        h('div', { class: 'camp-row' }, [field('goal.f.name', name, null, 'camp-goal-name'), field('goal.f.nameKa', nameKa, null, 'camp-goal-ka')]),
+        field('goal.f.desc', desc, t('goal.f.desc.hint'), 'camp-goal-desc'),
+        field('goal.f.tpl', tpl, t('goal.f.tpl.hint'), 'camp-goal-tpl'),
         err]),
       actions: [{ value: 'save', label: t('goal.save') }],
       onAction: function () {
@@ -4669,17 +4669,17 @@
     var canReply = !live || msgRole() === 'admin' || msgRole() === 'approver'; // D-70 a
     var canAdmin = !live || msgRole() === 'admin';
     var biz = settings.businesses.filter(function (b) { return b.id === ctx.business; })[0] || null;
-    var listBox = h('div', { class: 'ads-inbox__list', 'aria-label': t('msg.list') });
-    var threadBox = h('div', { class: 'ads-inbox__thread', 'aria-live': 'polite' });
+    var listBox = h('div', { class: 'camp-inbox__list', 'aria-label': t('msg.list') });
+    var threadBox = h('div', { class: 'camp-inbox__thread', 'aria-live': 'polite' });
     // Layout (owner, 15 Nov 2026, second round): the channel filter (with unread badges) under the title; the
     // connections behind a gear on the right of the title — the explanation shows on hover, a click shows the channel
     // logos (each opens its details below the title); Open / Done above the list. A new channel (Telegram, …) = one
     // more entry in MSG_CHANNELS + MSG_LOGO + texts.
-    var stripe = h('div', { class: 'ads-chstripe', id: 'ads-chstripe', role: 'group', 'aria-label': t('msg.channels'), hidden: true });
-    var chPanel = h('div', { class: 'ads-chpanel', id: 'ads-chpanel', hidden: true });
+    var stripe = h('div', { class: 'camp-chstripe', id: 'camp-chstripe', role: 'group', 'aria-label': t('msg.channels'), hidden: true });
+    var chPanel = h('div', { class: 'camp-chpanel', id: 'camp-chpanel', hidden: true });
     var openCh = null, stripeTouched = false, chanBadges = {};
-    var gear = h('button', { type: 'button', class: 'ads-iconbtn ads-gear', 'aria-expanded': 'false', 'aria-controls': 'ads-chstripe',
-      'aria-label': t('msg.channels'), 'aria-describedby': 'ads-msg-tip', onclick: function () { stripeTouched = true; showStripe(stripe.hidden); } });
+    var gear = h('button', { type: 'button', class: 'camp-iconbtn camp-gear', 'aria-expanded': 'false', 'aria-controls': 'camp-chstripe',
+      'aria-label': t('msg.channels'), 'aria-describedby': 'camp-msg-tip', onclick: function () { stripeTouched = true; showStripe(stripe.hidden); } });
     gear.innerHTML = GEAR_SVG;
     function showStripe(on) {
       stripe.hidden = !on; gear.setAttribute('aria-expanded', String(on));
@@ -4687,14 +4687,14 @@
     }
     function chipRow(keys, cur, label, onPick) {
       var btns = keys.map(function (k) {
-        return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(k === cur()), onclick: function () {
+        return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(k === cur()), onclick: function () {
           onPick(k); btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(keys[i] === cur())); }); drawList();
         } }, label(k));
       });
       return btns;
     }
     function chipLabel(k) {   // logo + name + unread badge (the number is read out by screen readers as "N unread")
-      var x = { b: h('span', { class: 'ads-count', 'aria-hidden': 'true', hidden: true }), sr: h('span', { class: 'visually-hidden' }) };
+      var x = { b: h('span', { class: 'camp-count', 'aria-hidden': 'true', hidden: true }), sr: h('span', { class: 'visually-hidden' }) };
       chanBadges[k] = x;
       return [k === 'all' ? null : logoMark(MSG_LOGO[k]), h('span', {}, k === 'all' ? t('common.all') : t('msg.ch.' + k)), x.b, x.sr];
     }
@@ -4712,12 +4712,12 @@
     var statBtns = chipRow(['open', 'done', 'all'], function () { return msgStatus; },
       function (k) { return t('msg.st.' + k); }, function (k) { msgStatus = k; });
     render(h('div', {}, [
-      pageHead('msg.nav', [h('div', { class: 'ads-gearbar' }, [stripe, h('span', { class: 'ads-tipwrap' }, [gear,
-        h('span', { class: 'ads-tip', id: 'ads-msg-tip', role: 'tooltip' }, t('msg.intro', { name: bizName(ctx.business) }) + ' ' + t(live ? 'msg.liveNote' : 'msg.sampleNote'))])])]),
+      pageHead('msg.nav', [h('div', { class: 'camp-gearbar' }, [stripe, h('span', { class: 'camp-tipwrap' }, [gear,
+        h('span', { class: 'camp-tip', id: 'camp-msg-tip', role: 'tooltip' }, t('msg.intro', { name: bizName(ctx.business) }) + ' ' + t(live ? 'msg.liveNote' : 'msg.sampleNote'))])])]),
       chPanel,
-      h('div', { class: 'ads-chips ads-chips--tight ads-msg__filters', role: 'group', 'aria-label': t('msg.channel') }, chanBtns),
-      h('div', { class: 'ads-inbox' }, [
-        h('div', { class: 'ads-inbox__col' }, [h('div', { class: 'ads-chips ads-chips--tight', role: 'group', 'aria-label': t('msg.status') }, statBtns), listBox]),
+      h('div', { class: 'camp-chips camp-chips--tight camp-msg__filters', role: 'group', 'aria-label': t('msg.channel') }, chanBtns),
+      h('div', { class: 'camp-inbox' }, [
+        h('div', { class: 'camp-inbox__col' }, [h('div', { class: 'camp-chips camp-chips--tight', role: 'group', 'aria-label': t('msg.status') }, statBtns), listBox]),
         threadBox])
     ]), 'msg.nav');
     drawCards(); loadChannels(); load(false);
@@ -4735,24 +4735,24 @@
       MSG_CHANNELS.forEach(function (k) {
         var on = !!chans[k], soon = !live || MSG_LIVE.indexOf(k) === -1;
         var state = on ? 'on' : soon ? 'soon' : 'off';
-        stripe.appendChild(h('button', { type: 'button', class: 'ads-chstripe__item', 'aria-expanded': String(openCh === k), 'aria-controls': 'ads-chpanel',
+        stripe.appendChild(h('button', { type: 'button', class: 'camp-chstripe__item', 'aria-expanded': String(openCh === k), 'aria-controls': 'camp-chpanel',
           onclick: function () { openCh = openCh === k ? null : k; drawCards(); } }, [
-          logoMark(MSG_LOGO[k]), h('span', { class: 'ads-chstripe__name' }, t('msg.ch.' + k)),
-          h('span', { class: 'ads-chstripe__state ads-chstripe__state--' + state }, t(on ? 'msg.connected' : soon ? 'soon.chip' : 'msg.notConnected')),
-          h('span', { class: 'ads-chstripe__chev', 'aria-hidden': 'true' }, '▾')]));
+          logoMark(MSG_LOGO[k]), h('span', { class: 'camp-chstripe__name' }, t('msg.ch.' + k)),
+          h('span', { class: 'camp-chstripe__state camp-chstripe__state--' + state }, t(on ? 'msg.connected' : soon ? 'soon.chip' : 'msg.notConnected')),
+          h('span', { class: 'camp-chstripe__chev', 'aria-hidden': 'true' }, '▾')]));
       });
       chPanel.innerHTML = '';
       chPanel.hidden = !openCh;
       if (!openCh) return;
       var k = openCh, on = !!chans[k];
-      var kids = [h('p', { class: 'ads-sub' }, t('msg.how.' + k))];
+      var kids = [h('p', { class: 'camp-sub' }, t('msg.how.' + k))];
       if (!live || MSG_LIVE.indexOf(k) === -1) kids.push(soonBtn('msg.connect', { small: true }));
       else if (canAdmin) {
         var need = !biz || !biz.pageId ? 'msg.needPage' : (k === 'instagram' && !biz.instagramId ? 'msg.needIg' : null);
-        if (on) kids.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function (e) { switchOff(k, e.currentTarget); } }, t('msg.switchOff')));
-        else if (need) kids.push(h('p', { class: 'ads-hint' }, t(need)));
-        else kids.push(h('button', { type: 'button', class: 'ads-btn ads-btn--primary ads-btn--small', onclick: function (e) { connect(k, e.currentTarget); } }, t('msg.connect')));
-      } else kids.push(h('p', { class: 'ads-hint' }, t('msg.adminOnly')));
+        if (on) kids.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function (e) { switchOff(k, e.currentTarget); } }, t('msg.switchOff')));
+        else if (need) kids.push(h('p', { class: 'camp-hint' }, t(need)));
+        else kids.push(h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small', onclick: function (e) { connect(k, e.currentTarget); } }, t('msg.connect')));
+      } else kids.push(h('p', { class: 'camp-hint' }, t('msg.adminOnly')));
       append(chPanel, kids);
     }
     function loadChannels() {
@@ -4810,21 +4810,21 @@
     function drawList() {
       var list = shown();
       listBox.innerHTML = '';
-      if (!list.length) { listBox.appendChild(h('p', { class: 'ads-note' }, t(emptyKey()))); return; }
-      listBox.appendChild(h('ul', { class: 'ads-inbox__items' }, list.map(function (c) {
-        return h('li', {}, h('button', { type: 'button', class: 'ads-inbox__item' + (c.id === msgOpen ? ' is-open' : ''), 'aria-current': c.id === msgOpen ? 'true' : null,
+      if (!list.length) { listBox.appendChild(h('p', { class: 'camp-note' }, t(emptyKey()))); return; }
+      listBox.appendChild(h('ul', { class: 'camp-inbox__items' }, list.map(function (c) {
+        return h('li', {}, h('button', { type: 'button', class: 'camp-inbox__item' + (c.id === msgOpen ? ' is-open' : ''), 'aria-current': c.id === msgOpen ? 'true' : null,
           onclick: function () { msgOpen = c.id; drawList(); openThread(c.id); } }, [
-          h('span', { class: 'ads-inbox__top' }, [h('strong', { class: 'ads-inbox__name' }, personName(c)),
-            c.unread ? h('span', { class: 'ads-inbox__unread', title: t('msg.unread', { n: c.unread }) }, String(c.unread)) : null]),
-          h('span', { class: 'ads-inbox__meta' }, [pill(t('msg.ch.' + c.channel), 'ch-' + c.channel), h('span', { class: 'ads-sub' }, fmtDateTime(c.at))]),
-          h('span', { class: 'ads-inbox__last' }, lastLine(c))
+          h('span', { class: 'camp-inbox__top' }, [h('strong', { class: 'camp-inbox__name' }, personName(c)),
+            c.unread ? h('span', { class: 'camp-inbox__unread', title: t('msg.unread', { n: c.unread }) }, String(c.unread)) : null]),
+          h('span', { class: 'camp-inbox__meta' }, [pill(t('msg.ch.' + c.channel), 'ch-' + c.channel), h('span', { class: 'camp-sub' }, fmtDateTime(c.at))]),
+          h('span', { class: 'camp-inbox__last' }, lastLine(c))
         ]));
       })));
     }
     function drawEmptyThread() {
       thread = null;
       threadBox.innerHTML = '';
-      threadBox.appendChild(h('p', { class: 'ads-note ads-inbox__pick' }, t(cache.length ? 'msg.pick' : emptyKey())));
+      threadBox.appendChild(h('p', { class: 'camp-note camp-inbox__pick' }, t(cache.length ? 'msg.pick' : emptyKey())));
     }
     // Meta's reply window: 24 hours after the customer's last message (7 days after a message ad — Meta decides).
     function windowLine(c, el) {
@@ -4832,7 +4832,7 @@
       var last = c.lastCustomerAt ? Date.parse(c.lastCustomerAt) : NaN;
       if (!isFinite(last)) { el.textContent = ''; return; }
       var until = last + 24 * 3600 * 1000, open = Date.now() < until;
-      el.className = open ? 'ads-hint' : 'ads-warn';
+      el.className = open ? 'camp-hint' : 'camp-warn';
       el.textContent = t(open ? 'msg.window.open' : 'msg.window.closed', { time: fmtDateTime(new Date(until).toISOString()) });
     }
 
@@ -4843,20 +4843,20 @@
         cache.forEach(function (x) { if (x.id === id) x.unread = 0; });
         drawList(); drawBadges();
         threadBox.innerHTML = '';
-        var msgs = h('ol', { class: 'ads-thread' }, c.messages.map(bubble));
-        var winEl = h('p', { class: 'ads-hint', 'aria-live': 'polite' });
+        var msgs = h('ol', { class: 'camp-thread' }, c.messages.map(bubble));
+        var winEl = h('p', { class: 'camp-hint', 'aria-live': 'polite' });
         thread = { id: c.id, msgs: msgs, count: c.messages.length, win: winEl };
-        var head = [h('h2', { class: 'ads-h2' }, personName(c)), pill(t('msg.ch.' + c.channel), 'ch-' + c.channel)];
+        var head = [h('h2', { class: 'camp-h2' }, personName(c)), pill(t('msg.ch.' + c.channel), 'ch-' + c.channel)];
         if (canReply) {
-          head.push(h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function (e) {
+          head.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function (e) {
             e.currentTarget.disabled = true;
             api.setConversationStatus(c.id, c.status === 'done' ? 'open' : 'done').then(function () { load(false); },
               function (er) { toast(msgErrText(er), 'act'); load(false); });
           } }, t(c.status === 'done' ? 'msg.reopen' : 'msg.done')));
         }
-        var kids = [h('div', { class: 'ads-thread__head' }, head), msgs];
+        var kids = [h('div', { class: 'camp-thread__head' }, head), msgs];
         if (canReply) kids.push(replyBox(c, msgs, winEl));
-        else kids.push(h('p', { class: 'ads-note' }, t('msg.viewOnly')));
+        else kids.push(h('p', { class: 'camp-note' }, t('msg.viewOnly')));
         append(threadBox, kids);
         fillPictures(msgs);
         windowLine(c, winEl);
@@ -4864,9 +4864,9 @@
     }
     function replyBox(c, msgs, winEl) {
       var max = live ? (MSG_MAX_LIVE[c.channel] || 1000) : api.msgRules.textMax;
-      var box = textArea('ads-msg-reply', '', max, 3);
+      var box = textArea('camp-msg-reply', '', max, 3);
       var pic = picturePick();
-      var send = h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () {
+      var send = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () {
         var chosen = pic.chosen();
         if (!box.value.trim() && !chosen) { toast(t('msg.err.empty'), 'act'); box.focus(); return; }
         send.disabled = true;
@@ -4889,7 +4889,7 @@
       var btns = [pic.button, send];
       if (live) {
         // Claude only drafts (D-69 a): the text lands in the box, nothing is sent.
-        var sug = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () {
+        var sug = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () {
           sug.disabled = true; sug.textContent = t('msg.suggesting');
           api.suggestReply(c.id).then(function (text) {
             sug.disabled = false; sug.textContent = t('msg.suggest');
@@ -4900,17 +4900,17 @@
         } }, t('msg.suggest'));
         btns.unshift(sug);
       }
-      return h('div', { class: 'ads-thread__reply' }, [h('label', { class: 'ads-label', for: 'ads-msg-reply' }, t('msg.reply')), box, pic.chip, pic.panel,
-        live ? winEl : h('p', { class: 'ads-hint' }, t('msg.window')), h('div', { class: 'ads-btnrow ads-btnrow--tight' }, btns)]);
+      return h('div', { class: 'camp-thread__reply' }, [h('label', { class: 'camp-label', for: 'camp-msg-reply' }, t('msg.reply')), box, pic.chip, pic.panel,
+        live ? winEl : h('p', { class: 'camp-hint' }, t('msg.window')), h('div', { class: 'camp-btnrow camp-btnrow--tight' }, btns)]);
     }
     // The Picture button of the reply box (D-72): one picture of this company's Image Library, or an upload from
     // the computer that lands in the library (Uploads) first. JPG or PNG up to 8 MB (what Messenger and
     // Instagram take; the library keeps no GIF). Returns { button, chip, panel, chosen(), clear() }.
     function picturePick() {
       var chosen = null, open = false;
-      var chip = h('div', { class: 'ads-msgpic__chosen', hidden: true });
-      var panel = h('div', { class: 'ads-msgpic', id: 'ads-msgpic', role: 'group', 'aria-label': t('msg.pic.choose'), hidden: true });
-      var button = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', 'aria-expanded': 'false', 'aria-controls': 'ads-msgpic', onclick: function () { show(!open); } }, t('msg.pic.btn'));
+      var chip = h('div', { class: 'camp-msgpic__chosen', hidden: true });
+      var panel = h('div', { class: 'camp-msgpic', id: 'camp-msgpic', role: 'group', 'aria-label': t('msg.pic.choose'), hidden: true });
+      var button = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', 'aria-expanded': 'false', 'aria-controls': 'camp-msgpic', onclick: function () { show(!open); } }, t('msg.pic.btn'));
       function sendable(im) {
         return im && im.business === ctx.business && !im.archivedAt && im.folder !== 'elements' && (!live || !im.sample)
           && (!im.mime || /^image\/(jpeg|png)$/.test(im.mime)) && !(im.bytes > 8 * 1048576);
@@ -4919,8 +4919,8 @@
         chosen = im || null;
         chip.innerHTML = ''; chip.hidden = !chosen;
         if (!chosen) return;
-        append(chip, [imageEl(chosen.id, 'ads-msgpic__thumb'), h('span', { class: 'ads-msgpic__name' }, t('msg.pic.chosen', { title: lname(chosen, 'title') })),
-          h('button', { type: 'button', class: 'ads-iconbtn', 'aria-label': t('msg.pic.remove'), onclick: function () { setChosen(null); syncRadios(); button.focus(); } }, '✕')]);
+        append(chip, [imageEl(chosen.id, 'camp-msgpic__thumb'), h('span', { class: 'camp-msgpic__name' }, t('msg.pic.chosen', { title: lname(chosen, 'title') })),
+          h('button', { type: 'button', class: 'camp-iconbtn', 'aria-label': t('msg.pic.remove'), onclick: function () { setChosen(null); syncRadios(); button.focus(); } }, '✕')]);
       }
       function syncRadios() {
         Array.prototype.forEach.call(panel.querySelectorAll('input[type=radio]'), function (rb) { rb.checked = !!chosen && rb.value === chosen.id; });
@@ -4930,12 +4930,12 @@
         if (!on) return;
         panel.innerHTML = ''; panel.appendChild(skeleton(1));
         api.listImages(ctx.business).then(function (list) { if (open) draw(cacheImages(list).filter(sendable)); },
-          function () { if (open) { panel.innerHTML = ''; panel.appendChild(h('p', { class: 'ads-warn' }, t('msg.pic.loadFail'))); } });
+          function () { if (open) { panel.innerHTML = ''; panel.appendChild(h('p', { class: 'camp-warn' }, t('msg.pic.loadFail'))); } });
       }
       function draw(list) {
         panel.innerHTML = '';
         var file = h('input', { type: 'file', accept: 'image/jpeg,image/png', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });
-        var up = h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { file.click(); } }, t('msg.pic.upload'));
+        var up = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { file.click(); } }, t('msg.pic.upload'));
         file.addEventListener('change', function () {
           var f = file.files && file.files[0]; file.value = '';
           if (!f) return;
@@ -4949,13 +4949,13 @@
             toast(t('msg.pic.uploaded'), 'info');
           }, function (e) { up.disabled = false; up.textContent = t('msg.pic.upload'); toast(t('toast.failed') + ' ' + errText(e), 'act'); });
         });
-        var head = h('div', { class: 'ads-msgpic__head' }, [h('p', { class: 'ads-hint' }, t('msg.pic.choose')), up, file,
-          h('button', { type: 'button', class: 'ads-btn ads-btn--ghost ads-btn--small', onclick: function () { show(false); button.focus(); } }, t('common.close'))]);
-        var grid = list.length ? h('div', { class: 'ads-imggrid ads-msgpic__grid' }, list.map(function (im) {
-          var rb = h('input', { type: 'radio', name: 'ads-msgpic-choice', id: 'ads-msgpic-' + im.id, value: im.id });
+        var head = h('div', { class: 'camp-msgpic__head' }, [h('p', { class: 'camp-hint' }, t('msg.pic.choose')), up, file,
+          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { show(false); button.focus(); } }, t('common.close'))]);
+        var grid = list.length ? h('div', { class: 'camp-imggrid camp-msgpic__grid' }, list.map(function (im) {
+          var rb = h('input', { type: 'radio', name: 'camp-msgpic-choice', id: 'camp-msgpic-' + im.id, value: im.id });
           rb.addEventListener('change', function () { if (rb.checked) setChosen(im); });
-          return h('label', { class: 'ads-imgpick', for: 'ads-msgpic-' + im.id }, [rb, imageEl(im.id, 'ads-imgpick__img'), h('span', { class: 'ads-imgpick__cap' }, lname(im, 'title'))]);
-        })) : h('p', { class: 'ads-note' }, t('msg.pic.none'));
+          return h('label', { class: 'camp-imgpick', for: 'camp-msgpic-' + im.id }, [rb, imageEl(im.id, 'camp-imgpick__img'), h('span', { class: 'camp-imgpick__cap' }, lname(im, 'title'))]);
+        })) : h('p', { class: 'camp-note' }, t('msg.pic.none'));
         append(panel, [head, grid]);
         syncRadios();
       }
@@ -4985,25 +4985,25 @@
         else if (a.url) links.push(a);
         else notes.push(t('msg.attachment'));
       });
-      return h('li', { class: 'ads-bubble ads-bubble--' + (m.from === 'us' ? 'us' : 'them') }, [
-        pics.length ? h('div', { class: 'ads-bubble__pics' }, pics.map(picEl)) : null,
-        m.text ? h('p', { class: 'ads-bubble__text' }, m.text) : null,
-        links.length ? h('p', { class: 'ads-bubble__text' }, links.map(function (a, i) {
+      return h('li', { class: 'camp-bubble camp-bubble--' + (m.from === 'us' ? 'us' : 'them') }, [
+        pics.length ? h('div', { class: 'camp-bubble__pics' }, pics.map(picEl)) : null,
+        m.text ? h('p', { class: 'camp-bubble__text' }, m.text) : null,
+        links.length ? h('p', { class: 'camp-bubble__text' }, links.map(function (a, i) {
           var pic = a.type === 'image' || a.type === 'sticker';
-          return h('a', { class: 'ads-link', href: a.url, target: '_blank', rel: 'noopener noreferrer' }, t(pic ? 'msg.pic.meta' : 'msg.attachment') + (links.length > 1 ? ' ' + (i + 1) : ''));
+          return h('a', { class: 'camp-link', href: a.url, target: '_blank', rel: 'noopener noreferrer' }, t(pic ? 'msg.pic.meta' : 'msg.attachment') + (links.length > 1 ? ' ' + (i + 1) : ''));
         })) : null,
-        notes.length ? h('p', { class: 'ads-bubble__note' }, notes.join(' · ')) : null,
-        h('span', { class: 'ads-bubble__at' }, fmtDateTime(m.at) + (m.sample ? ' · ' + t('msg.notSent') : ''))
+        notes.length ? h('p', { class: 'camp-bubble__note' }, notes.join(' · ')) : null,
+        h('span', { class: 'camp-bubble__at' }, fmtDateTime(m.at) + (m.sample ? ' · ' + t('msg.notSent') : ''))
       ]);
     }
     function picEl(a) {
       var sticker = a.type === 'sticker';
-      var img = h('img', { class: 'ads-bubble__img', alt: t(sticker ? 'msg.pic.sticker' : 'msg.pic.alt'), decoding: 'async' });
+      var img = h('img', { class: 'camp-bubble__img', alt: t(sticker ? 'msg.pic.sticker' : 'msg.pic.alt'), decoding: 'async' });
       if (a.previewUrl) img.src = a.previewUrl;
       else img.setAttribute('data-pic', a.bucket + '|' + a.path);
-      return h('button', { type: 'button', class: 'ads-bubble__pic' + (sticker ? ' ads-bubble__pic--sticker' : ''), 'aria-label': t('msg.pic.open'), onclick: function () {
+      return h('button', { type: 'button', class: 'camp-bubble__pic' + (sticker ? ' camp-bubble__pic--sticker' : ''), 'aria-label': t('msg.pic.open'), onclick: function () {
         if (!img.getAttribute('src')) return;
-        openDialog({ title: t('msg.pic.title'), wide: true, noCancel: true, body: h('img', { class: 'ads-zoom__img', src: img.src, alt: img.alt }) });
+        openDialog({ title: t('msg.pic.title'), wide: true, noCancel: true, body: h('img', { class: 'camp-zoom__img', src: img.src, alt: img.alt }) });
       } }, img);
     }
     // Signs the pictures of the bubbles in root that have no address yet (one call per bucket).
@@ -5016,7 +5016,7 @@
           var u = urls[im.getAttribute('data-pic')];
           if (u) { im.src = u; return; }
           var btn = im.parentNode;
-          if (btn && btn.parentNode) btn.parentNode.replaceChild(h('span', { class: 'ads-bubble__note' }, t('msg.pic.missing')), btn);
+          if (btn && btn.parentNode) btn.parentNode.replaceChild(h('span', { class: 'camp-bubble__note' }, t('msg.pic.missing')), btn);
         });
       }, function () { /* they stay empty; opening the conversation again tries again */ });
     }
@@ -5045,19 +5045,19 @@
   }
   function viewAudit(tok) {
     var body = h('div', {}, skeleton(4)), rows = [], q = '';
-    var search = h('input', { type: 'search', id: 'ads-audit-q', class: 'ads-input', placeholder: t('audit.search'), oninput: function () { q = search.value.trim().toLowerCase(); draw(); } });
+    var search = h('input', { type: 'search', id: 'camp-audit-q', class: 'camp-input', placeholder: t('audit.search'), oninput: function () { q = search.value.trim().toLowerCase(); draw(); } });
     var groupBtns = AUDIT_GROUPS.map(function (g) {
-      return h('button', { type: 'button', class: 'ads-filter', 'aria-pressed': String(g[0] === auditGroup), onclick: function () {
+      return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(g[0] === auditGroup), onclick: function () {
         auditGroup = g[0];
         groupBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(AUDIT_GROUPS[i][0] === auditGroup)); });
         draw();
       } }, t('audit.g.' + g[0]));
     });
     render(h('div', {}, [
-      pageHead('nav.audit', [h('button', { type: 'button', class: 'ads-btn ads-btn--ghost', onclick: function () { load(); } }, t('common.refresh'))]),
-      h('p', { class: 'ads-note' }, t(liveMode() ? 'audit.intro' : 'audit.introSample')),
-      h('div', { class: 'ads-filters' }, [h('div', { class: 'ads-chips', role: 'group', 'aria-label': t('audit.show') }, groupBtns),
-        h('div', { class: 'ads-field ads-audit__search' }, [h('label', { class: 'visually-hidden', for: 'ads-audit-q' }, t('audit.search')), search])]),
+      pageHead('nav.audit', [h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { load(); } }, t('common.refresh'))]),
+      h('p', { class: 'camp-note' }, t(liveMode() ? 'audit.intro' : 'audit.introSample')),
+      h('div', { class: 'camp-filters' }, [h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('audit.show') }, groupBtns),
+        h('div', { class: 'camp-field camp-audit__search' }, [h('label', { class: 'visually-hidden', for: 'camp-audit-q' }, t('audit.search')), search])]),
       body
     ]), 'nav.audit');
     load();
@@ -5073,18 +5073,18 @@
         return (r.who + ' ' + r.action + ' ' + auditLabel(r.action) + ' ' + auditDetails(r)).toLowerCase().indexOf(q) !== -1;
       });
       body.innerHTML = '';
-      if (!list.length) { body.appendChild(h('p', { class: 'ads-note' }, t(rows.length ? 'audit.noMatch' : 'audit.none'))); return; }
-      body.appendChild(h('p', { class: 'ads-sub' }, t('audit.count', { n: list.length, total: rows.length })));
-      body.appendChild(h('div', { class: 'ads-tablewrap' }, h('table', { class: 'ads-table ads-audit' }, [
+      if (!list.length) { body.appendChild(h('p', { class: 'camp-note' }, t(rows.length ? 'audit.noMatch' : 'audit.none'))); return; }
+      body.appendChild(h('p', { class: 'camp-sub' }, t('audit.count', { n: list.length, total: rows.length })));
+      body.appendChild(h('div', { class: 'camp-tablewrap' }, h('table', { class: 'camp-table camp-audit' }, [
         h('thead', {}, h('tr', {}, ['audit.when', 'audit.who', 'audit.what', 'audit.company', 'audit.details'].map(function (k) { return h('th', { scope: 'col' }, t(k)); }))),
         h('tbody', {}, list.map(function (r) {
           var p = r.payload || {}, biz = p.business_id || (r.entity === 'business' || r.entity === 'company' ? r.entityId : '');
           return h('tr', { class: r.ok ? null : 'is-failed' }, [
-            h('td', { class: 'ads-audit__when' }, fmtDateTime(r.at)),
+            h('td', { class: 'camp-audit__when' }, fmtDateTime(r.at)),
             h('td', {}, r.who || '—'),
             h('td', {}, [auditLabel(r.action), r.dryRun ? ' ' : null, r.dryRun ? pill(t('audit.dry'), 'off') : null, r.ok ? null : ' ', r.ok ? null : pill(t('audit.failed'), 'out')]),
             h('td', {}, biz ? bizName(biz) : '—'),
-            h('td', { class: 'ads-audit__details' }, auditDetails(r) || '—')
+            h('td', { class: 'camp-audit__details' }, auditDetails(r) || '—')
           ]);
         }))
       ])));
@@ -5095,13 +5095,13 @@
      13. Top bar, language, user menu
      --------------------------------------------------------------------- */
   function syncSideToggle() {
-    var b = $('#ads-side-toggle'); if (!b) return;
-    var open = !document.documentElement.classList.contains('ads-side-collapsed');
+    var b = $('#camp-side-toggle'); if (!b) return;
+    var open = !document.documentElement.classList.contains('camp-side-collapsed');
     b.setAttribute('aria-expanded', String(open));
     b.setAttribute('aria-label', t(open ? 'top.sideCollapse' : 'top.sideExpand'));
   }
   function bootModeTip() {
-    var wrap = $('#ads-modewrap'), btn = $('#ads-badge');
+    var wrap = $('#camp-modewrap'), btn = $('#camp-badge');
     if (!wrap || !btn || btn.dataset.tipBound) return;
     btn.dataset.tipBound = '1';
     var set = function (on) { wrap.classList.toggle('is-open', on); wrap.classList.remove('is-hushed'); btn.setAttribute('aria-expanded', String(on)); };
@@ -5117,10 +5117,10 @@
   function buildTopbar() {
     bootModeTip();
     syncSideToggle();
-    var biz = $('#ads-biz'), acc = $('#ads-account'), live = liveMode();
+    var biz = $('#camp-biz'), acc = $('#camp-account'), live = liveMode();
     // Viewers and Approvers see their role next to the mode badge (the database refuses what they may not do).
-    var rp = $('#ads-role');
-    if (!rp) { rp = h('span', { id: 'ads-role', class: 'ads-badge ads-badge--role' }); $('#ads-modewrap').insertAdjacentElement('afterend', rp); }
+    var rp = $('#camp-role');
+    if (!rp) { rp = h('span', { id: 'camp-role', class: 'camp-badge camp-badge--role' }); $('#camp-modewrap').insertAdjacentElement('afterend', rp); }
     rp.hidden = !access || access.role === 'admin';
     rp.textContent = access && access.role !== 'admin' ? t('role.badge.' + access.role) : '';
     biz.innerHTML = '';
@@ -5129,21 +5129,21 @@
     if (!access || (access.role === 'admin' && access.allCompanies)) biz.appendChild(h('option', { value: '__add' }, t('co.addOption')));
     biz.value = ctx.business || '';
     fillAccounts();
-    $('#ads-user-email').textContent = user ? user.email : '';
-    $('#ads-user-btn').title = user ? user.email : ''; // the e-mail itself shows only on wide screens
-    var bd = $('#ads-badge');
-    $('#ads-newuser').hidden = live; // demo of the first visit: sample mode only
+    $('#camp-user-email').textContent = user ? user.email : '';
+    $('#camp-user-btn').title = user ? user.email : ''; // the e-mail itself shows only on wide screens
+    var bd = $('#camp-badge');
+    $('#camp-newuser').hidden = live; // demo of the first visit: sample mode only
     // The mode is a small icon (owner, 18 Nov 2026: the text badge pushed the header onto two rows); its meaning
     // shows on hover, keyboard focus and tap.
     bd.setAttribute('aria-label', t(live ? 'top.badge.live' : 'top.badge.mock'));
-    $('#ads-badge-tip').textContent = t(live ? 'top.badge.liveTip' : 'top.badge.mockTip');
-    bd.classList.toggle('ads-modeicon--live', live);
-    $('#ads-mode').textContent = t(live ? 'menu.modeMock' : 'menu.modeLive');
+    $('#camp-badge-tip').textContent = t(live ? 'top.badge.liveTip' : 'top.badge.mockTip');
+    bd.classList.toggle('camp-modeicon--live', live);
+    $('#camp-mode').textContent = t(live ? 'menu.modeMock' : 'menu.modeLive');
     // One mode since 14 Nov 2026 (owner D-63 a): the sample switch and "Reset demo data" exist only on
     // Claude's local test page.
-    $('#ads-mode').hidden = !api.testPage;
-    $('#ads-reset').hidden = !api.testPage;
-    $('#ads-lang').textContent = AdsI18n.lang() === 'en' ? 'ქართული' : 'English';
+    $('#camp-mode').hidden = !api.testPage;
+    $('#camp-reset').hidden = !api.testPage;
+    $('#camp-lang').textContent = AdsI18n.lang() === 'en' ? 'ქართული' : 'English';
     function fillAccounts() {
       acc.innerHTML = '';
       acc.appendChild(h('option', { value: 'all' }, t('common.allAccounts')));
@@ -5156,7 +5156,7 @@
   // (../career.js missing or signed out) the e-mail link works. Career admins also get "Admin: messages":
   // messages and feedback of every service arrive there, this tool's tagged "Ads".
   function wireFeedback() {
-    var a = $('#ads-feedback');
+    var a = $('#camp-feedback');
     if (!a) return;
     a.addEventListener('click', function (e) {
       if (!document.querySelector('.chat-dock:not([hidden])')) return;
@@ -5164,8 +5164,8 @@
       document.dispatchEvent(new CustomEvent('phantasma:chat-open', { detail: { view: 'feedback' } }));
     });
     client.rpc('is_career_admin').then(function (r) {
-      if (!r || r.error || r.data !== true || $('#ads-admin-msgs')) return;
-      a.parentNode.insertBefore(h('a', { id: 'ads-admin-msgs', class: 'ads-btn ads-btn--ghost ads-btn--small', href: '../admin.html#messages', 'data-i18n': 'top.adminMsgs' }, t('top.adminMsgs')), a);
+      if (!r || r.error || r.data !== true || $('#camp-admin-msgs')) return;
+      a.parentNode.insertBefore(h('a', { id: 'camp-admin-msgs', class: 'camp-btn camp-btn--ghost camp-btn--small', href: '../admin.html#messages', 'data-i18n': 'top.adminMsgs' }, t('top.adminMsgs')), a);
     }, function () { /* not an admin, or offline: no link */ });
   }
   function saveCtx() { try { localStorage.setItem('ads_ctx', JSON.stringify(ctx)); } catch (e) { /* ignore */ } }
@@ -5175,45 +5175,45 @@
     if (ctx.account !== 'all' && !accounts(ctx.business).some(function (a) { return a.id === ctx.account; })) ctx.account = 'all';
   }
   function wireShell() {
-    $('#ads-biz').addEventListener('change', function (e) {
+    $('#camp-biz').addEventListener('change', function (e) {
       if (e.target.value === '__add') { e.target.value = ctx.business || ''; companyDialog(null); return; }
       if (!e.target.value) return;
       ctx.business = e.target.value; ctx.account = 'all'; campAccount = 'all'; wizard = null; styCompany = null; saveCtx(); buildTopbar.fillAccounts(); firstRender = 'focus'; refresh();
     });
-    $('#ads-newuser').addEventListener('click', function () {
-      $('#ads-user-menu').hidden = true; $('#ads-user-btn').setAttribute('aria-expanded', 'false');
+    $('#camp-newuser').addEventListener('click', function () {
+      $('#camp-user-menu').hidden = true; $('#camp-user-btn').setAttribute('aria-expanded', 'false');
       confirmDialog({ title: t('menu.newUser'), message: t('menu.newUser.text'), confirmLabel: t('menu.newUser.yes') }).then(function (ok) {
         if (!ok) return;
         api.startEmptyWorkspace().then(function () { location.reload(); });
       });
     });
-    $('#ads-account').addEventListener('change', function (e) { ctx.account = e.target.value; campAccount = 'all'; saveCtx(); refresh(); });
-    $('#ads-lang').addEventListener('click', function () {
+    $('#camp-account').addEventListener('change', function (e) { ctx.account = e.target.value; campAccount = 'all'; saveCtx(); refresh(); });
+    $('#camp-lang').addEventListener('click', function () {
       AdsI18n.setLang(AdsI18n.lang() === 'en' ? 'ka' : 'en');
       AdsI18n.apply(document); buildNav(); buildTopbar(); buildAssistant(); route();
-      $('#ads-lang').focus();
+      $('#camp-lang').focus();
     });
-    $('#ads-menu-btn').addEventListener('click', function () { openDrawer(sidebar, this); });
-    $('#ads-side-toggle').addEventListener('click', function () {
-      var collapse = !document.documentElement.classList.contains('ads-side-collapsed');
-      document.documentElement.classList.toggle('ads-side-collapsed', collapse);
+    $('#camp-menu-btn').addEventListener('click', function () { openDrawer(sidebar, this); });
+    $('#camp-side-toggle').addEventListener('click', function () {
+      var collapse = !document.documentElement.classList.contains('camp-side-collapsed');
+      document.documentElement.classList.toggle('camp-side-collapsed', collapse);
       try { localStorage.setItem('ads_side', collapse ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
       syncSideToggle();
     });
     syncSideToggle();
-    $('#ads-ai-btn').addEventListener('click', function () { openDrawer(assistant, this, $('#ads-chat-in')); });
+    $('#camp-ai-btn').addEventListener('click', function () { openDrawer(assistant, this, $('#camp-chat-in')); });
     scrim.addEventListener('click', function () { closeDrawer(); });
     window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) { if (e.matches && activeDrawer && activeDrawer.el === sidebar) closeDrawer(true); });
     // User menu
-    var ub = $('#ads-user-btn'), um = $('#ads-user-menu');
+    var ub = $('#camp-user-btn'), um = $('#camp-user-menu');
     function menu(open) { um.hidden = !open; ub.setAttribute('aria-expanded', String(open)); }
     ub.addEventListener('click', function () { menu(um.hidden); });
     document.addEventListener('click', function (e) { if (!um.hidden && !um.contains(e.target) && !ub.contains(e.target)) menu(false); });
     um.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu(false); ub.focus(); } });
-    $('#ads-signout').addEventListener('click', function () {
+    $('#camp-signout').addEventListener('click', function () {
       client.auth.signOut().then(function () { location.reload(); }).catch(function () { location.reload(); });
     });
-    $('#ads-mode').addEventListener('click', function () {
+    $('#camp-mode').addEventListener('click', function () {
       menu(false);
       var toLive = !liveMode(), k = toLive ? 'mode.toLive' : 'mode.toMock';
       confirmDialog({ title: t(k + '.title'), message: t(k + '.text'), confirmLabel: t(k + '.confirm') }).then(function (ok) {
@@ -5222,7 +5222,7 @@
         location.reload(); // businesses, limits and currency are loaded once at start
       });
     });
-    $('#ads-reset').addEventListener('click', function () {
+    $('#camp-reset').addEventListener('click', function () {
       menu(false);
       confirmDialog({ title: t('reset.title'), message: t('reset.text'), confirmLabel: t('reset.confirm'), danger: true }).then(function (ok) {
         if (!ok) return;
@@ -5236,7 +5236,7 @@
     ['dragover', 'drop'].forEach(function (type) {
       document.addEventListener(type, function (e) {
         var dt = e.dataTransfer;
-        if (!dt || [].indexOf.call(dt.types || [], 'Files') === -1 || (e.target.closest && e.target.closest('.ads-drop'))) return;
+        if (!dt || [].indexOf.call(dt.types || [], 'Files') === -1 || (e.target.closest && e.target.closest('.camp-drop'))) return;
         e.preventDefault();
         if (type === 'dragover') dt.dropEffect = 'none';
       });
@@ -5248,13 +5248,13 @@
      14. Gate and boot
      --------------------------------------------------------------------- */
   function showGate(kind) {
-    $('#ads-app').hidden = true;
-    var g = $('#ads-gate'); g.hidden = false;
+    $('#camp-app').hidden = true;
+    var g = $('#camp-gate'); g.hidden = false;
     g.innerHTML = '';
-    var card = h('div', { class: 'ads-gatecard' }, [h('h1', { class: 'ads-h1' }, t('gate.' + kind + '.title')), h('p', {}, t('gate.' + kind + '.text'))]);
-    if (kind === 'login') card.appendChild(h('a', { class: 'ads-btn ads-btn--primary', href: '../account.html' }, t('gate.login')));
-    else if (kind === 'error') card.appendChild(h('button', { type: 'button', class: 'ads-btn ads-btn--primary', onclick: function () { location.reload(); } }, t('common.retry')));
-    else card.appendChild(h('a', { class: 'ads-btn ads-btn--ghost', href: '../index.html' }, t('menu.back')));
+    var card = h('div', { class: 'camp-gatecard' }, [h('h1', { class: 'camp-h1' }, t('gate.' + kind + '.title')), h('p', {}, t('gate.' + kind + '.text'))]);
+    if (kind === 'login') card.appendChild(h('a', { class: 'camp-btn camp-btn--primary', href: '../account.html' }, t('gate.login')));
+    else if (kind === 'error') card.appendChild(h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { location.reload(); } }, t('common.retry')));
+    else card.appendChild(h('a', { class: 'camp-btn camp-btn--ghost', href: '../index.html' }, t('menu.back')));
     g.appendChild(card);
   }
   function start(session) {
@@ -5272,16 +5272,16 @@
       cacheImages(r[1]);
       access = r[2] || { role: 'admin', allCompanies: true, companies: [] };
       goalsCache = r[3] || [];
-      main = $('#ads-main'); shell = $('#ads-shell'); scrim = $('#ads-scrim'); toastBox = $('#ads-toasts'); sidebar = $('#ads-sidebar'); assistant = $('#ads-assistant');
+      main = $('#camp-main'); shell = $('#camp-shell'); scrim = $('#camp-scrim'); toastBox = $('#camp-toasts'); sidebar = $('#camp-sidebar'); assistant = $('#camp-assistant');
       loadCtx(); buildNav(); buildTopbar(); buildAssistant(); wireShell(); wireFeedback();
-      $('#ads-gate').hidden = true; $('#ads-app').hidden = false;
+      $('#camp-gate').hidden = true; $('#camp-app').hidden = false;
       route();
       if (!liveMode() && !settings.businesses.length && !(settings.onboarding && settings.onboarding.skipped)) openOnboarding();
     }).catch(function () { started = false; showGate('error'); });
   }
   function boot() {
     AdsI18n.apply(document);
-    $('#ads-app').hidden = true;
+    $('#camp-app').hidden = true;
     if (!window.supabase || !window.supabase.createClient) return showGate('error'); // fail closed
     try { client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { return showGate('error'); }
     api.setClient(client); // same session as the gate; api.js sends its access token to the Edge Functions
