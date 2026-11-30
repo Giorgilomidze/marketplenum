@@ -1543,13 +1543,29 @@
     return callFn('ads-generate-image', { business_id: b, test: true, provider: maker || 'gemini' }).then(fnResult);
   }
   // Makes one picture and saves it in the library. o: { prompt, aspect, quality, refs: [library image ids],
-  // maker ('gemini' or 'openai', owner D-68 — the server's default is Gemini), title (optional library title) }.
-  // Resolves { image (library item), remaining, limit }.
+  // maker ('gemini' or 'openai', owner D-68 — the server's default is Gemini), title (optional library title),
+  // place (optional { folder: 'elements', elementType } for a picture-style option; default: AI Generated) }.
+  // The references reach the maker in the order given. Resolves { image (library item), remaining, limit }.
   function generateImage(b, o) {
     if (!isLive()) return Promise.reject(codeError('aimg.err.mock'));
-    return callFn('ads-generate-image', { business_id: b, provider: o.maker || 'gemini', prompt: o.prompt, aspect_ratio: o.aspect, quality: o.quality, reference_ids: o.refs || [], title: o.title || undefined })
+    var place = o.place && o.place.folder === 'elements' ? o.place : null;
+    return callFn('ads-generate-image', { business_id: b, provider: o.maker || 'gemini', prompt: o.prompt, aspect_ratio: o.aspect, quality: o.quality, reference_ids: o.refs || [], title: o.title || undefined,
+      folder: place ? 'elements' : undefined, element_type: place && ELEMENT_TYPES.indexOf(place.elementType) !== -1 ? place.elementType : undefined })
       .then(fnResult).then(function (r) {
-        return { image: liveImage(r.image, r.image.url || '', { folder: 'ai', source: 'ai' }), remaining: r.remaining, limit: r.limit };
+        return { image: liveImage(r.image, r.image.url || '', { folder: place ? 'elements' : 'ai', source: 'ai' }), remaining: r.remaining, limit: r.limit };
+      });
+  }
+  // Claude rewrites a person's own words into the text of a picture-style option (30 Nov 2026; nothing is saved
+  // here). o: { groupId, styleId (the option being rewritten, or null for a new one), words }. Resolves { name, prompt }.
+  function improveStyle(b, o) {
+    if (!isLive()) return Promise.reject(codeError('aimg.err.mock'));
+    return callFn('ads-generate-image', { business_id: b, improve: { group_id: o.groupId, style_id: o.styleId || undefined, words: o.words } })
+      .then(fnResult).then(function (r) {
+        if (!r.prompt) throw codeError('sty.ai.err.oldServer'); // a function from before 30 Nov answers without a text
+        return { name: String(r.name || ''), prompt: String(r.prompt) };
+      }, function (e) {
+        if (e && e.code === 'no_prompt') throw codeError('sty.ai.err.oldServer'); // ... or asks for a picture description
+        throw e;
       });
   }
 
@@ -1855,7 +1871,7 @@
     libraryRules: { folders: IMG_FOLDERS.slice(), elementTypes: ELEMENT_TYPES.slice(), archiveDays: ARCHIVE_DAYS, maxTags: TAG_MAX, tagLen: TAG_LEN, defaultMb: LIB_MB },
     libraryUsage: libraryUsage, deleteImages: deleteImages, archiveImages: archiveImages, setImageTags: setImageTags, cleanTags: cleanTags,
     // AI pictures with Gemini (6 Nov 2026, live only)
-    aiImageStatus: aiImageStatus, aiTest: aiTest, generateImage: generateImage,
+    aiImageStatus: aiImageStatus, aiTest: aiTest, generateImage: generateImage, improveStyle: improveStyle,
     // Posts with several products / pictures, product details, picture styles (6 Nov 2026, 0029)
     postRules: { maxProducts: POST_MAX_PRODUCTS, maxImages: POST_MAX_IMAGES }, pictureAspects: PIC_ASPECTS.slice(), reservedTokens: RESERVED_TOKENS.slice(),
     setProductDetails: setProductDetails,

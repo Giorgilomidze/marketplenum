@@ -620,8 +620,24 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-pd__photo { flex: 0 0 auto; width: 160px; max-width: 100%; }
 .camp-pd__img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); }
 .camp-pd__btns, .camp-style__picbtns { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
-/* Picture styles: template card, name-colour card, then one card per group with its option cards */
+/* Picture styles (30 Nov 2026): one card per group with its option cards, then "Advanced" (the recipe and the
+   name colour, folded). Each option card: example picture with Make picture / Upload / Choose, code + name,
+   description with Improve with Claude / Undo, active tick, Save / Delete. */
 .camp-styles { max-width: 1200px; }
+.camp-sty-adv { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.camp-sty-adv__sum { display: flex; align-items: center; min-height: var(--camp-ctl); cursor: pointer; font-weight: 500; color: var(--accent-deep); }
+.camp-sty-adv[open] .camp-sty-adv__sum { margin-bottom: var(--space-2); }
+.camp-sty-tpl { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.camp-style__desc { margin-bottom: var(--space-3); }
+.camp-style__ai { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.camp-style__state { margin: var(--space-1) 0 0; }
+.camp-style__state:empty { display: none; }
+.camp-style__active { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-body-sm); cursor: pointer; }
+.camp-style__active input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent-deep); }
+.camp-sty-start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.camp-sty-start__img { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface); }
+.camp-sty-start__none { font-size: var(--type-body-sm); color: var(--ink-soft); }
+.camp-style__said { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); max-height: 9em; overflow: auto; font-size: var(--type-body-sm); color: var(--ink-soft); background: var(--surface); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 .camp-tokens { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
 .camp-input.camp-input--caps { text-transform: uppercase; } /* tokens, letters, codes: Latin capitals (wins over the site's Georgian rule) */
 .camp-grouphead:focus { outline: none; }
