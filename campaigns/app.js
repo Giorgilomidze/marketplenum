@@ -2005,6 +2005,24 @@
     picker.addEventListener('change', function () { var f = [].slice.call(picker.files || []); picker.value = ''; if (f.length) choose(f); });
     var upBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { if (libJob) toast(t('lib.busy'), 'act'); else picker.click(); } }, t('lib.upload'));
     var editBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', 'aria-pressed': String(libEdit), onclick: function () { setEdit(!libEdit); } }, t(libEdit ? 'lf.editDone' : 'lf.edit'));
+    // Google Drive (owner, 1 Dec 2026, gdrive.js): Google's own picker; the picked pictures go through the same
+    // upload dialog as files from the computer. Until Drive is switched on the button stays "coming soon".
+    var drive = window.AdsDrive && window.AdsDrive.available() ? window.AdsDrive : null;
+    var driveBtn = drive ? h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: fromDrive }, t('lib.drive')) : soonBtn('lib.drive');
+    if (drive) drive.preload().catch(function () { /* shown on click */ });
+    function fromDrive() {
+      if (libJob) return toast(t('lib.busy'), 'act');
+      drive.pick({ lang: window.AdsI18n.lang(), mimes: 'image/png,image/jpeg,image/webp', maxFiles: rules.maxFiles, maxMb: rules.maxMb,
+        title: t('drive.title'), onStart: function (n) { status.textContent = t('drive.copying', { n: n }); } })
+        .then(function (r) {
+          status.textContent = '';
+          r.errors.forEach(function (e) { toast(t('drive.err.' + (e.code || 'download'), { name: e.name_ || '', mb: rules.maxMb }), 'act'); });
+          if (r.files.length) choose(r.files);
+        }, function (e) {
+          status.textContent = '';
+          toast(t('drive.err.' + ((e && e.code) || 'script'), { mb: rules.maxMb }), 'act');
+        });
+    }
     // ... and a drop zone for files dragged from the computer.
     var drop = h('div', { class: 'camp-drop' }, [h('p', { class: 'camp-drop__title' }, t('lib.drop')), h('p', { class: 'camp-hint' }, t('lib.rules', { mb: rules.maxMb, max: rules.maxFiles }))]);
     var depth = 0; // dragenter / dragleave also fire for the zone's children
@@ -2018,7 +2036,7 @@
       if (libJob) toast(t('lib.busy'), 'act'); else choose(f);
     });
     render(h('div', {}, [
-      pageHead('nav.images', [upBtn, h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { openAiDialog(); } }, t('lib.ai')), editBtn, soonBtn('lib.drive')]),
+      pageHead('nav.images', [upBtn, h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { openAiDialog(); } }, t('lib.ai')), editBtn, driveBtn]),
       liveMode() ? null : h('p', { class: 'camp-warn' }, t('lib.mockNote')),
       libCompanyBar(),
       picker, drop, storage, status, body
