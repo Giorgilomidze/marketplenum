@@ -1657,10 +1657,10 @@
         row.appendChild(h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: id }, g.name),
           select(id, act.map(function (s) { return [s.id, s.code + ' — ' + s.name]; }), genLast.picks[g.id], function (v) { genLast.picks[g.id] = v; refresh(); })]));
       });
-      var mode = radioGroup('camp-gen-mode', 'gen.text', [['overlay', 'gen.text.overlay', 'gen.text.overlay.d'], ['ai', 'gen.text.ai', 'gen.text.ai.d']],
-        genLast.mode, function (v) { genLast.mode = v; refresh(); });
-      var quality = radioGroup('camp-gen-q', 'aimg.quality', [['standard', 'aimg.q.standard', 'aimg.q.standard.d'], ['high', 'aimg.q.high', 'aimg.q.high.d']],
-        genLast.quality, function (v) { genLast.quality = v; });
+      // Name mode and quality as drop-downs beside the maker logos (owner, 1 Dec 2026: one line, details on hover).
+      var mode = select('camp-gen-mode', [['overlay', t('gen.text.overlay')], ['ai', t('gen.text.ai')]], genLast.mode, function (v) { genLast.mode = v; refresh(); });
+      mode.title = t('gen.text.overlay') + ': ' + t('gen.text.overlay.d') + ' ' + t('gen.text.ai') + ': ' + t('gen.text.ai.d');
+      var quality = qualitySelect('camp-gen-q', genLast.quality, function (v) { genLast.quality = v; });
       // Picture maker (owner D-68): Gemini or ChatGPT; only makers with a working agency key can be chosen.
       genLast.maker = genLast.maker || lastMaker();
       var makers = makerField('camp-gen-mk', genLast.maker, function (m) { genLast.maker = m; });
@@ -1678,7 +1678,8 @@
       promptBox = h('textarea', { id: 'camp-gen-prompt', class: 'camp-input camp-textarea camp-prompt', rows: '8', readonly: true, spellcheck: 'false', 'aria-describedby': 'camp-gen-prompt-n' });
       promptHint = h('p', { class: 'camp-hint', id: 'camp-gen-prompt-n' });
       append(inner, [
-        h('p', { class: 'camp-note' }, t('gen.intro')), row, mode, makers, quality,
+        h('p', { class: 'camp-note' }, t('gen.intro')), row,
+        aiSettings(makers, [field('gen.text', mode, null, 'camp-gen-mode'), field('aimg.quality', quality, null, 'camp-gen-q')]),
         h('p', { class: 'camp-label', id: 'camp-gen-prods' }, t('gen.prods')), prodList,
         h('div', { class: 'camp-btnrow' }, makeBtn), status,
         h('details', { class: 'camp-details camp-gen__prompt' }, [h('summary', {}, t('gen.showPrompt')), promptLabel, promptBox, promptHint,
@@ -1768,18 +1769,25 @@
   // One post picture. chosen: [{ group, option }] (see picks()). Resolves { image: the picture for the
   // post, plain: true when the name could not be written (the AI picture is used then; it always stays
   // in the library too) }.
-  function makePostPicture(biz, ps, chosen, p, o) {
-    var refs = [], said = [], name = kaName(p), opts = chosen.filter(function (c) { return c.option; });
-    // Reference pictures: the product photo, then the chosen options' pictures; a picture listed twice
-    // is refused by the server, so each goes in once; at most GEN_MAX_REFS. Since 30 Nov 2026 the prompt
-    // says which picture is which (the server keeps this order).
-    function addRef(id, what) { if (id && refs.indexOf(id) === -1 && refs.length < GEN_MAX_REFS) { refs.push(id); said.push(refs.length + ' = ' + what); } }
-    addRef(p.imageId, 'the product photo (redraw this exact product)');
+  // Reference pictures for a picture made from the styles: the product photo (if any), then the chosen options'
+  // pictures; a picture listed twice is refused by the server, so each goes in once; at most GEN_MAX_REFS (the
+  // server keeps this order). said: what each picture is; line: "ATTACHED PICTURES …" for the end of the prompt,
+  // only when there is more than the product photo (since 30 Nov 2026).
+  function refsFor(photoId, opts) {
+    var refs = [], said = [];
+    function add(id, what) { if (id && refs.indexOf(id) === -1 && refs.length < GEN_MAX_REFS) { refs.push(id); said.push(refs.length + ' = ' + what); } }
+    add(photoId, 'the product photo (redraw this exact product)');
     opts.forEach(function (c) {
-      addRef(c.option.imageId, groupKind(c.group) === 'logo' ? 'the brand logo to place, version "' + c.option.name + '" (keep it exactly)'
+      if (!c.option) return;
+      add(c.option.imageId, groupKind(c.group) === 'logo' ? 'the brand logo to place, version "' + c.option.name + '" (keep it exactly)'
         : 'example of the ' + String(c.group.name).toLowerCase() + ' "' + c.option.name + '" (copy only its look, not its text)');
     });
-    var labels = said.length > (p.imageId ? 1 : 0) ? '\n\nATTACHED PICTURES, in this order: ' + said.join('; ') + '.' : '';
+    var line = said.length > (photoId ? 1 : 0) ? 'ATTACHED PICTURES, in this order: ' + said.join('; ') + '.' : '';
+    return { refs: refs, said: said, line: line };
+  }
+  function makePostPicture(biz, ps, chosen, p, o) {
+    var name = kaName(p), opts = chosen.filter(function (c) { return c.option; });
+    var att = refsFor(p.imageId, opts), refs = att.refs, labels = att.line ? '\n\n' + att.line : '';
     var codes = opts.map(function (c) { return c.option.code; }).join('/') || '-';
     // The name is written in the colour of the chosen option of the name-colour group; without one
     // (the default) the colour follows the banner in the finished picture (see autoNameColor).
@@ -2524,7 +2532,6 @@
 
   /* AI pictures (Gemini "Nano Banana", live backend only). The Edge Function ads-generate-image
      keeps the key, counts the daily limit and saves each picture straight into the library. */
-  var AI_ASPECTS = ['1:1', '4:5', '9:16', '16:9'];
   var AI_MAX_REFS = 3;
   var aiLast = { prompt: '', aspect: '1:1', quality: 'standard', refs: [] }; // the form opens with the last choices
 
@@ -2546,23 +2553,26 @@
     if (logo) s.innerHTML = logoSvg(logo);
     return s;
   }
-  // "Picture maker" choice with the makers' logos. setReady(ready) switches off makers without a working agency
-  // key (ready = { gemini, openai } from the server; a server from before 14 Nov sends none = Gemini only) and
-  // moves the choice to a ready maker; it returns the maker in use, or null when none is ready.
+  // "Picture maker" choice: the makers' logos only, the name and what it does on hover (owner, 1 Dec 2026: no long
+  // lines). setReady(ready) switches off makers without a working agency key (ready = { gemini, openai } from the
+  // server; a server from before 14 Nov sends none = Gemini only) and moves the choice to a ready maker; it returns
+  // the maker in use, or null when none is ready.
   function makerField(name, value, onPick) {
-    var radios = {}, notes = {}, ready = { gemini: true, openai: true };
+    var radios = {}, labels = {}, ready = { gemini: true, openai: true };
+    function tip(m) { return t('aimg.maker.' + m) + ' — ' + t(ready[m] ? 'aimg.maker.' + m + '.d' : 'aimg.maker.off'); }
     var box = h('fieldset', { class: 'camp-fieldset camp-makers' }, [h('legend', { class: 'camp-label' }, t('aimg.maker'))].concat(MAKERS.map(function (m) {
       var id = name + '-' + m;
-      radios[m] = h('input', { type: 'radio', name: name, id: id, value: m, checked: m === value, 'aria-describedby': id + '-d' });
+      radios[m] = h('input', { type: 'radio', name: name, id: id, value: m, checked: m === value, class: 'camp-maker__radio' });
       radios[m].addEventListener('change', function () { rememberMaker(m); onPick(m); });
-      notes[m] = h('span', { class: 'camp-sub', id: id + '-d' }, t('aimg.maker.' + m + '.d'));
-      return h('label', { class: 'camp-option camp-maker', for: id }, [radios[m], logoMark(m), h('span', {}, [h('strong', {}, t('aimg.maker.' + m)), notes[m]])]);
+      labels[m] = h('label', { class: 'camp-maker', for: id, title: tip(m) }, [radios[m], logoMark(m), h('span', { class: 'visually-hidden' }, tip(m))]);
+      return labels[m];
     })));
     box.setReady = function (r) {
       ready = r && typeof r === 'object' ? { gemini: !!r.gemini, openai: !!r.openai } : { gemini: true, openai: false };
       MAKERS.forEach(function (m) {
         radios[m].disabled = !ready[m];
-        notes[m].textContent = t(ready[m] ? 'aimg.maker.' + m + '.d' : 'aimg.maker.off');
+        labels[m].title = tip(m);
+        labels[m].lastChild.textContent = tip(m);
       });
       var cur = MAKERS.filter(function (m) { return radios[m].checked; })[0];
       if (cur && ready[cur]) return cur;
@@ -2574,6 +2584,14 @@
     box.isReady = function (m) { return !!ready[m]; };
     return box;
   }
+  // Quality as a drop-down (owner, 1 Dec 2026); what each level means is in the hover text.
+  function qualitySelect(id, value, onPick) {
+    var s = select(id, [['standard', t('aimg.q.standard')], ['high', t('aimg.q.high')]], value === 'high' ? 'high' : 'standard', onPick);
+    s.title = t('aimg.q.standard') + ': ' + t('aimg.q.standard.d') + ' ' + t('aimg.q.high') + ': ' + t('aimg.q.high.d');
+    return s;
+  }
+  // The picture maker's logos and the drop-downs (format, quality, …) on one line.
+  function aiSettings(makers, fields) { return h('div', { class: 'camp-aiset' }, [makers].concat(fields)); }
 
   // Plain words for a failed AI call: known codes translated, otherwise the server's own English sentence.
   function aiErrText(e) {
@@ -2590,46 +2608,280 @@
     if (c === 'openai_quota') return t('aimg.err.quotaOpenai');
     return (e && e.message) || t('common.errorText');
   }
-  // The form: description, format, quality, optional library pictures to start from.
+  // The Generate window (owner, 1 Dec 2026) has two ways to make a picture:
+  //  - "Describe it yourself": a description and up to 3 library pictures to start from (grouped by folder; a
+  //    folder opens on a click, so the window stays short);
+  //  - "Use picture styles": a product (optional), one option per style group, the values the texts need (the price
+  //    when a price tag is chosen, the Georgian name when the picture shows it …; highlighted while empty), the
+  //    person's own words → Claude writes the prompt from the recipe (api.composePrompt) → the person checks it.
+  // Both: the maker logos, format and quality on one line. The window opens with the last choices.
+  var aiMode = 'free';
+  var aiSty = { product: '', picks: {}, mode: 'none', modeTouched: false, fields: {}, wish: '', prompt: '' };
   function openAiDialog() {
     if (!liveMode()) { toast(t('aimg.err.mock'), 'act'); return; }
     if (aiJob) { toast(t('aimg.busy'), 'act'); return; }
-    var biz = libTarget(), remaining = null, go = null;
+    var biz = libTarget(), remaining = null, go = null, aspectTouched = false;
     var o = { prompt: aiLast.prompt, aspect: aiLast.aspect, quality: aiLast.quality, refs: aiLast.refs.slice(), maker: lastMaker() };
     var makers = makerField('camp-ai-mk', o.maker, function (m) { o.maker = m; upd(); });
     var quota = h('p', { class: 'camp-note', 'aria-live': 'polite' }, t('aimg.quota.loading'));
-    var ta = h('textarea', { id: 'camp-ai-prompt', class: 'camp-input camp-textarea', rows: '5', maxlength: '2000', placeholder: t('aimg.prompt.ph'), 'aria-describedby': 'camp-ai-prompt-hint' });
+    var aspect = select('camp-ai-aspect', api.pictureAspects.map(function (a) { return [a, styleLabelAspect(a)]; }), o.aspect, function (v) { o.aspect = v; aspectTouched = true; });
+    var quality = qualitySelect('camp-ai-q', o.quality, function (v) { o.quality = v; });
+    var modeBtns = {};
+    var modeRow = h('div', { class: 'camp-chips camp-aimodes', role: 'group', 'aria-label': t('aimg.mode') }, ['free', 'styles'].map(function (m) {
+      modeBtns[m] = h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': 'false', onclick: function () { setMode(m); } }, t('aimg.mode.' + m));
+      return modeBtns[m];
+    }));
+    var freeBox = h('div', {}), styBox = h('div', {}, h('p', { class: 'camp-note' }, t('aimg.st.loading')));
+
+    // ---- Describe it yourself ----
+    var ta = h('textarea', { id: 'camp-ai-prompt', class: 'camp-input camp-textarea camp-textarea--short', rows: '3', maxlength: '2000', placeholder: t('aimg.prompt.ph'), 'aria-describedby': 'camp-ai-prompt-hint' });
     ta.value = o.prompt;
     ta.addEventListener('input', function () { o.prompt = ta.value; upd(); });
-    var aspect = select('camp-ai-aspect', AI_ASPECTS.map(function (a) { return [a, t('aimg.aspect.' + a.replace(':', 'x'))]; }), o.aspect, function (v) { o.aspect = v; });
-    var quality = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.quality'))].concat(['standard', 'high'].map(function (q) {
-      var r = h('input', { type: 'radio', name: 'camp-ai-q', id: 'camp-ai-q-' + q, value: q, checked: q === o.quality });
-      r.addEventListener('change', function () { o.quality = q; });
-      return h('label', { class: 'camp-option', for: 'camp-ai-q-' + q }, [r, h('span', {}, [h('strong', {}, t('aimg.q.' + q)), h('span', { class: 'camp-sub' }, t('aimg.q.' + q + '.d'))])]);
-    })));
     var refsBox = h('div', {}, h('p', { class: 'camp-note' }, t('aimg.loading')));
-    function upd() { if (go) go.disabled = !(remaining > 0 && makers.isReady(o.maker) && o.prompt.replace(/\s+/g, ' ').trim().length >= 3); }
-
-    // The business's own uploads can be a starting point (a product photo, the logo).
+    append(freeBox, [field('aimg.prompt', ta, t('aimg.prompt.hint'), 'camp-ai-prompt'),
+      h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.refs', { max: AI_MAX_REFS })), refsBox])]);
+    // The business's own pictures can be a starting point (a product photo, the logo), one folder at a time.
     api.listImages(biz).then(function (list) {
       var mine = list.filter(function (x) { return !x.sample && x.url; }), boxes = [];
+      cacheImages(mine);
       o.refs = o.refs.filter(function (id) { return mine.some(function (x) { return x.id === id; }); });
       refsBox.innerHTML = '';
       if (!mine.length) { refsBox.appendChild(h('p', { class: 'camp-note' }, t('aimg.refs.none'))); return; }
-      function limit() { boxes.forEach(function (cb) { cb.disabled = !cb.checked && o.refs.length >= AI_MAX_REFS; }); }
+      var chosenLine = h('p', { class: 'camp-hint', 'aria-live': 'polite' });
+      function limit() {
+        boxes.forEach(function (cb) { cb.disabled = !cb.checked && o.refs.length >= AI_MAX_REFS; });
+        chosenLine.textContent = o.refs.length ? t('aimg.refs.chosen', { n: o.refs.length, max: AI_MAX_REFS,
+          names: o.refs.map(function (id) { var im = imageById(id); return im ? im.title : ''; }).join(', ') }) : '';
+      }
       refsBox.appendChild(h('p', { class: 'camp-hint' }, t('aimg.refs.hint')));
-      refsBox.appendChild(h('ul', { class: 'camp-aipicks' }, mine.map(function (im) {
-        var id = 'camp-ai-ref-' + im.id;
-        var cb = h('input', { type: 'checkbox', id: id, value: im.id, checked: o.refs.indexOf(im.id) !== -1 });
-        cb.addEventListener('change', function () {
-          o.refs = cb.checked ? o.refs.concat(im.id) : o.refs.filter(function (x) { return x !== im.id; });
-          limit();
-        });
-        boxes.push(cb);
-        return h('li', {}, h('label', { class: 'camp-aipick', for: id }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
-      })));
+      ['products', 'elements', 'uploads', 'ai'].forEach(function (f) {
+        var items = mine.filter(function (im) { return libPlace(im) === f; });
+        if (!items.length) return;
+        refsBox.appendChild(h('details', { class: 'camp-aifolder', open: items.some(function (im) { return o.refs.indexOf(im.id) !== -1; }) }, [
+          h('summary', {}, t('lf.f.' + f) + ' (' + items.length + ')'),
+          h('ul', { class: 'camp-aipicks' }, items.map(function (im) {
+            var id = 'camp-ai-ref-' + im.id;
+            var cb = h('input', { type: 'checkbox', id: id, value: im.id, checked: o.refs.indexOf(im.id) !== -1 });
+            cb.addEventListener('change', function () {
+              o.refs = cb.checked ? o.refs.concat(im.id) : o.refs.filter(function (x) { return x !== im.id; });
+              limit();
+            });
+            boxes.push(cb);
+            return h('li', {}, h('label', { class: 'camp-aipick', for: id, title: im.title }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
+          }))]));
+      });
+      refsBox.appendChild(chosenLine);
       limit();
     }).catch(function () { refsBox.innerHTML = ''; refsBox.appendChild(h('p', { class: 'camp-note' }, t('aimg.refs.none'))); });
+
+    // ---- Use picture styles ----
+    var sty = { ready: false, loading: false, ps: null, groups: [], styles: [], products: [] };
+    var prodSel = null, nameSel = null, wish = null, finalBox = null, finalWrap = null, claudeBtn = null;
+    var prodNote = h('div', { class: 'camp-aiprod' }), groupsBox = h('div', { class: 'camp-aigrid' }), fieldsBox = h('div', {});
+    var styState = h('p', { class: 'camp-note', 'aria-live': 'polite' });
+    function product() { return sty.products.filter(function (p) { return p.id === aiSty.product; })[0] || null; }
+    function optionById(id) { return sty.styles.filter(function (s) { return s.id === id; })[0] || null; }
+    // [{ group, option or null }] in group order, like the post composer.
+    function chosen() {
+      return sty.groups.map(function (g) {
+        var s = optionById(aiSty.picks[g.id]);
+        return { group: g, option: s && s.groupId === g.id ? s : null };
+      });
+    }
+    function loadStyles() {
+      if (sty.ready || sty.loading) return;
+      sty.loading = true;
+      Promise.all([api.getPictureSettings(biz), api.listStyleGroups(biz), api.listStyles(biz), api.listProducts(biz), api.listImages(biz)]).then(function (r) {
+        sty.ps = r[0]; sty.groups = r[1];
+        sty.styles = r[2].filter(function (s) { return s.active; });
+        sty.products = r[3].filter(function (p) { return !p.sample; });
+        cacheImages(r[2].map(function (s) { return s.image; }).filter(Boolean));
+        cacheImages(r[4]);
+        buildStyles();
+      }, function (e) {
+        styBox.innerHTML = '';
+        styBox.appendChild(h('p', { class: 'camp-warn' }, errText(e) || t('common.errorText')));
+      }).then(function () { sty.loading = false; });
+    }
+    function buildStyles() {
+      styBox.innerHTML = '';
+      if (!sty.ps || !String(sty.ps.template || '').trim() || !sty.groups.length) {
+        styBox.appendChild(h('p', { class: 'camp-note' }, [t('aimg.st.none') + ' ', h('a', { class: 'camp-link', href: '#/styles' }, t('gen.toStyles'))]));
+        upd();
+        return;
+      }
+      if (aiSty.product && !product()) aiSty.product = '';
+      prodSel = select('camp-ai-prod', [['', t('aimg.st.noProduct')]].concat(sty.products.map(function (p) {
+        return [p.id, kaName(p) + (p.price != null ? ' · ' + priceText(p.price) + ' ₾' : '')];
+      })), aiSty.product, function (v) { aiSty.product = v; fromProduct(false); changed(); });
+      nameSel = select('camp-ai-name', [['none', t('aimg.st.noName')], ['overlay', t('gen.text.overlay')], ['ai', t('gen.text.ai')]], aiSty.mode, function (v) {
+        aiSty.mode = v; aiSty.modeTouched = true; changed();
+      });
+      nameSel.title = t('gen.text.overlay') + ': ' + t('gen.text.overlay.d') + ' ' + t('gen.text.ai') + ': ' + t('gen.text.ai.d');
+      wish = h('textarea', { id: 'camp-ai-wish', class: 'camp-input camp-textarea camp-textarea--short', rows: '3', maxlength: '2000', placeholder: t('aimg.st.wish.ph') });
+      wish.value = aiSty.wish;
+      wish.addEventListener('input', function () { aiSty.wish = wish.value; });
+      claudeBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small', onclick: writeWithClaude }, t('aimg.st.claude'));
+      var asIsBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: useAsIs }, t('aimg.st.asIs'));
+      finalBox = h('textarea', { id: 'camp-ai-final', class: 'camp-input camp-textarea camp-prompt', rows: '8', maxlength: '8000', spellcheck: 'false', 'aria-describedby': 'camp-ai-final-hint' });
+      finalBox.value = aiSty.prompt;
+      finalBox.addEventListener('input', function () { aiSty.prompt = finalBox.value; upd(); });
+      finalWrap = field('aimg.st.final', finalBox, t('aimg.st.finalHint'), 'camp-ai-final');
+      finalWrap.hidden = !aiSty.prompt;
+      append(styBox, [
+        h('div', { class: 'camp-aigrid' }, [field('aimg.st.product', prodSel, null, 'camp-ai-prod'), field('aimg.st.nameMode', nameSel, null, 'camp-ai-name')]),
+        prodNote,
+        h('p', { class: 'camp-label' }, t('aimg.st.groups')), groupsBox,
+        fieldsBox,
+        field('aimg.st.wish', wish, null, 'camp-ai-wish'),
+        h('div', { class: 'camp-btnrow camp-aistbtns' }, [claudeBtn, asIsBtn]), styState,
+        finalWrap
+      ]);
+      sty.ready = true;
+      if (!aspectTouched && sty.ps.aspect && api.pictureAspects.indexOf(sty.ps.aspect) !== -1) { aspect.value = sty.ps.aspect; o.aspect = sty.ps.aspect; }
+      fromProduct(true);
+      drawGroups(); drawProduct(); drawFields(); upd();
+    }
+    // A product fills the values its texts need; the name on the picture follows the posts' choice until changed.
+    // keep: only fill empty values (the window opened again with the last choices).
+    function fromProduct(keep) {
+      var p = product(), f = aiSty.fields;
+      if (!p) {
+        if (!keep) aiSty.fields = {};
+        if (!aiSty.modeTouched) aiSty.mode = 'none';
+      } else {
+        var v = { price: p.price != null ? priceText(p.price) : '', nameKa: kaName(p) || '', nameEn: p.nameEn || '', type: p.aiNote || '' };
+        Object.keys(v).forEach(function (k) { if (!keep || !String(f[k] || '').trim()) f[k] = v[k]; });
+        if (!aiSty.modeTouched) aiSty.mode = genLast.mode;
+      }
+      if (nameSel) nameSel.value = aiSty.mode;
+    }
+    function drawProduct() {
+      prodNote.innerHTML = '';
+      var p = product();
+      if (!p) return;
+      if (p.imageId && imageById(p.imageId)) append(prodNote, [imageEl(p.imageId, 'camp-aithumb'), h('span', { class: 'camp-hint' }, t('aimg.st.photo'))]);
+      else prodNote.appendChild(h('span', { class: 'camp-hint' }, t('aimg.st.noPhoto')));
+    }
+    function drawGroups() {
+      groupsBox.innerHTML = '';
+      sty.groups.forEach(function (g) {
+        var opts = sty.styles.filter(function (s) { return s.groupId === g.id; });
+        if (!opts.length) return;
+        if (aiSty.picks[g.id] && !opts.some(function (s) { return s.id === aiSty.picks[g.id]; })) aiSty.picks[g.id] = '';
+        var id = 'camp-ai-g-' + g.id, thumb = h('span', { class: 'camp-aipickrow__thumb' });
+        function drawThumb() {
+          thumb.innerHTML = '';
+          var s = optionById(aiSty.picks[g.id]);
+          if (s && s.imageId && imageById(s.imageId)) thumb.appendChild(imageEl(s.imageId, 'camp-aithumb'));
+        }
+        var sel = select(id, [['', t('aimg.st.noneOpt')]].concat(opts.map(function (s) { return [s.id, s.code + ' — ' + s.name]; })), aiSty.picks[g.id] || '', function (v) {
+          aiSty.picks[g.id] = v; drawThumb(); changed();
+        });
+        drawThumb();
+        groupsBox.appendChild(h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: id }, g.name), h('div', { class: 'camp-aipickrow' }, [sel, thumb])]));
+      });
+    }
+    // The values the chosen texts need: the price when a price tag is chosen (or a product is), the Georgian name
+    // when the picture shows the name; the English name and "what it is" help the picture maker. Needed ones are
+    // marked, and highlighted while empty.
+    function needs() {
+      var p = product(), tag = chosen().some(function (c) { return c.option && groupKind(c.group) === 'price_tag'; });
+      var list = [];
+      if (tag || p) list.push({ k: 'price', label: 'aimg.st.price', need: tag, decimal: true });
+      if (aiSty.mode !== 'none') list.push({ k: 'nameKa', label: 'aimg.st.nameKa', need: true });
+      if (p || aiSty.mode !== 'none') list.push({ k: 'nameEn', label: 'aimg.st.nameEn', need: false });
+      if (p) list.push({ k: 'type', label: 'aimg.st.type', need: false, ph: t('aimg.st.type.ph') });
+      return list;
+    }
+    function missing() { return needs().filter(function (f) { return f.need && !String(aiSty.fields[f.k] || '').trim(); }); }
+    function drawFields() {
+      fieldsBox.innerHTML = '';
+      var list = needs();
+      fieldsBox.hidden = !list.length;
+      if (!list.length) return;
+      var grid = h('div', { class: 'camp-aigrid' });
+      list.forEach(function (f) {
+        var id = 'camp-ai-f-' + f.k;
+        var inp = h('input', { type: 'text', id: id, class: 'camp-input', value: aiSty.fields[f.k] || '', maxlength: f.decimal ? '12' : '200', autocomplete: 'off',
+          inputmode: f.decimal ? 'decimal' : null, placeholder: f.ph || null });
+        var wrap = h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: id }, [t(f.label), f.need ? h('span', { class: 'camp-need__tag' }, t('aimg.st.needed')) : null]), inp]);
+        function mark() { wrap.classList.toggle('camp-need', !!(f.need && !inp.value.trim())); }
+        inp.addEventListener('input', function () { aiSty.fields[f.k] = inp.value; mark(); changed(true); });
+        mark();
+        grid.appendChild(wrap);
+      });
+      append(fieldsBox, [h('p', { class: 'camp-label' }, t('aimg.st.fields')), grid]);
+    }
+    // After any change of the choices: the fields again, and a note when a prompt was already written for older choices.
+    function changed(typing) {
+      if (!typing) { drawProduct(); drawFields(); }
+      if (finalBox && finalBox.value.trim()) styState.textContent = t('aimg.st.changed');
+      upd();
+    }
+    // The recipe filled with the chosen options and the values (assemblePrompt, as for posts).
+    function draft() {
+      var f = aiSty.fields, num = parseFloat(String(f.price || '').replace(',', '.'));
+      var p = { nameEn: String(f.nameEn || '').trim(), displayName: String(f.nameKa || '').trim(), name: String(f.nameKa || f.nameEn || '').trim(),
+        aiNote: String(f.type || '').trim(), price: isFinite(num) ? num : null };
+      return assemblePrompt(sty.ps, chosen(), p, aiSty.mode === 'ai' ? 'ai' : 'overlay');
+    }
+    function attachments() { var p = product(); return refsFor(p ? p.imageId : null, chosen()); }
+    // What Claude must leave out: values the person left empty.
+    function emptyList() {
+      var p = product(), f = aiSty.fields, out = [];
+      if (!p || !p.imageId) out.push('product photo');
+      if (!String(f.price || '').trim()) out.push('price');
+      if (aiSty.mode === 'none') out.push('name on the picture');
+      else if (!String(f.nameKa || '').trim()) out.push('Georgian name');
+      return out;
+    }
+    function firstMissing() {
+      var m = missing();
+      if (!m.length) return false;
+      styState.textContent = t('aimg.st.fillFirst');
+      var el = document.getElementById('camp-ai-f-' + m[0].k);
+      if (el) el.focus();
+      return true;
+    }
+    function setFinal(text) {
+      finalBox.value = text; aiSty.prompt = text;
+      finalWrap.hidden = false;
+      upd();
+    }
+    function writeWithClaude() {
+      if (firstMissing()) return;
+      var a = attachments();
+      claudeBtn.disabled = true;
+      styState.textContent = t('aimg.st.writing');
+      api.composePrompt(biz, { draft: draft(), wish: (wish.value || '').trim(), attached: a.said, empty: emptyList() }).then(function (r) {
+        setFinal(r.prompt);
+        styState.textContent = t('aimg.st.done');
+        finalBox.focus();
+      }, function (e) { styState.textContent = styErrText(e); }).then(function () { claudeBtn.disabled = false; upd(); });
+    }
+    function useAsIs() {
+      if (firstMissing()) return;
+      var a = attachments();
+      setFinal(draft() + (a.line ? '\n\n' + a.line : ''));
+      styState.textContent = t('aimg.st.asIsDone');
+    }
+
+    function setMode(m) {
+      aiMode = m;
+      Object.keys(modeBtns).forEach(function (k) { modeBtns[k].setAttribute('aria-pressed', String(k === m)); });
+      freeBox.hidden = m !== 'free';
+      styBox.hidden = m !== 'styles';
+      if (m === 'styles') loadStyles();
+      upd();
+    }
+    function upd() {
+      if (!go) return;
+      var ok = remaining > 0 && makers.isReady(o.maker);
+      if (aiMode === 'free') ok = ok && o.prompt.replace(/\s+/g, ' ').trim().length >= 3;
+      else ok = ok && sty.ready && !!finalBox && finalBox.value.trim().length >= 3 && !missing().length;
+      go.disabled = !ok;
+    }
 
     api.aiImageStatus(biz).then(function (r) {
       remaining = r.remaining;
@@ -2641,11 +2893,49 @@
 
     openDialog({
       title: t('aimg.title'), wide: true,
-      body: h('div', {}, [quota, field('aimg.prompt', ta, t('aimg.prompt.hint'), 'camp-ai-prompt'), makers, field('aimg.aspect', aspect, null, 'camp-ai-aspect'), quality,
-        h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.refs', { max: AI_MAX_REFS })), refsBox])]),
+      body: h('div', {}, [modeRow, aiSettings(makers, [field('aimg.aspect', aspect, null, 'camp-ai-aspect'), field('aimg.quality', quality, null, 'camp-ai-q')]), quota, freeBox, styBox]),
       actions: [{ label: t('aimg.go'), value: 'go', disabled: true }],
-      onOpen: function (dlg, btns) { go = btns.go; upd(); ta.focus(); }
-    }).then(function (v) { if (v === 'go') runAi(biz, o); });
+      onOpen: function (dlg, btns) { go = btns.go; setMode(aiMode); if (aiMode === 'free') ta.focus(); }
+    }).then(function (v) {
+      if (v !== 'go') return;
+      if (aiMode === 'free') { runAi(biz, o); return; }
+      // The attached-pictures line is made again for the choices of this moment (they may have changed after Claude wrote).
+      var a = attachments(), p = product(), opts = chosen().filter(function (c) { return c.option; });
+      var text = finalBox.value.replace(/\n*ATTACHED PICTURES, in this order:[^\n]*\s*$/, '').trim() + (a.line ? '\n\n' + a.line : '');
+      var nc = opts.filter(function (c) { return c.group.nameColor; })[0];
+      var codes = opts.map(function (c) { return c.option.code; }).join('/') || '-';
+      runStyles(biz, o, {
+        prompt: text, refs: a.refs,
+        title: 'Styles: ' + codes + (p ? ' · ' + kaName(p) : ''),
+        name: aiSty.mode === 'overlay' ? String(aiSty.fields.nameKa || '').trim() : '',
+        color: nc && /^#[0-9a-f]{6}$/i.test(nc.option.textColor || '') ? nc.option.textColor : null
+      });
+    });
+  }
+  // A picture from the styles: made in the background like runAi; with "added afterwards" the exact Georgian name is
+  // written on a copy (nameOnPicture, as for posts). s: { prompt, refs, title, name, color }.
+  function runStyles(biz, o, s) {
+    aiLast.aspect = o.aspect; aiLast.quality = o.quality;
+    rememberMaker(o.maker);
+    aiJob = { business: biz }; libSync();
+    toast(t('aimg.started'));
+    roomForAi().then(function () {
+      return api.generateImage(biz, { prompt: s.prompt, aspect: o.aspect, quality: o.quality, maker: o.maker, refs: s.refs, title: s.title });
+    }).then(function (r) {
+      cacheImages([r.image]);
+      if (!s.name) return r;
+      return nameOnPicture(r.image, s.name, s.color).then(function (file) {
+        return api.uploadImage(biz, file, { folder: 'ai', source: 'ai' }, { title: 'Picture: ' + s.name });
+      }).then(function (im) { cacheImages([im]); return { image: im, remaining: r.remaining, limit: r.limit }; }, function () { return r; });
+    }).then(function (r) {
+      aiJob = null; libSync();
+      if (libView && !stale(libView.tok)) libView.load();
+      showAiResult(r);
+    }, function (e) {
+      aiJob = null; libSync();
+      openDialog({ title: t('aimg.err.title'), body: h('p', {}, aiErrText(e)), cancelLabel: 'common.close', actions: [{ label: t('aimg.edit'), value: 'edit' }] })
+        .then(function (v) { if (v === 'edit') openAiDialog(); });
+    });
   }
   // Makes the picture in the background (10-30 s); the result opens wherever the user is by then.
   function runAi(biz, o) {
@@ -3176,11 +3466,7 @@
       }
       var makers = makerField('camp-sty-mk', o.maker, function (m) { o.maker = m; upd(); });
       var quota = h('p', { class: 'camp-note', 'aria-live': 'polite' }, t('aimg.quota.loading'));
-      var quality = h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.quality'))].concat(['standard', 'high'].map(function (q) {
-        var r = h('input', { type: 'radio', name: 'camp-sty-q', id: 'camp-sty-q-' + q, value: q, checked: q === o.quality });
-        r.addEventListener('change', function () { o.quality = q; });
-        return h('label', { class: 'camp-option', for: 'camp-sty-q-' + q }, [r, h('span', {}, [h('strong', {}, t('aimg.q.' + q)), h('span', { class: 'camp-sub' }, t('aimg.q.' + q + '.d'))])]);
-      })));
+      var quality = qualitySelect('camp-sty-q', o.quality, function (v) { o.quality = v; });
       var startPic = h('span', { class: 'camp-sty-start__pic' }), startNote = h('p', { class: 'camp-hint' });
       var chooseBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--small camp-btn--ghost', onclick: function () {
         chooseLibraryImage(styBiz(), o.start).then(function (id) { if (id) { o.start = id; drawStart(); } }, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
@@ -3210,7 +3496,7 @@
           quota,
           h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t(kind === 'logo' ? 'sty.pic.startLogo' : 'sty.pic.start')),
             h('div', { class: 'camp-sty-start' }, [startPic, chooseBtn, clearBtn]), startNote]),
-          makers, quality
+          aiSettings(makers, [field('aimg.quality', quality, null, 'camp-sty-q')])
         ]),
         actions: [{ label: t('sty.pic.go'), value: 'go', disabled: true }],
         onOpen: function (dlg, btns) { go = btns.go; upd(); }

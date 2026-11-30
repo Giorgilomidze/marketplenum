@@ -1555,6 +1555,20 @@
         return { image: liveImage(r.image, r.image.url || '', { folder: place ? 'elements' : 'ai', source: 'ai' }), remaining: r.remaining, limit: r.limit };
       });
   }
+  // Claude writes the final picture prompt from the filled recipe, the person's own words and the attached pictures
+  // (1 Dec 2026, Library "Use picture styles"; nothing is made here). o: { draft, wish, attached: [labels],
+  // empty: [names of values left empty] }. Resolves { prompt }.
+  function composePrompt(b, o) {
+    if (!isLive()) return Promise.reject(codeError('aimg.err.mock'));
+    return callFn('ads-generate-image', { business_id: b, compose: { draft: o.draft, wish: o.wish || '', attached: o.attached || [], empty: o.empty || [] } })
+      .then(fnResult).then(function (r) {
+        if (!r.prompt) throw codeError('aimg.st.err.oldServer'); // a function from before 1 Dec answers without a prompt
+        return { prompt: String(r.prompt) };
+      }, function (e) {
+        if (e && e.code === 'no_prompt') throw codeError('aimg.st.err.oldServer'); // ... or asks for a picture description
+        throw e;
+      });
+  }
   // Claude rewrites a person's own words into the text of a picture-style option (30 Nov 2026; nothing is saved
   // here). o: { groupId, styleId (the option being rewritten, or null for a new one), words }. Resolves { name, prompt }.
   function improveStyle(b, o) {
@@ -1871,7 +1885,7 @@
     libraryRules: { folders: IMG_FOLDERS.slice(), elementTypes: ELEMENT_TYPES.slice(), archiveDays: ARCHIVE_DAYS, maxTags: TAG_MAX, tagLen: TAG_LEN, defaultMb: LIB_MB },
     libraryUsage: libraryUsage, deleteImages: deleteImages, archiveImages: archiveImages, setImageTags: setImageTags, cleanTags: cleanTags,
     // AI pictures with Gemini (6 Nov 2026, live only)
-    aiImageStatus: aiImageStatus, aiTest: aiTest, generateImage: generateImage, improveStyle: improveStyle,
+    aiImageStatus: aiImageStatus, aiTest: aiTest, generateImage: generateImage, improveStyle: improveStyle, composePrompt: composePrompt,
     // Posts with several products / pictures, product details, picture styles (6 Nov 2026, 0029)
     postRules: { maxProducts: POST_MAX_PRODUCTS, maxImages: POST_MAX_IMAGES }, pictureAspects: PIC_ASPECTS.slice(), reservedTokens: RESERVED_TOKENS.slice(),
     setProductDetails: setProductDetails,

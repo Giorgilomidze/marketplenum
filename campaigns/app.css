@@ -604,6 +604,22 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-aipick:has(input:disabled) { opacity: .5; cursor: not-allowed; }
 .camp-aipick input { position: absolute; top: var(--space-2); left: var(--space-2); }
 .camp-aipick img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm, 4px); background: var(--surface); }
+/* Generate window (1 Dec 2026): two ways at the top; library pictures one folder at a time; "Use picture styles"
+   with product, one option per group, the values to fill in (highlighted while needed and empty) and Claude's prompt */
+.camp-aimodes { margin-bottom: var(--space-3); }
+.camp-aifolder { margin-bottom: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface-raised); }
+.camp-aifolder > summary { display: flex; align-items: center; min-height: var(--camp-ctl); padding: 0 var(--space-3); cursor: pointer; font-size: var(--type-body-sm); font-weight: 500; }
+.camp-aifolder > .camp-aipicks { padding: 0 var(--space-3) var(--space-3); }
+.camp-aigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 0 var(--space-3); }
+.camp-aipickrow { display: flex; align-items: center; gap: var(--space-2); }
+.camp-aipickrow .camp-input { flex: 1; min-width: 0; }
+.camp-aipickrow__thumb:empty { display: none; }
+.camp-aithumb { display: block; flex: none; width: 34px; height: 34px; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface); }
+.camp-aiprod { display: flex; align-items: center; gap: var(--space-2); margin: calc(var(--space-2) * -1) 0 var(--space-3); }
+.camp-aiprod:empty { display: none; }
+.camp-need .camp-input { border-color: var(--accent-deep); box-shadow: 0 0 0 1px var(--accent-deep); }
+.camp-need__tag { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2); border: 1px solid var(--accent-deep); border-radius: 999px; font-size: var(--type-caption); font-weight: 500; line-height: 1.5; color: var(--accent-deep); }
+.camp-aistbtns { margin-top: 0; }
 .camp-aipick__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .camp-airesult__img { display: block; width: auto; max-width: 100%; height: auto; max-height: 60vh; margin: 0 auto var(--space-3); border-radius: var(--radius-md); background: var(--surface); }
 /* Products: format box, search, number cells, problems / notes in the preview */
@@ -698,6 +714,15 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-logo-sm svg { width: 22px; height: 22px; }
 .camp-maker:has(input:disabled) { cursor: not-allowed; color: var(--ink-soft); }
 .camp-maker:has(input:disabled) .camp-logo-sm { opacity: 0.5; filter: grayscale(1); }
+/* Picture maker as two logo buttons (name on hover), on one line with the format / quality drop-downs (owner, 1 Dec 2026) */
+.camp-makers { margin: 0; }
+.camp-maker { position: relative; display: inline-grid; place-items: center; width: var(--camp-ctl); height: var(--camp-ctl); margin-right: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface-raised); cursor: pointer; vertical-align: top; }
+.camp-maker:has(input:checked) { border-color: var(--accent-deep); box-shadow: 0 0 0 1px var(--accent-deep); }
+.camp-maker:has(input:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+.camp-maker__radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.camp-aiset { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+.camp-aiset > .camp-field, .camp-aiset > .camp-fieldset { margin-bottom: 0; }
+.camp-aiset .camp-field { min-width: 9rem; }
 .camp-dz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--rule); }
 .camp-dz__text { margin: 0; flex: 1 1 260px; font-size: var(--type-body-sm); color: var(--ink-soft); }
 
