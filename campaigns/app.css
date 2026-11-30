@@ -607,9 +607,8 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 /* Generate window (1 Dec 2026): two ways at the top; library pictures one folder at a time; "Use picture styles"
    with product, one option per group, the values to fill in (highlighted while needed and empty) and Claude's prompt */
 .camp-aimodes { margin-bottom: var(--space-3); }
-.camp-aifolder { margin-bottom: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface-raised); }
-.camp-aifolder > summary { display: flex; align-items: center; min-height: var(--camp-ctl); padding: 0 var(--space-3); cursor: pointer; font-size: var(--type-body-sm); font-weight: 500; }
-.camp-aifolder > .camp-aipicks { padding: 0 var(--space-3) var(--space-3); }
+.camp-aitabs { margin-bottom: var(--space-2); }
+.camp-aitabpanel { margin-bottom: var(--space-2); }
 .camp-aigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 0 var(--space-3); }
 .camp-aipickrow { display: flex; align-items: center; gap: var(--space-2); }
 .camp-aipickrow .camp-input { flex: 1; min-width: 0; }

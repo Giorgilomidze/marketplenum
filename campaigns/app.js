@@ -2640,7 +2640,8 @@
     var refsBox = h('div', {}, h('p', { class: 'camp-note' }, t('aimg.loading')));
     append(freeBox, [field('aimg.prompt', ta, t('aimg.prompt.hint'), 'camp-ai-prompt'),
       h('fieldset', { class: 'camp-fieldset' }, [h('legend', { class: 'camp-label' }, t('aimg.refs', { max: AI_MAX_REFS })), refsBox])]);
-    // The business's own pictures can be a starting point (a product photo, the logo), one folder at a time.
+    // The business's own pictures can be a starting point (a product photo, the logo). The folders are tabs on one
+    // line (owner, 1 Dec 2026): a click shows that folder's pictures below, a second click hides them.
     api.listImages(biz).then(function (list) {
       var mine = list.filter(function (x) { return !x.sample && x.url; }), boxes = [];
       cacheImages(mine);
@@ -2653,25 +2654,39 @@
         chosenLine.textContent = o.refs.length ? t('aimg.refs.chosen', { n: o.refs.length, max: AI_MAX_REFS,
           names: o.refs.map(function (id) { var im = imageById(id); return im ? im.title : ''; }).join(', ') }) : '';
       }
+      function pick(im) {
+        var id = 'camp-ai-ref-' + im.id;
+        var cb = h('input', { type: 'checkbox', id: id, value: im.id, checked: o.refs.indexOf(im.id) !== -1 });
+        cb.addEventListener('change', function () {
+          o.refs = cb.checked ? o.refs.concat(im.id) : o.refs.filter(function (x) { return x !== im.id; });
+          limit();
+        });
+        boxes.push(cb);
+        return h('li', {}, h('label', { class: 'camp-aipick', for: id, title: im.title }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
+      }
+      var folders = ['products', 'elements', 'uploads', 'ai'].map(function (f) {
+        return { f: f, items: mine.filter(function (im) { return libPlace(im) === f; }) };
+      }).filter(function (x) { return x.items.length; });
+      var panel = h('div', { id: 'camp-ai-refs' }), tabs = {}, open = null;
+      function show(f) {
+        open = f;
+        Object.keys(tabs).forEach(function (k) { tabs[k].setAttribute('aria-pressed', String(k === f)); });
+        panel.innerHTML = ''; boxes = [];
+        var fo = folders.filter(function (x) { return x.f === f; })[0];
+        if (fo) panel.appendChild(h('ul', { class: 'camp-aipicks camp-aitabpanel' }, fo.items.map(pick)));
+        limit();
+      }
       refsBox.appendChild(h('p', { class: 'camp-hint' }, t('aimg.refs.hint')));
-      ['products', 'elements', 'uploads', 'ai'].forEach(function (f) {
-        var items = mine.filter(function (im) { return libPlace(im) === f; });
-        if (!items.length) return;
-        refsBox.appendChild(h('details', { class: 'camp-aifolder', open: items.some(function (im) { return o.refs.indexOf(im.id) !== -1; }) }, [
-          h('summary', {}, t('lf.f.' + f) + ' (' + items.length + ')'),
-          h('ul', { class: 'camp-aipicks' }, items.map(function (im) {
-            var id = 'camp-ai-ref-' + im.id;
-            var cb = h('input', { type: 'checkbox', id: id, value: im.id, checked: o.refs.indexOf(im.id) !== -1 });
-            cb.addEventListener('change', function () {
-              o.refs = cb.checked ? o.refs.concat(im.id) : o.refs.filter(function (x) { return x !== im.id; });
-              limit();
-            });
-            boxes.push(cb);
-            return h('li', {}, h('label', { class: 'camp-aipick', for: id, title: im.title }, [cb, h('img', { src: im.url, alt: '', loading: 'lazy' }), h('span', { class: 'camp-aipick__name' }, im.title)]));
-          }))]));
-      });
+      refsBox.appendChild(h('div', { class: 'camp-chips camp-aitabs' }, folders.map(function (x) {
+        tabs[x.f] = h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': 'false', 'aria-controls': 'camp-ai-refs',
+          onclick: function () { show(open === x.f ? null : x.f); } }, t('lf.f.' + x.f) + ' (' + x.items.length + ')');
+        return tabs[x.f];
+      })));
+      refsBox.appendChild(panel);
       refsBox.appendChild(chosenLine);
-      limit();
+      // Opens on the folder of a picture chosen last time, else all closed.
+      var first = folders.filter(function (x) { return x.items.some(function (im) { return o.refs.indexOf(im.id) !== -1; }); })[0];
+      show(first ? first.f : null);
     }).catch(function () { refsBox.innerHTML = ''; refsBox.appendChild(h('p', { class: 'camp-note' }, t('aimg.refs.none'))); });
 
     // ---- Use picture styles ----
