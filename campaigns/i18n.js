@@ -21,12 +21,14 @@
     'gate.waiting.text': 'Thank you for signing up. We switch on access to the Advertising platform by hand; once it is on, this page opens with the same login. Questions: consult@solvephantasma.com.',
     'gate.revoked.title': 'Access ended',
     'gate.revoked.text': 'Access to the Advertising platform is switched off for this account. If this is a mistake, write to consult@solvephantasma.com.',
+    'site.testNote': 'This is the test version. Please use marketplenum.com: same login, same data.',
+    'site.testNote.go': 'Open marketplenum.com',
     'gate.error.title': 'Could not check your login', 'gate.error.text': 'For safety the tool stays closed. Check your connection and try again.',
     'top.badge': 'Prototype / mock data', 'top.business': 'Company', 'top.account': 'Ad account', 'top.menu': 'Menu', 'top.sideCollapse': 'Collapse menu', 'top.sideExpand': 'Expand menu', 'top.lang': 'Switch language', 'top.user': 'Account menu',
     'menu.back': 'Back to site', 'menu.signout': 'Sign out', 'menu.reset': 'Reset demo data',
     'reset.title': 'Reset demo data?', 'reset.text': 'All campaigns, posts, uploaded pictures, products and audit entries you changed in this demo go back to the starting mock data.', 'reset.confirm': 'Reset', 'reset.done': 'Demo data reset.',
     'nav.label': 'Main navigation', 'nav.dashboard': 'Dashboard', 'nav.campaigns': 'Campaigns', 'nav.posts': 'Posts', 'nav.images': 'Image Library', 'nav.products': 'Products', 'nav.rotation': 'Rotation', 'nav.settings': 'Settings', 'nav.audit': 'Audit log',
-    'nav.outLabel': 'Solve Phantasma', 'nav.services': '← All services', 'nav.home': 'Home page',
+    'nav.outLabel': '{brand}', 'nav.services': '← All services', 'nav.home': 'Home page',
     'soon.title': 'Coming in round 2', 'soon.text': 'This screen is planned for the next round. Nothing is lost: everything you do in the tool is already being recorded.',
     'status.draft': 'Draft', 'status.paused': 'Paused', 'status.in_review': 'In review', 'status.active': 'Active', 'status.rejected': 'Rejected', 'status.ended': 'Ended',
     'status.needs_approval': 'Needs approval', 'status.approved': 'Approved', 'status.scheduled': 'Scheduled', 'status.published': 'Published',
@@ -242,7 +244,7 @@
     'set.biz.edit': 'Edit business details', 'set.biz.add': 'Add a business',
     'set.conn': 'Connections and API keys',
     'set.conn.intro': 'The services this company can connect to: social and ad platforms, online stores, work tools, analytics, AI and your stock system. The ones ticked for this company come first, marked Chosen. Open a service to see what it needs.',
-    'set.conn.security': 'Keys will be saved encrypted on the server, never in this browser, and only inside the advertising platform (separate from the other Phantasma services). After saving, only the last 4 characters are shown. Only admins can change them.',
+    'set.conn.security': 'Keys will be saved encrypted on the server, never in this browser, and only inside the advertising platform (separate from the other {brand} services). After saving, only the last 4 characters are shown. Only admins can change them.',
     'set.grp.social': 'Social and ad platforms', 'set.grp.analytics': 'Analytics', 'set.grp.ai': 'AI', 'set.grp.files': 'Files and stock',
     'set.st.server': 'Set on the server', 'set.st.none': 'Not connected',
     'set.keyPh': 'Not saved yet (later round)', 'set.keyServer': 'Kept on the server, not shown here', 'set.save': 'Save', 'set.remove': 'Remove',
@@ -272,7 +274,7 @@
     'set.delHistory': 'Delete history', 'set.delHistory.d': 'Activity history and AI assistant chats.',
     'set.delLibrary': 'Delete image library', 'set.delLibrary.d': 'All uploaded pictures and elements.',
     'set.delProducts': 'Delete product list', 'set.delProducts.d': 'All products and stock numbers.',
-    'set.delAccount': 'Delete account', 'set.delAccount.d': 'Removes your access, businesses, connections, library, products and history from the advertising platform. Your Phantasma login stays.',
+    'set.delAccount': 'Delete account', 'set.delAccount.d': 'Removes your access, businesses, connections, library, products and history from the advertising platform. Your {brand} login stays.',
     /* Posts with several products and pictures, product details, picture styles, post pictures with AI (6 Nov 2026).
        Prefixes: pp. = composer pickers, pd. = product details, sty. = picture styles, gen. = post-picture generator */
     'pp.label': 'Products', 'pp.search': 'Search products', 'pp.chosen': 'Chosen products', 'pp.results': 'Products found',
@@ -414,7 +416,7 @@
     'audit.a.connection.saved': 'Key saved', 'audit.a.connection.removed': 'Key removed',
     // 13 Nov 2026: roles in the top bar, live team, Facebook posts, post goals, Messaging
     'role.badge.viewer': 'View only', 'role.badge.approver': 'Approver',
-    'team.sentLive': 'Invitation saved for {email}. Ask them to sign in at solvephantasma.com with this e-mail and open the Advertising platform (no e-mail is sent yet).',
+    'team.sentLive': 'Invitation saved for {email}. Ask them to sign in at {site} with this e-mail and open the Advertising platform (no e-mail is sent yet).',
     'team.onlyAdmins': 'Only Admins for all companies manage the team.', 'team.err.lastAdmin': 'At least one Admin for all companies must stay.',
     'team.err.notAllowed': 'Your role does not allow this.',
     'posts.facebook': 'On Facebook',
@@ -514,7 +516,7 @@
     'role.approver': 'Approver', 'role.approver.d': 'Like Viewer, and approves or sends back posts and campaigns on the Approvals board.',
     'role.admin': 'Admin', 'role.admin.d': 'Everything: companies, team, connections and spending.',
     'team.note': 'Sample mode: invitations are not e-mailed; they show here so you can try roles and companies.',
-    'team.live': 'Invite people by e-mail with a role and companies. They get in after they sign in at solvephantasma.com with that e-mail.',
+    'team.live': 'Invite people by e-mail with a role and companies. They get in after they sign in at {site} with that e-mail.',
     'team.invite': 'Invite a person', 'team.inviteTitle': 'Invite a person', 'team.changeTitle': 'Change {email}', 'team.send': 'Send invitation', 'team.save': 'Save changes',
     'team.email': 'E-mail', 'team.email.hint': 'They sign in with this e-mail (Google or e-mail and password).', 'team.role': 'Role',
     'team.companies': 'Companies', 'team.companies.hint': 'Tick the companies this person works on. They then see only those companies: their posts, campaigns, products, brands and pictures, not the shared pictures. None ticked = internal user: every company and the shared pictures.',
@@ -572,12 +574,14 @@
     'gate.waiting.text': 'გმადლობთ რეგისტრაციისთვის. სარეკლამო პლატფორმაზე წვდომას ხელით ვრთავთ; ჩართვის შემდეგ ეს გვერდი იმავე ანგარიშით გაიხსნება. კითხვები: consult@solvephantasma.com.',
     'gate.revoked.title': 'წვდომა შეწყვეტილია',
     'gate.revoked.text': 'ამ ანგარიშისთვის სარეკლამო პლატფორმაზე წვდომა გამორთულია. თუ ეს შეცდომაა, მოგვწერეთ: consult@solvephantasma.com.',
+    'site.testNote': 'ეს სატესტო ვერსიაა. გთხოვთ, გამოიყენოთ marketplenum.com: იგივე ანგარიში, იგივე მონაცემები.',
+    'site.testNote.go': 'marketplenum.com-ის გახსნა',
     'gate.error.title': 'შესვლის შემოწმება ვერ მოხერხდა', 'gate.error.text': 'უსაფრთხოების გამო ხელსაწყო დახურულია. შეამოწმეთ კავშირი და სცადეთ ხელახლა.',
     'top.badge': 'პროტოტიპი / სატესტო მონაცემები', 'top.business': 'კომპანია', 'top.account': 'სარეკლამო ანგარიში', 'top.menu': 'მენიუ', 'top.sideCollapse': 'მენიუს ჩაკეცვა', 'top.sideExpand': 'მენიუს გაშლა', 'top.lang': 'ენის შეცვლა', 'top.user': 'ანგარიშის მენიუ',
     'menu.back': 'საიტზე დაბრუნება', 'menu.signout': 'გასვლა', 'menu.reset': 'დემო მონაცემების განულება',
     'reset.title': 'დემო მონაცემების განულება?', 'reset.text': 'ყველა ცვლილება კამპანიებში, პოსტებში, ატვირთულ სურათებში, პროდუქტებსა და ჟურნალში დაუბრუნდება საწყის სატესტო მონაცემებს.', 'reset.confirm': 'განულება', 'reset.done': 'დემო მონაცემები განულდა.',
     'nav.label': 'მთავარი ნავიგაცია', 'nav.dashboard': 'მთავარი პანელი', 'nav.campaigns': 'კამპანიები', 'nav.posts': 'პოსტები', 'nav.images': 'სურათების ბიბლიოთეკა', 'nav.products': 'პროდუქტები', 'nav.rotation': 'როტაცია', 'nav.settings': 'პარამეტრები', 'nav.audit': 'ქმედებების ჟურნალი',
-    'nav.outLabel': 'Solve Phantasma', 'nav.services': '← ყველა სერვისი', 'nav.home': 'მთავარი გვერდი',
+    'nav.outLabel': '{brand}', 'nav.services': '← ყველა სერვისი', 'nav.home': 'მთავარი გვერდი',
     'soon.title': 'მალე, მე-2 ეტაპზე', 'soon.text': 'ეს გვერდი შემდეგ ეტაპზეა დაგეგმილი. არაფერი იკარგება: ყველა თქვენი ქმედება უკვე ჩაიწერება.',
     'status.draft': 'დრაფტი', 'status.paused': 'შეჩერებული', 'status.in_review': 'განხილვაში', 'status.active': 'აქტიური', 'status.rejected': 'უარყოფილი', 'status.ended': 'დასრულებული',
     'status.needs_approval': 'საჭიროებს დამტკიცებას', 'status.approved': 'დამტკიცებული', 'status.scheduled': 'დაგეგმილი', 'status.published': 'გამოქვეყნებული',
@@ -793,7 +797,7 @@
     'set.biz.edit': 'ბიზნესის მონაცემების რედაქტირება', 'set.biz.add': 'ბიზნესის დამატება',
     'set.conn': 'კავშირები და API გასაღებები',
     'set.conn.intro': 'სერვისები, რომლებსაც ეს კომპანია შეიძლება დაუკავშირდეს: სოციალური და სარეკლამო პლატფორმები, ონლაინ მაღაზიები, სამუშაო ხელსაწყოები, ანალიტიკა, AI და მარაგის სისტემა. ამ კომპანიისთვის მონიშნულები პირველია, ნიშნით „არჩეული“. გახსენით სერვისი, რომ ნახოთ რა სჭირდება.',
-    'set.conn.security': 'გასაღებები შეინახება დაშიფრულად სერვერზე, არასდროს ამ ბრაუზერში, და მხოლოდ სარეკლამო პლატფორმაში (Phantasma-ს სხვა სერვისებისგან ცალკე). შენახვის შემდეგ ჩანს მხოლოდ ბოლო 4 სიმბოლო. შეცვლა მხოლოდ ადმინისტრატორებს შეუძლიათ.',
+    'set.conn.security': 'გასაღებები შეინახება დაშიფრულად სერვერზე, არასდროს ამ ბრაუზერში, და მხოლოდ სარეკლამო პლატფორმაში ({brand}-ს სხვა სერვისებისგან ცალკე). შენახვის შემდეგ ჩანს მხოლოდ ბოლო 4 სიმბოლო. შეცვლა მხოლოდ ადმინისტრატორებს შეუძლიათ.',
     'set.grp.social': 'სოციალური და სარეკლამო პლატფორმები', 'set.grp.analytics': 'ანალიტიკა', 'set.grp.ai': 'AI', 'set.grp.files': 'ფაილები და მარაგი',
     'set.st.server': 'დაყენებულია სერვერზე', 'set.st.none': 'არ არის დაკავშირებული',
     'set.keyPh': 'ჯერ არ ინახება (შემდეგი ეტაპი)', 'set.keyServer': 'ინახება სერვერზე, აქ არ ჩანს', 'set.save': 'შენახვა', 'set.remove': 'ამოშლა',
@@ -823,7 +827,7 @@
     'set.delHistory': 'ისტორიის წაშლა', 'set.delHistory.d': 'ქმედებების ისტორია და AI ასისტენტთან მიმოწერა.',
     'set.delLibrary': 'სურათების ბიბლიოთეკის წაშლა', 'set.delLibrary.d': 'ყველა ატვირთული სურათი და ელემენტი.',
     'set.delProducts': 'პროდუქტების სიის წაშლა', 'set.delProducts.d': 'ყველა პროდუქტი და მარაგის რაოდენობა.',
-    'set.delAccount': 'ანგარიშის წაშლა', 'set.delAccount.d': 'სარეკლამო პლატფორმიდან წაიშლება თქვენი წვდომა, ბიზნესები, კავშირები, ბიბლიოთეკა, პროდუქტები და ისტორია. თქვენი Phantasma-ს ანგარიში რჩება.',
+    'set.delAccount': 'ანგარიშის წაშლა', 'set.delAccount.d': 'სარეკლამო პლატფორმიდან წაიშლება თქვენი წვდომა, ბიზნესები, კავშირები, ბიბლიოთეკა, პროდუქტები და ისტორია. თქვენი {brand}-ს ანგარიში რჩება.',
     /* Posts with several products and pictures, product details, picture styles, post pictures with AI (6 Nov 2026) */
     'pp.label': 'პროდუქტები', 'pp.search': 'პროდუქტების ძიება', 'pp.chosen': 'არჩეული პროდუქტები', 'pp.results': 'ნაპოვნი პროდუქტები',
     'pp.none': 'პროდუქტი ჯერ არ არის არჩეული.', 'pp.remove': 'ამოღება: {name}', 'pp.count': 'არჩეულია {n} / {max}.',
@@ -964,7 +968,7 @@
     'audit.a.connection.saved': 'გასაღები შეინახა', 'audit.a.connection.removed': 'გასაღები წაიშალა',
     // 13 Nov 2026: roles, live team, Facebook posts, post goals, Messaging; machine-translated, not proofread
     'role.badge.viewer': 'მხოლოდ ნახვა', 'role.badge.approver': 'დამმტკიცებელი',
-    'team.sentLive': 'მოწვევა შენახულია: {email}. სთხოვეთ, solvephantasma.com-ზე ამ ელფოსტით შევიდეს და გახსნას სარეკლამო პლატფორმა (ელფოსტა ჯერ არ იგზავნება).',
+    'team.sentLive': 'მოწვევა შენახულია: {email}. სთხოვეთ, {site}-ზე ამ ელფოსტით შევიდეს და გახსნას სარეკლამო პლატფორმა (ელფოსტა ჯერ არ იგზავნება).',
     'team.onlyAdmins': 'გუნდს მართავენ მხოლოდ ყველა კომპანიის ადმინისტრატორები.', 'team.err.lastAdmin': 'ერთი ადმინისტრატორი ყველა კომპანიისთვის მაინც უნდა დარჩეს.',
     'team.err.notAllowed': 'თქვენი როლი ამის უფლებას არ იძლევა.',
     'posts.facebook': 'Facebook-ზე',
@@ -1064,7 +1068,7 @@
     'role.approver': 'დამმტკიცებელი', 'role.approver.d': 'როგორც მნახველი, პლუს ამტკიცებს ან აბრუნებს პოსტებსა და კამპანიებს დამტკიცებების დაფაზე.',
     'role.admin': 'ადმინისტრატორი', 'role.admin.d': 'ყველაფერი: კომპანიები, გუნდი, კავშირები და ხარჯი.',
     'team.note': 'სანიმუშო რეჟიმი: მოწვევები ელფოსტით არ იგზავნება; აქ ჩანს, რომ როლები და კომპანიები სცადოთ.',
-    'team.live': 'მოიწვიეთ ადამიანები ელფოსტით, როლით და კომპანიებით. ისინი შევლენ, როცა solvephantasma.com-ზე ამ ელფოსტით შევლენ.',
+    'team.live': 'მოიწვიეთ ადამიანები ელფოსტით, როლით და კომპანიებით. ისინი შევლენ, როცა {site}-ზე ამ ელფოსტით შევლენ.',
     'team.invite': 'ადამიანის მოწვევა', 'team.inviteTitle': 'ადამიანის მოწვევა', 'team.changeTitle': 'შეცვლა: {email}', 'team.send': 'მოწვევის გაგზავნა', 'team.save': 'ცვლილებების შენახვა',
     'team.email': 'ელფოსტა', 'team.email.hint': 'შედის ამ ელფოსტით (Google ან ელფოსტა და პაროლი).', 'team.role': 'როლი',
     'team.companies': 'კომპანიები', 'team.companies.hint': 'მონიშნეთ კომპანიები, რომლებზეც ეს ადამიანი მუშაობს. ის დაინახავს მხოლოდ ამ კომპანიებს: მათ პოსტებს, კამპანიებს, პროდუქტებს, ბრენდებსა და სურათებს, საერთო სურათების გარეშე. არცერთი მონიშნული = შიდა მომხმარებელი: ყველა კომპანია და საერთო სურათები.',
@@ -1113,9 +1117,15 @@
   try { var s = localStorage.getItem('ads_lang'); if (s === 'en' || s === 'ka') lang = s; } catch (e) { /* private mode */ }
   document.documentElement.lang = lang;
 
+  // The site the tool runs on (MKT-06, 1 Dec 2026): marketplenum.com is the live site for clients,
+  // solvephantasma.com the test site (same login and data). Texts say {site} and {brand}.
+  var SITE = /(^|\.)marketplenum\.com$/.test(location.hostname)
+    ? { site: 'marketplenum.com', brand: 'Marketplenum', live: true }
+    : { site: 'solvephantasma.com', brand: 'Solve Phantasma', live: false };
   function t(key, vars) {
     var s = (dict[lang] && dict[lang][key]) || en[key] || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+    if (s.indexOf('{') !== -1) s = s.split('{site}').join(SITE.site).split('{brand}').join(SITE.brand);
     return s;
   }
   function setLang(l) {
@@ -1131,5 +1141,5 @@
     [].forEach.call(root.querySelectorAll('[data-i18n-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
   }
 
-  window.AdsI18n = { t: t, lang: function () { return lang; }, setLang: setLang, apply: apply, dict: dict };
+  window.AdsI18n = { t: t, lang: function () { return lang; }, setLang: setLang, apply: apply, dict: dict, site: SITE };
 })();

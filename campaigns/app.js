@@ -554,9 +554,29 @@
     api.unreadCount(b).then(function (n) { if (ctx.business === b) setMsgBadge(n); }, function () { /* the badge keeps its number */ });
     if (!unreadTimer) unreadTimer = setInterval(function () { if (!document.hidden) refreshUnread(); }, 60000);
   }
+  // Clients who open the TEST site (solvephantasma.com) are asked to use the live site marketplenum.com
+  // (MKT-06, owner 20 Nov 2026): a slim note on top of every screen. The platform owners and the admin do not see it.
+  var siteNote = null;
+  function bootSiteNote() {
+    var testHost = /(^|\.)solvephantasma\.com$/.test(location.hostname) || window.__adsTestHost === true;
+    if (!testHost) return;
+    Promise.all([client.rpc('ads_is_owner'), client.rpc('ads_is_platform_admin')]).then(function (r) {
+      if (r[0].error || r[1].error || r[0].data === true || r[1].data === true) return;
+      siteNote = h('div', { class: 'camp-sitenote', role: 'note' }, [h('span', {}, ''), h('a', { class: 'camp-sitenote__go', href: '#' }, '')]);
+      placeSiteNote();
+    }, function () { /* no note when the check fails */ });
+  }
+  function placeSiteNote() {
+    if (!siteNote || !main) return;
+    siteNote.firstChild.textContent = t('site.testNote');
+    siteNote.lastChild.textContent = t('site.testNote.go');
+    siteNote.lastChild.href = 'https://marketplenum.com/campaigns/' + location.hash;
+    main.insertBefore(siteNote, main.firstChild);
+  }
   function render(node, titleKey) {
     main.innerHTML = '';
     main.appendChild(node);
+    placeSiteNote();
     document.title = t(titleKey) + ' - ' + t('app.name');
     if (firstRender === 'focus') { var hd = $('.camp-h1', main); if (hd) hd.focus({ preventScroll: true }); }
     firstRender = false;
@@ -5297,6 +5317,7 @@
     if (started) return;
     started = true;
     user = session.user;
+    bootSiteNote();
     api.setActor(user.email, user.id);
     // One mode since 14 Nov 2026 (owner D-63 a): when the real data cannot be read (offline, server asleep) the
     // tool says so and offers Retry (gate "error" below). It no longer falls back to sample data: that switched

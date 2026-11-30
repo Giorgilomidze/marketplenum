@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ads Management - Phantasma</title>
+  <title>Ads Management</title>
   <!-- Private tool: kept out of search engines (also Disallow in /robots.txt) -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="Private Ads Management prototype (mock data)." />
@@ -21,7 +21,7 @@
 
   <!-- Site tokens (palette Signal, spacing, type), then the tool's own styles -->
   <link rel="stylesheet" href="../styles.css?v=20261118d" />
-  <link rel="stylesheet" href="./app.css?v=20261130b" />
+  <link rel="stylesheet" href="./app.css?v=20261201b" />
   <!-- Restore the desktop sidebar state before first paint (no flash) -->
   <script>try { if (localStorage.getItem('ads_side') === 'collapsed') document.documentElement.classList.add('camp-side-collapsed'); } catch (e) { /* ignore */ }</script>
 </head>
@@ -92,13 +92,13 @@
 
   <!-- supabase-js (UMD), same version as the main site; only used to read the session -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-  <script src="./i18n.js?v=20261201a"></script>
+  <script src="./i18n.js?v=20261201b"></script>
   <!-- Reads stock files (Excel / CSV); loads SheetJS from its CDN only when a file is used -->
   <script src="./stock-import.js?v=20261106d"></script>
   <script src="./knowledge-import.js?v=20261115a"></script>
   <script src="./api.js?v=20261130b"></script>
   <script src="./logos.js?v=20261115a"></script>
-  <script src="./app.js?v=20261201a"></script>
+  <script src="./app.js?v=20261201b"></script>
   <!-- The website's Messages + Feedback window (files too); reaches Supabase through the client app.js hands over -->
   <script src="../career.js?v=20261111d"></script>
 </body>
