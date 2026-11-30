@@ -5329,12 +5329,22 @@
       var s = res && res.data && res.data.session;
       if (res.error) return showGate('error');
       if (!s) return showGate('login');
-      // Members only (fail closed): signed-in people without a role see "No access". Invitations for this
-      // e-mail become memberships first (0039); every role gets in (Viewers see, Admins change).
-      return api.acceptInvites().then(function () { return client.rpc('ads_has_access'); }).then(function (m) {
+      // Members only (fail closed). Invitations for this e-mail become memberships first (0039); then the gate
+      // (0050, MKT-11, owner 30 Nov 2026): 'active' = in (every role); 'waiting' = signed in without access,
+      // recorded for the admin panel ("your request reached us"); 'revoked' = access ended by the admin.
+      // Until 0050 is run (the function is missing): the old member check with "No access".
+      return api.acceptInvites().then(function () { return client.rpc('ads_request_access'); }).then(function (m) {
+        if (m.error && /PGRST202|Could not find the function|does not exist/.test((m.error.code || '') + ' ' + (m.error.message || ''))) {
+          return client.rpc('ads_has_access').then(function (x) {
+            if (x.error) return showGate('error');
+            if (x.data !== true) return showGate('denied');
+            start(s);
+          });
+        }
         if (m.error) return showGate('error');
-        if (m.data !== true) return showGate('denied');
-        start(s);
+        if (m.data === 'active') return start(s);
+        if (m.data === 'waiting' || m.data === 'revoked' || m.data === 'login') return showGate(m.data);
+        showGate('denied');
       });
     }).catch(function () { showGate('error'); });
     client.auth.onAuthStateChange(function (ev, s) {
