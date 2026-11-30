@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f7f5f2" />
   <title>Marketplenum — სარეკლამო პლატფორმა და მარკეტპლეისის ავტომატიზაცია</title>
-  <meta name="description" content="Marketplenum: დაგეგმეთ სოციალური მედიის პოსტები და რეკლამები გუნდთან ერთად და შეინახეთ Amazon-ის გამყიდველის მონაცემები ერთ ადგილას. ბეტა მხოლოდ მოწვევით." />
+  <meta name="description" content="Marketplenum: დაგეგმეთ სოციალური მედიის პოსტები და რეკლამები გუნდთან ერთად და შეინახეთ Amazon-ის გამყიდველის მონაცემები ერთ ადგილას. დახურული ბეტა." />
   <!-- Machine-translated, not proofread (like the other Georgian pages). Kept out of search engines for now. -->
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://marketplenum.com/index.ka.html" />
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500&family=Noto+Serif+Georgian:wght@500;600&display=swap" />
 
   <link rel="stylesheet" href="./styles.css?v=20261118d" />
-  <link rel="stylesheet" href="./core.css?v=20261120b" />
+  <link rel="stylesheet" href="./core.css?v=20261130a" />
 </head>
 <body>
   <a class="skip-link" href="#main">გადასვლა შინაარსზე</a>
@@ -69,18 +69,69 @@
           </div>
         </li>
         <li>
-          <div class="service-tile service-tile--soon" data-service="ecommerce">
+          <div class="service-tile" data-service="ecommerce">
             <span class="service-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span>
-            <span class="service-tile__title">მარკეტპლეისის ავტომატიზაცია</span>
-            <span class="service-tile__text">Amazon-ის გამყიდველისა და მომწოდებლის მონაცემები ერთ ადგილას: პროდუქტები, FBA მარაგი, გაყიდვები, ფინანსები და A+ კონტენტი — რამდენიმე ანგარიშისთვის.</span>
-            <span class="mp-tile__badges"><span class="service-tile__badge">დახურული ბეტა</span><span class="service-tile__badge">მალე გაიხსნება</span></span>
+            <a class="service-tile__link" href="./ecommerce/" data-needs-login aria-describedby="svc-ecom-text">
+              <span class="service-tile__title">მარკეტპლეისის ავტომატიზაცია</span>
+            </a>
+            <span class="service-tile__text" id="svc-ecom-text">Amazon-ის გამყიდველისა და მომწოდებლის მონაცემები ერთ ადგილას: პროდუქტები, FBA მარაგი, გაყიდვები, ფინანსები და A+ კონტენტი — რამდენიმე ანგარიშისთვის.</span>
+            <span class="mp-tile__badges"><span class="service-tile__badge">დახურული ბეტა</span></span>
           </div>
         </li>
       </ul>
     </section>
 
+    <!-- Advertising plans (MKT-11, owner 30 Nov 2026); same as index.html, machine-translated. -->
+    <section class="mp-plans page-grid" aria-labelledby="plans-h">
+      <div class="mp-plans__head">
+        <h2 id="plans-h">სარეკლამო პლატფორმა: ტარიფები</h2>
+        <p>ბეტა პერიოდში დაიწყეთ უფასოდ. ფასიანი ტარიფები მალე დაემატება; ფასები შეიძლება შეიცვალოს.</p>
+      </div>
+      <ul class="mp-plans__grid" role="list">
+        <li class="mp-plan mp-plan--free">
+          <h3 class="mp-plan__name">უფასო</h3>
+          <p class="mp-plan__price">₾0</p>
+          <ul class="mp-plan__list">
+            <li>პლატფორმის ყველა ფუნქცია ბეტა პერიოდში</li>
+            <li>რეგისტრაციის შემდეგ წვდომას ჩვენ გაგიხსნით</li>
+          </ul>
+          <a class="btn btn-primary btn-sm" href="./campaigns/" data-signup>უფასოდ დაწყება</a>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">ტარიფი 1</h3>
+          <p class="mp-plan__price">₾50 <span>თვეში</span></p>
+          <ul class="mp-plan__list">
+            <li>1 მომხმარებელი</li>
+            <li>1 კომპანია</li>
+            <li>AI ინსტრუმენტების გარეშე</li>
+          </ul>
+          <span class="mp-plan__soon">მალე</span>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">ტარიფი 2</h3>
+          <p class="mp-plan__price">₾80 <span>თვეში</span></p>
+          <ul class="mp-plan__list">
+            <li>1 მომხმარებელი</li>
+            <li>3 კომპანია</li>
+            <li>AI ინსტრუმენტების გარეშე</li>
+          </ul>
+          <span class="mp-plan__soon">მალე</span>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">ტარიფი 3</h3>
+          <p class="mp-plan__price">₾120 <span>თვეში</span></p>
+          <ul class="mp-plan__list">
+            <li>3 მომხმარებელი</li>
+            <li>5 კომპანია</li>
+            <li>AI ინსტრუმენტები: ChatGPT, Gemini, Claude</li>
+          </ul>
+          <span class="mp-plan__soon">მალე</span>
+        </li>
+      </ul>
+    </section>
+
     <section class="mp-access page-grid" aria-label="წვდომა">
-      <p>ბეტა პერიოდში ორივე სერვისი მხოლოდ მოწვევით არის ხელმისაწვდომი. solvephantasma.com-ის ანგარიში აქაც მუშაობს. წვდომის მოსათხოვად მოგვწერეთ: <a href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a>.</p>
+      <p>ორივე სერვისი დახურულ ბეტა ვერსიაშია. რეგისტრაციის შემდეგ მოგვწერეთ: <a href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a> და წვდომას გაგიხსნით. solvephantasma.com-ის ანგარიში აქაც მუშაობს.</p>
     </section>
   </main>
 
@@ -138,6 +189,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
-  <script src="./core.js?v=20261120a" defer></script>
+  <script src="./core.js?v=20261130a" defer></script>
 </body>
 </html>

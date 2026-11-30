@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f7f5f2" />
   <title>Marketplenum — Advertising platform and Marketplace automation</title>
-  <meta name="description" content="Marketplenum: plan social media posts and ads with your team, and keep your Amazon seller data in one place. Invite-only beta." />
+  <meta name="description" content="Marketplenum: plan social media posts and ads with your team, and keep your Amazon seller data in one place. Private beta." />
   <!-- Kept out of search engines until the apps are live here (robots.txt too). -->
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://marketplenum.com/" />
@@ -25,7 +25,7 @@
 
   <!-- styles.css = released copy from solvephantasma.com (never edit here); core.css = this site's own -->
   <link rel="stylesheet" href="./styles.css?v=20261118d" />
-  <link rel="stylesheet" href="./core.css?v=20261120b" />
+  <link rel="stylesheet" href="./core.css?v=20261130a" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,18 +73,70 @@
           </div>
         </li>
         <li>
-          <div class="service-tile service-tile--soon" data-service="ecommerce">
+          <div class="service-tile" data-service="ecommerce">
             <span class="service-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span>
-            <span class="service-tile__title">Marketplace automation</span>
-            <span class="service-tile__text">Amazon seller and vendor data in one place: products, FBA stock, sales, finance and A+ content, for several accounts.</span>
-            <span class="mp-tile__badges"><span class="service-tile__badge">Private beta</span><span class="service-tile__badge">Opening soon</span></span>
+            <a class="service-tile__link" href="./ecommerce/" data-needs-login aria-describedby="svc-ecom-text">
+              <span class="service-tile__title">Marketplace automation</span>
+            </a>
+            <span class="service-tile__text" id="svc-ecom-text">Amazon seller and vendor data in one place: products, FBA stock, sales, finance and A+ content, for several accounts.</span>
+            <span class="mp-tile__badges"><span class="service-tile__badge">Private beta</span></span>
           </div>
         </li>
       </ul>
     </section>
 
+    <!-- Advertising plans (MKT-11, owner 30 Nov 2026). Prices are the owner's placeholders;
+         the paid tiers stay "Coming soon" (not clickable) until payments open. -->
+    <section class="mp-plans page-grid" aria-labelledby="plans-h">
+      <div class="mp-plans__head">
+        <h2 id="plans-h">Advertising platform: plans</h2>
+        <p>Start free while we are in beta. Paid plans are coming soon; prices may still change.</p>
+      </div>
+      <ul class="mp-plans__grid" role="list">
+        <li class="mp-plan mp-plan--free">
+          <h3 class="mp-plan__name">Free</h3>
+          <p class="mp-plan__price">₾0</p>
+          <ul class="mp-plan__list">
+            <li>Everything in the platform during the beta</li>
+            <li>We switch on your access after you sign up</li>
+          </ul>
+          <a class="btn btn-primary btn-sm" href="./campaigns/" data-signup>Start free</a>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">Tier 1</h3>
+          <p class="mp-plan__price">₾50 <span>a month</span></p>
+          <ul class="mp-plan__list">
+            <li>1 user</li>
+            <li>1 company</li>
+            <li>No AI tools</li>
+          </ul>
+          <span class="mp-plan__soon">Coming soon</span>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">Tier 2</h3>
+          <p class="mp-plan__price">₾80 <span>a month</span></p>
+          <ul class="mp-plan__list">
+            <li>1 user</li>
+            <li>3 companies</li>
+            <li>No AI tools</li>
+          </ul>
+          <span class="mp-plan__soon">Coming soon</span>
+        </li>
+        <li class="mp-plan mp-plan--soon">
+          <h3 class="mp-plan__name">Tier 3</h3>
+          <p class="mp-plan__price">₾120 <span>a month</span></p>
+          <ul class="mp-plan__list">
+            <li>3 users</li>
+            <li>5 companies</li>
+            <li>AI tools: ChatGPT, Gemini, Claude</li>
+          </ul>
+          <span class="mp-plan__soon">Coming soon</span>
+        </li>
+      </ul>
+    </section>
+
     <section class="mp-access page-grid" aria-label="Access">
-      <p>Both services are invite-only during the beta. Your solvephantasma.com account works here too. To ask for access, write to <a href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a>.</p>
+      <p>Both services are in private beta. After you sign up, write to <a href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a> and we switch on your access. Your solvephantasma.com account works here too.</p>
     </section>
   </main>
 
@@ -143,6 +195,6 @@
 
   <!-- supabase-js (UMD) — must load before core.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
-  <script src="./core.js?v=20261120a" defer></script>
+  <script src="./core.js?v=20261130a" defer></script>
 </body>
 </html>

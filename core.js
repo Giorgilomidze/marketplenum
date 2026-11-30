@@ -308,6 +308,20 @@
         Dialog.open('login');
       });
     });
+    // "Start free" on the plan cards (MKT-11): signed out, the sign-up form
+    // opens and the visitor stays here, because during the beta access is
+    // switched on by hand (the app would only say "No access"). Signed in,
+    // the link opens the app.
+    document.querySelectorAll('a[data-signup]').forEach((a) => {
+      a.addEventListener('click', async (e) => {
+        if (session || !sb) return;
+        e.preventDefault();
+        const { data } = await sb.auth.getSession();
+        if (data.session) { location.assign(a.href); return; }
+        clearPending();
+        Dialog.open('signup');
+      });
+    });
   }
 
   /* -----------------------------------------------------------------------

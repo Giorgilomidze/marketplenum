@@ -80,6 +80,14 @@ def main():
         for p in items:
             print("  %-8s %s" % (label, p))
 
+    # English and Georgian pages must say the same (owner, 30 Nov 2026: "check this always").
+    try:
+        check = subprocess.run(["node", os.path.join(SOURCE, "tests", "lang-check.mjs"), TARGET],
+                               capture_output=True, text=True, encoding="utf-8")
+        print(check.stdout.strip() or check.stderr.strip())
+    except FileNotFoundError:
+        print("Language check not run: node is not installed.")
+
 
 if __name__ == "__main__":
     main()

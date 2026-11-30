@@ -81,6 +81,72 @@
 .mp-tile__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto; }
 .mp-tile__badges .service-tile__badge { margin-top: 0; }
 
+/* Advertising plans (MKT-11, owner 30 Nov 2026): Free + three paid tiers that
+   show as "Coming soon" (not clickable) until payments open. */
+.mp-plans { padding-bottom: var(--space-6); }
+.mp-plans__head { max-width: 960px; margin-bottom: var(--space-4); }
+.mp-plans__head h2 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--type-h3);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.mp-plans__head p { margin: 0; font-size: var(--type-body-sm); line-height: 1.5; color: var(--ink-soft); }
+.mp-plans__grid {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 960px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .mp-plans__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .mp-plans__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mp-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+.mp-plan--free { border-color: var(--accent); }
+.mp-plan__name { margin: 0; font-size: var(--type-body); font-weight: 500; }
+.mp-plan__price {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-h3);
+  line-height: 1.1;
+}
+.mp-plan__price span { font-family: var(--font-body); font-size: var(--type-body-sm); color: var(--ink-soft); }
+.mp-plan__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+  font-size: var(--type-body-sm);
+  line-height: 1.4;
+}
+.mp-plan .btn,
+.mp-plan__soon { align-self: flex-start; margin-top: auto; }
+.mp-plan__soon {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: var(--type-caption);
+  color: var(--ink-soft);
+}
+.mp-plan--soon .mp-plan__name,
+.mp-plan--soon .mp-plan__price,
+.mp-plan--soon .mp-plan__list { color: var(--ink-soft); }
+
 .mp-access { padding-bottom: var(--space-6); }
 .mp-access p {
   margin: 0;
