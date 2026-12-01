@@ -137,6 +137,11 @@
   function imageById(id) { return imageCache[id] || null; }
   // Every image list app.js receives goes in here, so imageEl() knows the uploads too.
   function cacheImages(list) { (list || []).forEach(function (im) { imageCache[im.id] = im; }); return list; }
+  // The first n characters of a text (emoji count as one), with "…" when cut (1 Dec 2026, post tiles).
+  function shortText(s, n) {
+    var a = Array.from(String(s || '').replace(/\s+/g, ' ').trim());
+    return a.length > n ? a.slice(0, n - 1).join('').trim() + '…' : a.join('');
+  }
   function imageEl(id, cls) {
     var im = imageById(id), src = im ? imageUri(im) : '';
     if (!src) return h('div', { class: (cls || '') + ' camp-img-empty' }, t('common.noImage'));
@@ -1202,6 +1207,7 @@
   var POST_STATUSES = ['draft', 'needs_approval', 'approved', 'scheduled', 'published'];
   function postDate(p) { return p.scheduledAt || p.publishedAt || null; }
 
+  var postsGoalsOpen = false;   // the Post goals panel on the Posts page (open / closed while the page is open)
   function viewPosts(tok) {
     var body = h('div', {}, skeleton(4));
     var chipsBox = h('div', {});
@@ -1213,8 +1219,14 @@
     var viewSw = h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('posts.view') }, ['list', 'calendar', 'facebook'].map(function (v) {
       return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(postsView === v), onclick: function () { postsView = v; refresh(); } }, t('posts.' + v));
     }));
-    render(h('div', {}, [pageHead('nav.posts', [h('a', { class: 'camp-btn camp-btn--primary', href: '#/posts/new', onclick: function () { composerPrefill = null; } }, t('posts.new'))]),
-      h('div', { class: 'camp-filters' }, [viewSw, chipsBox]), body]), 'nav.posts');
+    // Post goals live here (owner, 1 Dec 2026: Settings was "a very unpractical place"): the button opens the goals
+    // manager as a panel above the posts; editing a goal opens its own window.
+    var goalsPanel = h('section', { id: 'camp-goals-panel', class: 'camp-card camp-goalspanel', 'aria-labelledby': 'camp-goals-h', hidden: !postsGoalsOpen },
+      [h('h2', { class: 'camp-h2', id: 'camp-goals-h' }, t('goal.title'))].concat(goalsCard()));
+    var goalsBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', 'aria-expanded': String(postsGoalsOpen), 'aria-controls': 'camp-goals-panel',
+      onclick: function () { postsGoalsOpen = !postsGoalsOpen; goalsPanel.hidden = !postsGoalsOpen; goalsBtn.setAttribute('aria-expanded', String(postsGoalsOpen)); } }, t('goal.title'));
+    render(h('div', {}, [pageHead('nav.posts', [goalsBtn, h('a', { class: 'camp-btn camp-btn--primary', href: '#/posts/new', onclick: function () { composerPrefill = null; } }, t('posts.new'))]),
+      goalsPanel, h('div', { class: 'camp-filters' }, [viewSw, chipsBox]), body]), 'nav.posts');
 
     chipsBox.hidden = postsView === 'facebook';
     function load() {
@@ -1223,8 +1235,8 @@
         if (stale(tok)) return;
         var posts = res[0].filter(function (p) { return postsFilter === 'all' || p.status === postsFilter; });
         body.innerHTML = '';
-        if (!posts.length) { body.appendChild(emptyState('posts.emptyTitle', 'posts.emptyText')); return; }
-        body.appendChild(postsView === 'calendar' ? calendar(posts) : list(posts, res[1]));
+        if (!posts.length && postsView !== 'calendar') { body.appendChild(emptyState('posts.emptyTitle', 'posts.emptyText')); return; }   // the calendar shows even when empty (to plan)
+        body.appendChild(postsView === 'calendar' ? calendar(posts, res[0]) : list(posts));
       }).catch(function () { if (!stale(tok)) { body.innerHTML = ''; body.appendChild(errorState(load)); } });
     }
     // The company's Facebook Page posts as Facebook shows them (live: Edge Function ads-list-posts). Numbers
@@ -1255,28 +1267,85 @@
         body.appendChild(h('p', { class: 'camp-warn', role: 'alert' }, t('posts.fb.failed') + (why ? ' ' + why : '')));
       });
     }
-    function list(posts, products) {
-      var byId = {};
-      products.forEach(function (x) { byId[x.id] = x; });
-      return h('ul', { class: 'camp-postlist' }, posts.map(function (p) {
-        var prods = prodSummary(p.productIds, byId), d = postDate(p);
-        return h('li', { class: 'camp-postrow' }, [
-          imageEl(p.imageIds[0], 'camp-thumb'),
-          h('div', { class: 'camp-postrow__main' }, [
-            h('a', { class: 'camp-link camp-postrow__cap', href: '#/posts/' + p.id, onclick: function () { composerPrefill = null; } }, p.caption || t('posts.noCaption')),
-            h('span', { class: 'camp-sub' }, (prods ? prods + ' - ' : '') + (d ? fmtDateTime(d) : t('posts.noDate')))]),
-          chip(p.status)
+    // Posts as tiles (owner, 1 Dec 2026: "I want posts to be as thumbnails"): the first picture, the first ~30
+    // characters (the whole text on hover), the status and the date.
+    function list(posts) {
+      return h('ul', { class: 'camp-postgrid' }, posts.map(function (p) {
+        var d = postDate(p), full = p.caption || t('posts.noCaption');
+        return h('li', { class: 'camp-posttile' }, [
+          h('a', { class: 'camp-posttile__link', href: '#/posts/' + p.id, title: full, onclick: function () { composerPrefill = null; } }, [
+            imageEl(p.imageIds[0], 'camp-posttile__img'),
+            h('span', { class: 'camp-posttile__cap' }, shortText(full, 30))]),
+          h('div', { class: 'camp-posttile__meta' }, [chip(p.status), d ? h('span', { class: 'camp-sub' }, fmtDateTime(d)) : null])
         ]);
       }));
     }
-    function calendar(posts) {
-      var now = new Date();
+    // The calendar (owner, 1 Dec 2026): approved posts wait above the month as small tiles; drag one onto a day (or use
+    // "+" on a day, or "Add calendar post") and choose the time, in Tbilisi time (GMT+4) for everyone. Planned posts
+    // show in their day with the time; drag one to another day to move it. Plan only: nothing is posted yet.
+    var TZ = 'Asia/Tbilisi';
+    function tbDay(iso) { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso)); }
+    function tbTime(iso) { return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); }
+    function tbToday() { return tbDay(new Date().toISOString()); }
+    function planDialog(o) {
+      var ready = o.ready || [], err = formError(), saved = null;
+      if (!o.post && !ready.length) return openDialog({ title: t('cal.plan.title'), body: h('p', {}, t('cal.plan.none')), cancelLabel: 'common.close', actions: [] });
+      var postSel = o.post ? null : select('camp-plan-post', ready.map(function (p) { return [p.id, shortText(p.caption, 40)]; }), ready[0].id);
+      var date = h('input', { type: 'date', id: 'camp-plan-date', class: 'camp-input', value: o.date || tbToday(), min: tbToday() });
+      var time = h('input', { type: 'time', id: 'camp-plan-time', class: 'camp-input', value: o.time || '10:00', step: '300' });
+      return openDialog({
+        title: t('cal.plan.title'),
+        body: h('div', { class: 'camp-coform' }, [
+          o.post ? h('div', { class: 'camp-plan__post' }, [imageEl(o.post.imageIds[0], 'camp-plan__img'), h('span', {}, shortText(o.post.caption, 80))]) : null,
+          postSel ? field('cal.plan.post', postSel, null, 'camp-plan-post') : null,
+          h('div', { class: 'camp-row' }, [field('cal.plan.date', date, null, 'camp-plan-date'), field('cal.plan.time', time, t('cal.plan.tz'), 'camp-plan-time')]),
+          err]),
+        actions: [{ value: 'plan', label: t('cal.plan.save') }],
+        onAction: function () {
+          err.hidden = true;
+          if (!date.value || !time.value) { showFormError(err, { key: 'post.err.time' }); return false; }
+          return api.movePost(o.post ? o.post.id : postSel.value, 'scheduled', { scheduledAt: date.value + 'T' + time.value + ':00+04:00' })
+            .then(function (p) { saved = p; toast(t('toast.post.scheduled')); }, function (e) { showFormError(err, e); return false; });
+        },
+        onOpen: function () { (postSel || time).focus(); }
+      }).then(function () { if (saved) load(); return saved; });
+    }
+    function calendar(posts, all) {
+      var now = new Date(), today = tbToday();
       if (!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       var first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
       var lead = (first.getDay() + 6) % 7; // Monday first
       var daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-      var byDay = {}, undated = [];
-      posts.forEach(function (p) { var d = postDate(p); if (!d) { undated.push(p); return; } var k = dayKey(new Date(d)); (byDay[k] = byDay[k] || []).push(p); });
+      var canPlan = !access || access.role === 'admin';   // Admins plan (0051); the server says no to the others anyway
+      var byId = {}, byDay = {};
+      (all || posts).forEach(function (p) { byId[p.id] = p; });
+      posts.forEach(function (p) { var d = postDate(p); if (d) { var k = tbDay(d); (byDay[k] = byDay[k] || []).push(p); } });
+      var ready = (all || posts).filter(function (p) { return p.status === 'approved'; });
+      var dragId = null;
+      function draggable(el, p) {
+        if (!canPlan) return el;
+        el.setAttribute('draggable', 'true');
+        el.addEventListener('dragstart', function (e) { dragId = p.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', p.id); } catch (x) { /* old browsers */ } el.classList.add('is-dragging'); });
+        el.addEventListener('dragend', function () { dragId = null; el.classList.remove('is-dragging'); });
+        return el;
+      }
+      function dropOn(cell, key) {
+        cell.addEventListener('dragover', function (e) { if (!dragId) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; cell.classList.add('is-drop'); });
+        cell.addEventListener('dragleave', function (e) { if (!cell.contains(e.relatedTarget)) cell.classList.remove('is-drop'); });
+        cell.addEventListener('drop', function (e) {
+          e.preventDefault(); cell.classList.remove('is-drop');
+          var p = byId[dragId || e.dataTransfer.getData('text/plain')]; dragId = null;
+          if (p) planDialog({ post: p, date: key, time: p.scheduledAt ? tbTime(p.scheduledAt) : '10:00' });
+        });
+      }
+      function calPost(p) {
+        var at = postDate(p);
+        var a = h('a', { class: 'camp-cal__post camp-cal__post--' + p.status, href: '#/posts/' + p.id,
+          title: t('status.' + p.status) + (at ? ' · ' + tbTime(at) + ' (GMT+4)' : '') + ': ' + p.caption }, [
+          imageEl(p.imageIds[0], 'camp-cal__pimg'),
+          h('span', { class: 'camp-cal__ptext' }, [at ? h('strong', {}, tbTime(at) + ' ') : null, shortText(p.caption, 20)])]);
+        return p.status === 'scheduled' ? draggable(a, p) : a;
+      }
       var grid = h('div', { class: 'camp-cal__grid', role: 'grid', 'aria-label': first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) });
       var wk = h('div', { class: 'camp-cal__week', role: 'row' });
       for (var i = 0; i < 7; i++) wk.appendChild(h('div', { class: 'camp-cal__dow', role: 'columnheader' }, new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' })));
@@ -1284,24 +1353,36 @@
       var cells = [];
       for (var b = 0; b < lead; b++) cells.push(h('div', { class: 'camp-cal__cell camp-cal__cell--blank', role: 'gridcell' }));
       for (var d = 1; d <= daysIn; d++) {
-        var key = dayKey(new Date(first.getFullYear(), first.getMonth(), d));
-        cells.push(h('div', { class: 'camp-cal__cell' + (key === dayKey(now) ? ' is-today' : ''), role: 'gridcell' }, [
-          h('span', { class: 'camp-cal__num' }, String(d)),
-          (byDay[key] || []).map(function (p) { return h('a', { class: 'camp-cal__post camp-cal__post--' + p.status, href: '#/posts/' + p.id, title: t('status.' + p.status) + ': ' + p.caption }, [h('span', { class: 'camp-cal__st' }, t('status.' + p.status)), ' ', p.caption.slice(0, 24)]); })
-        ]));
+        (function (key, dayNum) {
+          var past = key < today;
+          var cell = h('div', { class: 'camp-cal__cell' + (key === today ? ' is-today' : '') + (past ? ' is-past' : ''), role: 'gridcell' }, [
+            h('div', { class: 'camp-cal__top' }, [
+              h('span', { class: 'camp-cal__num' }, String(dayNum)),
+              canPlan && !past ? h('button', { type: 'button', class: 'camp-cal__add', title: t('cal.addDay', { date: fmtDate(key, true) }),
+                'aria-label': t('cal.addDay', { date: fmtDate(key, true) }), onclick: function () { planDialog({ date: key, ready: ready }); } }, '+') : null])
+          ].concat((byDay[key] || []).map(calPost)));   // one flat list: append() flattens one level only
+          if (canPlan && !past) dropOn(cell, key);
+          cells.push(cell);
+        })(dayKey(new Date(first.getFullYear(), first.getMonth(), d)), d);
       }
       for (var r = 0; r < cells.length; r += 7) grid.appendChild(h('div', { class: 'camp-cal__week', role: 'row' }, cells.slice(r, r + 7)));
       function shift(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); load(); }
+      var strip = h('section', { class: 'camp-cal__ready', 'aria-labelledby': 'camp-cal-ready-h' }, [
+        h('h2', { class: 'camp-cal__readyh', id: 'camp-cal-ready-h' }, t(canPlan ? 'cal.ready' : 'cal.readyView')),
+        ready.length ? h('ul', { class: 'camp-cal__readylist' }, ready.map(function (p) {
+          return h('li', {}, [draggable(h('a', { class: 'camp-cal__rtile', href: '#/posts/' + p.id, title: p.caption }, [
+            imageEl(p.imageIds[0], 'camp-cal__rimg'), h('span', { class: 'camp-cal__rtext' }, shortText(p.caption, 30))]), p)]);
+        })) : h('p', { class: 'camp-note' }, t('cal.readyEmpty'))]);
       return h('div', {}, [
+        strip,
         h('div', { class: 'camp-cal__bar' }, [
           h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { shift(-1); } }, t('cal.prev')),
           h('strong', { 'aria-live': 'polite' }, first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })),
-          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { calMonth = null; load(); } }, t('cal.today')),
-          h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { shift(1); } }, t('cal.next'))]),
-        h('div', { class: 'camp-cal', tabindex: '0', role: 'region', 'aria-label': t('posts.calendar') }, grid),
-        undated.length ? h('section', { class: 'camp-card' }, [h('h2', { class: 'camp-h2' }, t('cal.undated')), h('ul', {}, undated.map(function (p) {
-          return h('li', {}, [chip(p.status), ' ', h('a', { class: 'camp-link', href: '#/posts/' + p.id }, p.caption)]);
-        }))]) : null
+          h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
+            canPlan ? h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { planDialog({ ready: ready }); } }, t('cal.add')) : null,
+            h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { calMonth = null; load(); } }, t('cal.today')),
+            h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function () { shift(1); } }, t('cal.next'))])]),
+        h('div', { class: 'camp-cal', tabindex: '0', role: 'region', 'aria-label': t('posts.calendar') }, grid)
       ]);
     }
     load();
@@ -4276,7 +4357,6 @@
         btns([soonBtn('set.lim.change')])
       ]),
       card('team', 'set.team', teamCard()),
-      card('goals', 'goal.title', goalsCard()),
       card('notify', 'set.notify', [h('p', { class: 'camp-note' }, t('set.notify.note')), notify]),
       card('data', 'set.data', [h('p', { class: 'camp-note' }, t('set.data.note'))].concat(danger), 'danger')
     ]), 'nav.settings');
@@ -5000,10 +5080,14 @@
     var name = h('input', { type: 'text', id: 'camp-goal-name', class: 'camp-input', maxlength: '60', value: g ? g.name : '' });
     var nameKa = h('input', { type: 'text', id: 'camp-goal-ka', class: 'camp-input', maxlength: '60', value: g ? g.name_ka || '' : '' });
     var desc = textArea('camp-goal-desc', g ? g.description : '', R.textMax, 3), tpl = textArea('camp-goal-tpl', g ? g.template_ka || '' : '', R.textMax, 3);
+    // who the new goal is for: the chosen company, or every company (internal members only; 0051)
+    var internal = !access || access.allCompanies !== false;
+    var forSel = !g && internal && ctx.business ? select('camp-goal-for', [[ctx.business, bizName(ctx.business)], ['', t('goal.allCompanies')]], ctx.business) : null;
     return openDialog({
       title: g ? t('goal.editTitle', { code: goalName(g) }) : t('goal.addTitle'), wide: true,
       body: h('div', { class: 'camp-coform' }, [
         h('div', { class: 'camp-row' }, [field('goal.f.name', name, null, 'camp-goal-name'), field('goal.f.nameKa', nameKa, null, 'camp-goal-ka')]),
+        forSel ? field('goal.f.for', forSel, null, 'camp-goal-for') : null,
         field('goal.f.desc', desc, t('goal.f.desc.hint'), 'camp-goal-desc'),
         field('goal.f.tpl', tpl, t('goal.f.tpl.hint'), 'camp-goal-tpl'),
         err]),
@@ -5011,7 +5095,7 @@
       onAction: function () {
         err.hidden = true;
         // a new goal: for every company when made by an internal member, else for the chosen company (0051)
-        return api.saveGoal({ id: g ? g.id : null, business: g ? g.business : (access && access.allCompanies === false ? ctx.business : null), name: name.value, name_ka: nameKa.value, description: desc.value, template_ka: tpl.value })
+        return api.saveGoal({ id: g ? g.id : null, business: g ? g.business : (forSel ? forSel.value || null : (internal ? null : ctx.business)), name: name.value, name_ka: nameKa.value, description: desc.value, template_ka: tpl.value })
           .then(function (x) { saved = x; toast(t('goal.saved', { code: x.name }), 'info'); }, function (e) { showFormError(err, e); return false; });
       },
       onOpen: function () { name.focus(); }

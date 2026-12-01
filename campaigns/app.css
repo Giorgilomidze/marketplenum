@@ -352,6 +352,18 @@ fieldset:not([disabled]) .camp-imgpick:has(input:disabled) { opacity: .5; cursor
 /* Live Creative step: choose a published Facebook post */
 .camp-postlist { display: flex; flex-direction: column; gap: var(--space-2); }
 .camp-postlist:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Posts as tiles (owner, 1 Dec 2026): first picture, first ~30 characters (whole text on hover), status, date */
+.camp-postgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.camp-posttile { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-2);
+  background: var(--surface-raised); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.camp-posttile__link { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; color: inherit; text-decoration: none; }
+.camp-posttile__link:hover .camp-posttile__cap, .camp-posttile__link:focus-visible .camp-posttile__cap { text-decoration: underline; }
+.camp-posttile__link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: var(--radius-sm); }
+.camp-posttile__img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface); }
+.camp-posttile__img.camp-img-empty { display: grid; place-items: center; font-size: var(--type-caption); color: var(--ink-soft); }
+.camp-posttile__cap { font-size: var(--type-body-sm); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-posttile__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--type-caption); }
+.camp-goalspanel { margin-bottom: var(--space-4); }
 .camp-postlist__status { margin-top: var(--space-2); }
 .camp-postlist__paste { margin-top: var(--space-4); }
 .camp-postlist__paste summary { cursor: pointer; padding: var(--space-2) 0; color: var(--accent-deep); }
@@ -389,6 +401,31 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-cal__post--published { border-color: var(--ok); } .camp-cal__post--scheduled { border-color: var(--partner); }
 .camp-cal__post--draft, .camp-cal__post--needs_approval { border-color: var(--watch); }
 .camp-cal__st { font-weight: 500; }
+/* Planning in the calendar (owner, 1 Dec 2026): approved posts to drag, "+" on every coming day, posts as small tiles */
+.camp-cal__ready { margin: 0 0 var(--space-3); }
+.camp-cal__readyh { margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: var(--type-body-sm); font-weight: 500; }
+.camp-cal__readylist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.camp-cal__rtile { display: flex; align-items: center; gap: var(--space-2); width: 210px; padding: var(--space-1); color: inherit; text-decoration: none;
+  background: var(--surface-raised); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.camp-cal__rtile[draggable="true"], .camp-cal__post[draggable="true"] { cursor: grab; }
+.camp-cal__rtile:hover .camp-cal__rtext { text-decoration: underline; }
+.camp-cal__rimg { width: 40px; height: 40px; flex: 0 0 40px; object-fit: cover; border-radius: var(--radius-sm); }
+.camp-cal__rtext { min-width: 0; font-size: var(--type-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.is-dragging { opacity: .45; }
+.camp-cal__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.camp-cal__add { width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface-raised);
+  color: var(--ink); font-size: var(--type-body); line-height: 1; cursor: pointer; opacity: 0; }
+.camp-cal__cell:hover .camp-cal__add, .camp-cal__add:focus-visible { opacity: 1; }
+.camp-cal__add:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+@media (pointer: coarse) { .camp-cal__add { opacity: 1; } }
+.camp-cal__cell.is-drop { outline: 2px dashed var(--accent-deep); outline-offset: -2px; background: var(--surface); }
+.camp-cal__cell.is-past .camp-cal__num { opacity: .55; }
+.camp-cal__post { display: flex; align-items: center; gap: var(--space-1); color: inherit; text-decoration: none; min-width: 0; }
+.camp-cal__pimg { width: 20px; height: 20px; flex: 0 0 20px; object-fit: cover; border-radius: 3px; }
+.camp-cal__ptext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-cal__pimg.camp-img-empty, .camp-cal__rimg.camp-img-empty { font-size: 0; background: var(--surface); }
+.camp-plan__post { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-body-sm); }
+.camp-plan__img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: var(--radius-sm); }
 .camp-compose { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1100px) { .camp-compose { grid-template-columns: minmax(0, 1fr) 380px; } .camp-compose__prev { position: sticky; top: var(--space-4); } }
 .camp-fb { border: 1px solid var(--rule); border-radius: var(--radius-md); background: #fff; color: var(--ink); overflow: hidden; }
