@@ -257,6 +257,9 @@
 .camp-chart--static { min-height: 0; }
 .camp-chart--static svg { position: static; min-width: 520px; width: 100%; height: auto; }
 .camp-chart__tick { font-size: 11px; fill: var(--ink-soft); font-family: var(--font-body); }
+/* A card title with something on its right (1 Dec 2026: the Dashboard's "Sample numbers" label) */
+.camp-cardtop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.camp-cardtop > .camp-h2 { margin: 0; }
 .camp-chart__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--type-caption); margin: 0 0 var(--space-2); }
 /* Dashboard: the daily chart and "Spend by campaign" side by side from 1400px (the line chart needs ~520px) */
 .camp-dashrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); align-items: start; }

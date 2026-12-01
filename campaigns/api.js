@@ -430,7 +430,9 @@
       settleReviews();
       var days = f.range || 30, t = today();
       var cs = state.campaigns.filter(function (c) {
-        return (!f.business || c.business === f.business) && (!f.account || f.account === 'all' || c.accountId === f.account);
+        // On the live site these are still sample campaigns (real Meta numbers come with ADS-46), so the chosen real ad
+        // account does not filter them (owner, 1 Dec 2026: the Dashboard showed 0 for Edelweiss's real account).
+        return (!f.business || c.business === f.business) && (!f.account || f.account === 'all' || isLive() || c.accountId === f.account);
       });
       var series = [], k = { spend: 0, reach: 0, messages: 0 };
       for (var i = days - 1; i >= 0; i--) {
@@ -454,7 +456,7 @@
           costPerMessage: k.messages ? Math.round(k.spend / k.messages * 100) / 100 : null,
           activeCampaigns: cs.filter(function (c) { return c.status === 'active'; }).length
         },
-        series: series, campaigns: rows, alerts: alerts, updatedAt: new Date().toISOString()
+        series: series, campaigns: rows, alerts: alerts, updatedAt: new Date().toISOString(), sample: true
       });
     });
   }

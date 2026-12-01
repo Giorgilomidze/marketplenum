@@ -621,6 +621,11 @@
      --------------------------------------------------------------------- */
   function viewDashboard(tok) {
     var body = h('div', {}, skeleton(5));
+    // "Sample numbers" (owner, 1 Dec 2026) until the real Meta numbers are connected; hover or focus explains it.
+    // It sits in the chart card's title row: on the filter line it pushed the line onto two rows at 1535 px.
+    var sampleTag = h('span', { class: 'camp-tipwrap camp-dashsample', hidden: true }, [
+      h('span', { class: 'camp-chip camp-chip--sample', tabindex: '0', 'aria-describedby': 'camp-dash-sample-tip' }, t('dash.sample')),
+      h('span', { class: 'camp-tip', id: 'camp-dash-sample-tip', role: 'tooltip' }, t('dash.sample.tip'))]);
     var tools = [
       h('div', { class: 'camp-chips', role: 'group', 'aria-label': t('dash.range') }, [7, 30, 90].map(function (d) {
         return h('button', { type: 'button', class: 'camp-filter', 'aria-pressed': String(d === dashRange), onclick: function () { dashRange = d; refresh(); } }, t('dash.days', { n: d }));
@@ -636,6 +641,7 @@
     api.getDashboard({ range: dashRange, business: ctx.business, account: ctx.account }).then(function (d) {
       if (stale(tok)) return;
       body.innerHTML = '';
+      sampleTag.hidden = !d.sample;
       var k = d.kpis;
       var cards = [['col.spend', money(k.spend)], ['dash.reach', num(k.reach)], ['col.messages', num(k.messages)], ['col.cpm', money(k.costPerMessage)], ['dash.active', num(k.activeCampaigns)]];
       kpiBox.innerHTML = '';
@@ -645,7 +651,7 @@
       var top = d.campaigns.slice().sort(function (a, b) { return (b.spend || 0) - (a.spend || 0); }).slice(0, DASH_CAMPAIGNS);
       // The daily chart and, beside it, where the money went (one row on wide screens, stacked below 1400px).
       body.appendChild(h('div', { class: 'camp-dashrow' }, [
-        h('section', { class: 'camp-card camp-card--fill', 'aria-labelledby': 'camp-d-chart' }, [h('h2', { class: 'camp-h2', id: 'camp-d-chart' }, t('dash.chartTitle')), lineChart(d.series)]),
+        h('section', { class: 'camp-card camp-card--fill', 'aria-labelledby': 'camp-d-chart' }, [h('div', { class: 'camp-cardtop' }, [h('h2', { class: 'camp-h2', id: 'camp-d-chart' }, t('dash.chartTitle')), sampleTag]), lineChart(d.series)]),
         h('section', { class: 'camp-card', 'aria-labelledby': 'camp-d-bars' }, [h('h2', { class: 'camp-h2', id: 'camp-d-bars' }, t('dash.byCampaign')),
           h('p', { class: 'camp-chart__legend' }, t('dash.byCampaignNote', { n: dashRange })), spendBars(top)])
       ]));
