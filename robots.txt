@@ -1,3 +1,14 @@
-# Marketplenum: closed to search engines until the real front page is ready (MKT-03).
+# Marketplenum: closed to search engines for now (owner, 2 Dec 2026: stay hidden from Google;
+# the pages also carry noindex). Link-preview robots may read the pages, so a shared link shows
+# its picture and title; they do not put pages into a search index.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: WhatsApp
+User-agent: TelegramBot
+User-agent: Slackbot-LinkExpanding
+Allow: /
+
 User-agent: *
 Disallow: /
