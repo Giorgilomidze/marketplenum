@@ -480,14 +480,19 @@
      Live site (1 Dec 2026, SQL 0051, owner: "server first"): table ads_posts, read by company rights, written only
      through ads_post_save / ads_post_move / ads_post_delete (and ads_post_decide for approvals, 0039), which keep
      the flow below and the company roles. Sample mode keeps the browser state. */
-  var POST_COLS = 'id,business_id,status,caption,product_ids,image_ids,goal_id,scheduled_at,published_at,sent_back_note,approved_at,created_at,updated_at';
+  // Posting (1 Dec 2026, SQL 0052): channels (facebook / instagram), media = the Instagram-ready copies, aiLabel,
+  // publish = the result per channel ({ state, id, url, error, code, dry_run }), publishError, dryRun.
+  var POST_COLS = 'id,business_id,status,caption,product_ids,image_ids,goal_id,scheduled_at,published_at,sent_back_note,approved_at,created_at,updated_at,' +
+    'channels,media,ai_label,publish,publish_error,dry_run';
   function postRow(r) {
     return { id: r.id, business: r.business_id, status: r.status, caption: r.caption || '', productIds: r.product_ids || [], imageIds: r.image_ids || [],
-      goalId: r.goal_id || null, scheduledAt: r.scheduled_at || undefined, publishedAt: r.published_at || undefined, sentBackNote: r.sent_back_note || '' };
+      goalId: r.goal_id || null, scheduledAt: r.scheduled_at || undefined, publishedAt: r.published_at || undefined, sentBackNote: r.sent_back_note || '',
+      channels: r.channels || [], media: r.media || [], aiLabel: !!r.ai_label, publish: r.publish || {}, publishError: r.publish_error || '', dryRun: !!r.dry_run };
   }
   function postJson(j) {
     return { id: j.id, business: j.business, status: j.status, caption: j.caption || '', productIds: j.productIds || [], imageIds: j.imageIds || [],
-      goalId: j.goalId || null, scheduledAt: j.scheduledAt || undefined, publishedAt: j.publishedAt || undefined, sentBackNote: j.sentBackNote || '' };
+      goalId: j.goalId || null, scheduledAt: j.scheduledAt || undefined, publishedAt: j.publishedAt || undefined, sentBackNote: j.sentBackNote || '',
+      channels: j.channels || [], media: j.media || [], aiLabel: !!j.aiLabel, publish: j.publish || {}, publishError: j.publishError || '', dryRun: !!j.dryRun };
   }
   // The server's reasons (0051 / 0039) as the tool's texts.
   var POST_ERRS = { only_drafts: 'post.err.onlyDrafts', caption_required: 'post.err.caption', caption_too_long: 'post.err.captionLong',
@@ -495,7 +500,10 @@
     publish_later: 'post.err.publishLater', not_approved: 'post.err.notApproved', time_required: 'post.err.time', time_past: 'post.err.timePast',
     illegal_move: 'post.err.move', not_waiting: 'post.err.notWaiting', published_stays: 'post.err.published',
     name_required: 'goal.err.name', name_too_long: 'goal.err.nameLong', description_required: 'goal.err.description',
-    description_too_long: 'goal.err.descriptionLong', template_too_long: 'goal.err.templateLong' };
+    description_too_long: 'goal.err.descriptionLong', template_too_long: 'goal.err.templateLong',
+    bad_channel: 'pub.err.bad_channel', bad_media: 'pub.err.bad_media', no_facebook: 'pub.err.no_facebook', no_instagram: 'pub.err.no_instagram',
+    ig_needs_picture: 'pub.err.ig_needs_picture', ig_caption_long: 'pub.err.ig_caption_long', ig_hashtags: 'pub.err.ig_hashtags',
+    media_missing: 'pub.err.media_missing', publishing_now: 'pub.err.publishing_now' };
   function postError(e, gone) {
     var m = String((e && e.message) || ''), k = null;
     Object.keys(POST_ERRS).some(function (w) { if (m.indexOf(w) !== -1) { k = POST_ERRS[w]; return true; } return false; });
@@ -549,14 +557,17 @@
       if (prods.length > POST_MAX_PRODUCTS) throw codeError('pp.max', { max: POST_MAX_PRODUCTS });
       if (imgs.length > POST_MAX_IMAGES) throw codeError('pp.img.max', { max: POST_MAX_IMAGES });
       if (isLive()) return postRpc('ads_post_save', { p_id: d.id || null, p_business: d.business, p_caption: d.caption || '',
-        p_product_ids: prods, p_image_ids: imgs, p_goal: d.goalId || null }).then(postJson);
+        p_product_ids: prods, p_image_ids: imgs, p_goal: d.goalId || null,
+        p_channels: Array.isArray(d.channels) ? d.channels : null, p_ai_label: typeof d.aiLabel === 'boolean' ? d.aiLabel : null }).then(postJson);
       var p = d.id ? state.posts.filter(function (x) { return x.id === d.id; })[0] : null;
       if (p) {
         if (p.status !== 'draft') throw new Error('only drafts can be edited');
         p.productIds = prods; p.caption = d.caption; p.imageIds = imgs; p.goalId = d.goalId || null;
+        if (Array.isArray(d.channels)) p.channels = d.channels.slice(); if (typeof d.aiLabel === 'boolean') p.aiLabel = d.aiLabel;
         audit('post.saved', 'post', p.id, 'draft updated | ' + prods.length + ' product(s), ' + imgs.length + ' picture(s)');
       } else {
-        p = { id: newId('post'), business: d.business, status: 'draft', productIds: prods, caption: d.caption, imageIds: imgs, goalId: d.goalId || null };
+        p = { id: newId('post'), business: d.business, status: 'draft', productIds: prods, caption: d.caption, imageIds: imgs, goalId: d.goalId || null,
+          channels: Array.isArray(d.channels) ? d.channels.slice() : [], aiLabel: !!d.aiLabel, media: [], publish: {} };
         state.posts.unshift(p);
         audit('post.created', 'post', p.id, 'draft created' + (via ? ' | via ' + via : ''));
       }
@@ -582,6 +593,53 @@
       save();
       return wait(p);
     });
+  }
+  // Claude drafts the post text (1 Dec 2026, Edge Function ads-write-post; live only) from the goal, the post's products
+  // and pictures, the text already in the box (as notes) and the company's information. Nothing is saved here.
+  // d: { business, goalId, productIds, imageIds, notes, language: 'ka' | 'en', postId }. Resolves with the text.
+  function writePost(d) {
+    if (!isLive()) return Promise.reject(codeError('comp.ai.mock'));
+    return init().then(function () {
+      return callFn('ads-write-post', { business_id: d.business, goal_id: d.goalId || null, product_ids: d.productIds || [], image_ids: d.imageIds || [],
+        notes: d.notes || '', language: d.language === 'en' ? 'en' : 'ka', post_id: d.postId || null });
+    }).then(fnResult).then(function (r) { return String(r.text || ''); });
+  }
+  // ---- Posting to Facebook / Instagram (1 Dec 2026, SQL 0052, Edge Function ads-publish; live only) ----
+  // One Instagram-ready copy (a JPEG made in the browser) into the library folder of the post: <company>/post/<post>/.
+  function uploadPostCopy(business, postId, n, blob) {
+    if (!isLive()) return Promise.reject(codeError('pub.err.mock'));
+    var path = business + '/post/' + postId + '/' + n + '-' + newRequestId().slice(0, 8) + '.jpg';
+    return init().then(function () {
+      return client.storage.from(IMG_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '3600' });
+    }).then(function (u) { must(u); return path; });
+  }
+  // The copies of a draft (list = [{ image_id, path, width, height, bytes }] in the post's order); old copies that are
+  // no longer used are removed afterwards (best effort).
+  function setPostMedia(postId, list, oldPaths) {
+    return postRpc('ads_post_set_media', { p_id: postId, p_media: list }).then(function (j) {
+      var keep = list.map(function (m) { return m.path; }), gone = (oldPaths || []).filter(function (x) { return keep.indexOf(x) === -1; });
+      if (gone.length) client.storage.from(IMG_BUCKET).remove(gone).then(function () {}, function () {});
+      return postJson(j);
+    });
+  }
+  // Links to look at a post's copies (1 hour), in the post's order; '' where a copy is missing.
+  function postMediaUrls(post) {
+    var paths = (post.media || []).map(function (m) { return m.path; });
+    if (!isLive() || !paths.length) return Promise.resolve([]);
+    return init().then(function () { return client.storage.from(IMG_BUCKET).createSignedUrls(paths, 3600); }).then(function (r) {
+      var rows = (r && r.data) || [];
+      return paths.map(function (p) { var x = rows.filter(function (y) { return y.path === p; })[0]; return x && x.signedUrl ? x.signedUrl : ''; });
+    }, function () { return paths.map(function () { return ''; }); });
+  }
+  // "Post now" / "Try again": resolves { status, publish, error, live }.
+  function publishNow(id) {
+    if (!isLive()) return Promise.reject(codeError('pub.err.mock'));
+    return init().then(function () { return callFn('ads-publish', { action: 'now', post_id: id }); }).then(fnResult);
+  }
+  // The safe permission test of a company: resolves { facebook: { ok, ... }, instagram: { ok, ... }, token }.
+  function checkPosting(business) {
+    if (!isLive()) return Promise.reject(codeError('pub.err.mock'));
+    return init().then(function () { return callFn('ads-publish', { action: 'check', business_id: business }); }).then(fnResult);
   }
   function deletePost(id) {
     return init().then(function () {
@@ -1947,7 +2005,8 @@
     listCampaigns: listCampaigns, getCampaign: getCampaign, createCampaign: createCampaign,
     moveCampaign: moveCampaign, duplicateCampaign: duplicateCampaign, getResults: getResults,
     getDashboard: getDashboard, listPosts: listPosts, getPost: getPost, savePost: savePost,
-    movePost: movePost, deletePost: deletePost, listAudit: listAudit, resetDemo: resetDemo,
+    movePost: movePost, deletePost: deletePost, writePost: writePost, listAudit: listAudit, resetDemo: resetDemo,
+    uploadPostCopy: uploadPostCopy, setPostMedia: setPostMedia, postMediaUrls: postMediaUrls, publishNow: publishNow, checkPosting: checkPosting,
     // Image library + stock (6 Nov 2026)
     imageRules: { accept: 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp', maxMb: IMG_MAX_MB, maxFiles: IMG_MAX_FILES },
     checkImageFile: checkImageFile, uploadImage: uploadImage, deleteImage: deleteImage, importStock: importStock,

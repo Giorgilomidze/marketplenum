@@ -1221,10 +1221,109 @@
   /* ---------------------------------------------------------------------
      8. Posts: list, calendar, composer
      --------------------------------------------------------------------- */
-  var POST_STATUSES = ['draft', 'needs_approval', 'approved', 'scheduled', 'published'];
+  var POST_STATUSES = ['draft', 'needs_approval', 'approved', 'scheduled', 'published', 'failed'];   // + 'publishing' (a moment, no filter)
   function postDate(p) { return p.scheduledAt || p.publishedAt || null; }
 
   var postsGoalsOpen = false;   // the Post goals panel on the Posts page (open / closed while the page is open)
+
+  // ---- Posting to Facebook / Instagram (owner, 1 Dec 2026; SQL 0052, Edge Function ads-publish) ----
+  var PUB_CHANNELS = ['facebook', 'instagram'];
+  // Instagram-ready copy of a library picture (owner: "add edges" — nothing is cut): JPEG, 1080 px wide, shape = ratio
+  // (the post's first picture, kept between Instagram's 4:5 and 1.91:1), the picture fitted inside on plain edges in the
+  // colour of its own border; under 8 MB. Resolves { blob, width, height, ratio }.
+  var IG_MIN_RATIO = 0.8, IG_MAX_RATIO = 1.91, IG_WIDTH = 1080;
+  function instagramCopy(im, ratio) {
+    var bad = function () { var e = new Error('copy'); e.key = 'pub.err.copy'; return e; };
+    if (!im || !im.url) return Promise.reject(bad());
+    return fetch(im.url).then(function (r) { if (!r.ok) throw bad(); return r.blob(); }).then(decodePicture).then(function (pic) {
+      var rr = ratio || Math.min(IG_MAX_RATIO, Math.max(IG_MIN_RATIO, pic.width / pic.height));
+      var W = IG_WIDTH, H = Math.round(IG_WIDTH / rr);
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var g = c.getContext('2d');
+      g.fillStyle = edgeColour(pic); g.fillRect(0, 0, W, H);
+      var s = Math.min(W / pic.width, H / pic.height), dw = Math.round(pic.width * s), dh = Math.round(pic.height * s);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(pic.source, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+      pic.done();
+      return jpegUnder(c, 8 * 1024 * 1024).then(function (blob) { return { blob: blob, width: W, height: H, ratio: rr }; });
+    });
+  }
+  // The average colour of a picture's outer edge (from a 24 × 24 sample), so the edges blend in; white for see-through edges.
+  function edgeColour(pic) {
+    var n = 24, c = document.createElement('canvas'); c.width = n; c.height = n;
+    var g = c.getContext('2d'); g.drawImage(pic.source, 0, 0, n, n);
+    var d = g.getImageData(0, 0, n, n).data, r = 0, gr = 0, b = 0, a = 0, k = 0;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if (x > 0 && x < n - 1 && y > 0 && y < n - 1) continue;
+      var i = (y * n + x) * 4; r += d[i]; gr += d[i + 1]; b += d[i + 2]; a += d[i + 3]; k++;
+    }
+    if (a / k < 128) return '#ffffff';
+    return 'rgb(' + Math.round(r / k) + ',' + Math.round(gr / k) + ',' + Math.round(b / k) + ')';
+  }
+  function jpegUnder(c, max) {
+    var qs = [0.9, 0.82, 0.72, 0.6];
+    function at(i) {
+      return new Promise(function (res, rej) { c.toBlob(function (b) { if (b) res(b); else rej(new Error('jpeg')); }, 'image/jpeg', qs[i]); })
+        .then(function (b) { return b.size <= max || i === qs.length - 1 ? b : at(i + 1); });
+    }
+    return at(0);
+  }
+  // The prepared copies as small pictures (approval window, the post's result box).
+  function copyStrip(urls) {
+    return h('div', { class: 'camp-copies' }, [h('p', { class: 'camp-sub' }, t('pub.copies'))].concat(urls.map(function (u, i) {
+      return u ? h('img', { class: 'camp-copies__img', src: u, alt: t('pub.copyAlt', { n: i + 1 }), loading: 'lazy' }) : null;
+    })));
+  }
+  // A channel's failure in the screen's language (the server's English sentence when the code is new).
+  var PUB_CODES = ['network', 'token', 'permission', 'ig_daily_limit', 'rate_limit', 'meta_busy', 'picture_shape', 'picture_file', 'fetch',
+    'blocked', 'ig_restricted', 'no_facebook', 'no_instagram', 'ig_needs_picture', 'media_missing', 'no_channel', 'no_meta_connection', 'meta_page'];
+  function pubCodeText(code, fallback) { return PUB_CODES.indexOf(code) !== -1 ? t('pub.code.' + code) : (fallback || t('pub.st.error')); }
+  // ads-publish's refusals ("Post now", "Test posting").
+  function pubErrText(e) {
+    var c = e && e.code;
+    if (['not_approved', 'already_published', 'publishing_now', 'no_channel', 'not_deployed'].indexOf(c) !== -1) return t('pub.err.' + c);
+    if (c === 'network') return t('srv.network');
+    if (companyErrText(c)) return companyErrText(c);
+    if (PUB_CODES.indexOf(c) !== -1) return t('pub.code.' + c);
+    return errText(e) || t('toast.failed');
+  }
+  // The safe permission test (owner OK, 1 Dec 2026): Facebook = an unpublished post, deleted at once; Instagram = a
+  // draft that is never published. Nothing appears publicly.
+  function testPosting(business, btn) {
+    btn.disabled = true;
+    api.checkPosting(business).then(function (r) {
+      btn.disabled = false;
+      var q = r.instagram && r.instagram.quota && r.instagram.quota.data && r.instagram.quota.data[0];
+      var line = function (c, o) {
+        if (!o) return null;
+        var ok = !!o.ok;
+        return h('li', { class: 'camp-pubres__row camp-pubres__row--' + (ok ? 'done' : 'error') }, [h('strong', {}, t('pub.ch.' + c) + ': '),
+          ok ? t('pub.check.ok.' + c) : pubCodeText(o.code, o.reason),
+          ok && c === 'facebook' && o.deleted === false ? h('span', { class: 'camp-pubres__why' }, t('pub.check.notDeleted')) : null,
+          ok && c === 'instagram' && q ? h('span', { class: 'camp-sub' }, ' ' + t('pub.check.quota', { n: q.quota_usage || 0, max: (q.config && q.config.quota_total) || 50 })) : null]);
+      };
+      return openDialog({ title: t('pub.check.title') + ' - ' + bizName(business), noCancel: true, actions: [{ label: t('common.close'), value: true }],
+        body: h('div', {}, [h('p', { class: 'camp-note' }, t('pub.check.intro')), h('ul', { class: 'camp-pubres__list' }, [line('facebook', r.facebook), line('instagram', r.instagram)]),
+          r.token === 'server' ? h('p', { class: 'camp-sub' }, t('pub.check.serverKey')) : null]) });
+    }, function (e) { btn.disabled = false; toast(pubErrText(e), 'act'); });
+  }
+  // "Write with Claude": the language of the post (Georgian unless the person chose English; kept in this browser).
+  var postLang = (function () { try { return localStorage.getItem('ads_post_lang') === 'en' ? 'en' : 'ka'; } catch (e) { return 'ka'; } })();
+  // ads-write-post's answers in plain words (Claude's key and credit: the same texts as in Messaging).
+  function writeErrText(e) {
+    var c = e && e.code;
+    if (c === 'no_claude_key' || c === 'claude_key') return t('msg.err.claudeKey');
+    if (c === 'claude_credit') return t('msg.err.claudeCredit');
+    if (c === 'nothing_to_write') return t('comp.ai.nothing');
+    if (c === 'no_text') return t('comp.ai.err.noText');
+    if (c === 'daily_limit') return t('comp.ai.err.limit');
+    if (c === 'not_deployed') return t('comp.ai.err.notDeployed');
+    if (c === 'bad_goal') return t('post.err.goal');
+    if (c === 'network') return t('srv.network');
+    if (companyErrText(c)) return companyErrText(c);
+    if (e && e.key) return t(e.key, e.vars);
+    return t('comp.ai.err') + (c === 'claude_error' && e.message ? ' ' + e.message : '');
+  }
   function viewPosts(tok) {
     var body = h('div', {}, skeleton(4));
     var chipsBox = h('div', { class: 'camp-filters__status' });
@@ -1444,13 +1543,15 @@
     load();
   }
 
-  // Facebook-style preview: the first picture ("+N" when the post has more) and the first product.
-  function postPreview(p, prods) {
+  // Facebook-style preview: the first picture ("+N" when the post has more) and the first product. urls = the prepared
+  // Instagram-ready copies (after sending for approval): then the first copy is shown, as it will be posted.
+  function postPreview(p, prods, urls) {
     var biz = bizName(p.business), ids = p.imageIds || [], first = prods[0] || null;
+    var pic = urls && urls[0] ? h('img', { class: 'camp-fb__img camp-fb__img--copy', src: urls[0], alt: '', loading: 'lazy' }) : imageEl(ids[0], 'camp-fb__img');
     return h('div', { class: 'camp-fb' }, [
       h('div', { class: 'camp-fb__head' }, [h('span', { class: 'camp-fb__avatar', 'aria-hidden': 'true' }, biz.charAt(0)), h('span', {}, [h('strong', {}, biz), h('span', { class: 'camp-sub' }, t('prev.meta'))])]),
       h('p', { class: 'camp-fb__text' }, p.caption || t('prev.empty')),
-      h('div', { class: 'camp-fb__media' }, [imageEl(ids[0], 'camp-fb__img'),
+      h('div', { class: 'camp-fb__media' }, [pic,
         ids.length > 1 ? h('span', { class: 'camp-fb__more' }, ['+' + (ids.length - 1), h('span', { class: 'visually-hidden' }, ' ' + t('pp.img.more'))]) : null]),
       first ? h('div', { class: 'camp-fb__prod' }, [h('span', {}, prodName(first) + (prods.length > 1 ? ' +' + (prods.length - 1) : '')),
         prods.length === 1 && first.price != null ? h('strong', {}, gel(first.price)) : null]) : null,
@@ -1627,8 +1728,8 @@
       var cap = h('textarea', { id: 'camp-p-caption', class: 'camp-input camp-textarea', rows: '6', 'aria-describedby': 'camp-p-count' }, post.caption);
       if (!editable) cap.disabled = true;
       cap.addEventListener('input', function () { post.caption = cap.value; upd(); });
-      // Post goal (13 Nov 2026): the goal's Georgian template writes the draft today; the AI writes it later
-      // from the goal's description (ADS-08 / plan ADS-45). The goal stays with the post.
+      // Post goal (13 Nov 2026): Claude writes the text from the goal's description ("Write with Claude", 1 Dec 2026);
+      // the goal's Georgian template fills a draft without AI. The goal stays with the post.
       var goalHint = h('p', { class: 'camp-hint', id: 'camp-p-goal-hint' });
       var goalSel = select('camp-p-goal', [['', t('comp.goal.none')]].concat(goalsCache.filter(function (g) { return !g.business || g.business === post.business; }).map(function (g) { return [g.id, goalName(g)]; })), post.goalId || '', function (v) {
         post.goalId = v || null; showGoal(); upd();
@@ -1638,9 +1739,8 @@
       function showGoal() {
         var g = goalsCache.filter(function (x) { return x.id === post.goalId; })[0];
         goalHint.textContent = g ? g.description : t('comp.goal.hint');
-        tplBtn.textContent = t(g ? 'comp.goal.write' : 'comp.template');
       }
-      var tplBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', disabled: !editable, onclick: function () {
+      var tplBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', disabled: !editable, onclick: function () {
         var chosen = curProducts(), list = chosen.length ? chosen : products.slice(0, 1);
         if (!list.length) { toast(t('comp.noProducts'), 'act'); return; }
         var goal = goalsCache.filter(function (x) { return x.id === post.goalId; })[0];
@@ -1649,6 +1749,66 @@
         post.caption = (cap.value ? cap.value + '\n' : '') + txt; cap.value = post.caption; upd(); cap.focus();
       } }, t('comp.template'));
       showGoal();
+      // Where the post goes (owner, 1 Dec 2026: real posting): only what the company has (its Facebook Page, an Instagram
+      // account linked to the Page); a new post starts with all of them ticked. None = plan only (nothing is posted).
+      var bizInfo = settings.businesses.filter(function (b) { return b.id === post.business; })[0] || {};
+      var hasCh = { facebook: !!bizInfo.pageId, instagram: !!bizInfo.instagramId };
+      if (!Array.isArray(post.channels)) post.channels = [];
+      if (!post.id && !post.channels.length) post.channels = PUB_CHANNELS.filter(function (c) { return hasCh[c]; });
+      var chk = {};
+      var chanBox = h('fieldset', { class: 'camp-fieldset camp-chanpick' }, [h('legend', { class: 'camp-label' }, t('pub.where'))].concat(PUB_CHANNELS.map(function (c) {
+        chk[c] = h('input', { type: 'checkbox', id: 'camp-p-ch-' + c, checked: post.channels.indexOf(c) !== -1, disabled: !editable || (!hasCh[c] && post.channels.indexOf(c) === -1) });
+        chk[c].addEventListener('change', function () { post.channels = PUB_CHANNELS.filter(function (x) { return chk[x].checked; }); upd(); });
+        return h('label', { class: 'camp-option camp-option--inline', for: 'camp-p-ch-' + c }, [chk[c], h('span', {}, t('pub.ch.' + c)),
+          hasCh[c] ? null : h('span', { class: 'camp-sub' }, ' (' + t('pub.ch.missing.' + c) + ')')]);
+      })));
+      // Instagram's "AI-generated" label: ticked by itself when the post uses AI-made pictures (a new post), the person decides.
+      var aiPics = function () { return post.imageIds.some(function (id) { var im = imageById(id); return !!im && (im.folder === 'ai' || im.source === 'ai'); }); };
+      var aiTouched = !!post.id;
+      if (!post.id) post.aiLabel = aiPics();
+      var aiCb = h('input', { type: 'checkbox', id: 'camp-p-ailabel', checked: !!post.aiLabel, disabled: !editable });
+      aiCb.addEventListener('change', function () { aiTouched = true; post.aiLabel = aiCb.checked; });
+      chanBox.appendChild(h('label', { class: 'camp-option camp-option--inline camp-chanpick__ai', for: 'camp-p-ailabel', title: t('pub.ai.tip') }, [aiCb, h('span', {}, t('pub.ai'))]));
+      var igHint = h('p', { class: 'camp-hint', id: 'camp-p-ighint' });
+      // "Write with Claude" (owner, 1 Dec 2026): Claude drafts the text from the goal, the post's products and pictures,
+      // the text already in the box (as notes) and the company's information (Edge Function ads-write-post). The draft
+      // replaces the box; "Back to my text" brings the old text back. Nothing is saved until the person saves.
+      var aiRow = null;
+      if (editable) {
+        var aiLang = select('camp-p-ailang', [['ka', t('comp.ai.lang.ka')], ['en', t('comp.ai.lang.en')]], postLang, function (v) {
+          postLang = v; try { localStorage.setItem('ads_post_lang', v); } catch (e) { /* private mode */ }
+        });
+        aiLang.setAttribute('aria-label', t('comp.ai.lang'));
+        aiLang.setAttribute('title', t('comp.ai.lang'));
+        aiLang.classList.add('camp-aiwrite__lang');
+        var aiMsg = h('p', { class: 'camp-hint', role: 'status', 'aria-live': 'polite' });
+        var aiSay = function (text, warn) { aiMsg.className = 'camp-hint' + (warn ? ' camp-hint--warn' : ''); aiMsg.textContent = text; };
+        var oldText = null;
+        var undoBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', hidden: true, onclick: function () {
+          if (oldText == null) return;
+          post.caption = oldText; cap.value = oldText; oldText = null; undoBtn.hidden = true; aiMsg.textContent = ''; upd(); cap.focus();
+        } }, t('comp.ai.undo'));
+        var aiBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small', 'aria-describedby': 'camp-p-aihint', onclick: function () {
+          var before = cap.value;
+          if (!post.goalId && !post.productIds.length && !post.imageIds.length && !before.trim()) { aiSay(t('comp.ai.nothing'), true); return; }
+          aiBtn.disabled = true; aiBtn.textContent = t('comp.ai.writing'); aiSay(t('comp.ai.wait'));
+          api.writePost({ business: post.business, goalId: post.goalId, productIds: post.productIds, imageIds: post.imageIds,
+            notes: before, language: aiLang.value, postId: post.id }).then(function (text) {
+            if (stale(tok)) return;
+            post.caption = text; cap.value = text; upd();
+            oldText = before.trim() ? before : null; undoBtn.hidden = oldText == null;
+            aiSay(t('comp.ai.done'));
+            cap.focus();
+          }, function (e) {
+            if (!stale(tok)) aiSay(writeErrText(e), true);
+          }).then(function () {
+            if (!stale(tok)) { aiBtn.disabled = false; aiBtn.textContent = t('comp.ai.write'); }
+          });
+        } }, t('comp.ai.write'));
+        aiRow = h('div', { class: 'camp-aiwrite' }, [
+          h('div', { class: 'camp-aiwrite__row' }, [aiBtn, aiLang, undoBtn, tplBtn]),
+          h('p', { class: 'camp-hint', id: 'camp-p-aihint' }, t('comp.ai.hint')), aiMsg]);
+      }
       function curProducts() { return post.productIds.map(function (x) { return byId[x]; }).filter(Boolean); }
       // Finished post pictures join the post in product order, up to the limit. Returns how many fit.
       function addPictures(list) {
@@ -1660,16 +1820,28 @@
         imgPick.redraw(); upd();
         return added;
       }
+      var mediaUrls = [];   // the prepared Instagram-ready copies (after sending for approval), shown instead of the originals
       function upd() {
+        if (!aiTouched && editable) { post.aiLabel = aiPics(); aiCb.checked = post.aiLabel; }
         risk.update(post.caption);
         count.textContent = t('comp.count', { n: post.caption.length, max: soft });
         count.className = 'camp-hint' + (post.caption.length > soft ? ' camp-hint--warn' : '');
-        prevBox.innerHTML = ''; prevBox.appendChild(postPreview(post, curProducts()));
+        // what Instagram allows (Meta: 2,200 characters, 30 hashtags, at least one picture)
+        var ig = post.channels.indexOf('instagram') !== -1, tags = (post.caption.match(/#[^\s#]+/g) || []).length;
+        var igBad = ig && (post.caption.length > 2200 || tags > 30 || !post.imageIds.length);
+        igHint.hidden = !ig;
+        igHint.className = 'camp-hint' + (igBad ? ' camp-hint--warn' : '');
+        igHint.textContent = !ig ? '' : (!post.imageIds.length ? t('pub.ig.needPic') + ' ' : '') + t('pub.ig.count', { n: tags, chars: post.caption.length });
+        prevBox.innerHTML = ''; prevBox.appendChild(postPreview(post, curProducts(), mediaUrls));
       }
-      // Dialog with the EXACT content, for Approve / Publish / Schedule.
-      function contentDialog(titleKey, confirmKey, withDate) {
+      // Dialog with the EXACT content, for Approve / Publish / Schedule / Post now (the prepared copies when there are).
+      function contentDialog(titleKey, confirmKey, withDate, vars) {
+        return api.postMediaUrls(post).then(function (urls) { return contentDialogWith(titleKey, confirmKey, withDate, vars, urls); });
+      }
+      function contentDialogWith(titleKey, confirmKey, withDate, vars, urls) {
         var risks = api.findRisks(post.caption), dt = null, ack = null;
-        var kids = [h('p', { class: 'camp-warn' }, t(titleKey + '.warn')), postPreview(post, curProducts()), h('p', { class: 'camp-total' }, t('comp.cost'))];
+        var kids = [h('p', { class: 'camp-warn' }, t(titleKey + '.warn', vars)), postPreview(post, curProducts(), urls), h('p', { class: 'camp-total' }, t('comp.cost'))];
+        if (urls && urls.length > 1) kids.push(copyStrip(urls));
         if (withDate) {
           var d = new Date(Date.now() + 86400000); d.setHours(10, 0, 0, 0);
           var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1688,7 +1860,75 @@
           }
         }).then(function (ok) { return ok ? (dt ? { scheduledAt: new Date(dt.value).toISOString() } : {}) : null; });
       }
-      function saveCurrent() { return api.savePost({ id: post.id, business: post.business, productIds: post.productIds, caption: post.caption, imageIds: post.imageIds, goalId: post.goalId || null }); }
+      function saveCurrent() {
+        return api.savePost({ id: post.id, business: post.business, productIds: post.productIds, caption: post.caption, imageIds: post.imageIds,
+          goalId: post.goalId || null, channels: post.channels.slice(), aiLabel: !!post.aiLabel });
+      }
+      // Sending for approval (1 Dec 2026): save; when the post goes to Facebook / Instagram with pictures, make the
+      // Instagram-ready copies (owner: plain edges, nothing cut) and store them with the post; then send it. The approver
+      // sees exactly these copies, and they are what is posted.
+      var prepMsg = h('p', { class: 'camp-hint', role: 'status', 'aria-live': 'polite' });
+      function sendForApproval(b) {
+        var say = function (k, v) { prepMsg.className = 'camp-hint'; prepMsg.textContent = t(k, v); };
+        b.disabled = true; say('pub.prep.saving');
+        saveCurrent().then(function (p) {
+          post.id = p.id;
+          var need = liveMode() && post.channels.length && post.imageIds.length;
+          return (need ? makeCopies(p, say) : Promise.resolve()).then(function () { return api.movePost(p.id, 'needs_approval'); }).then(function () {
+            toast(t('toast.post.needs_approval')); go('#/posts/' + p.id);
+          });
+        }).catch(function (e) {
+          b.disabled = false; prepMsg.className = 'camp-warn'; prepMsg.textContent = errText(e) || t('toast.failed');
+        });
+      }
+      function makeCopies(p, say) {
+        var ids = post.imageIds.slice(), out = [], ratio = null;
+        return ids.reduce(function (chain, id, i) {
+          return chain.then(function () {
+            say('pub.prep.picture', { n: i + 1, total: ids.length });
+            return instagramCopy(imageById(id), ratio).then(function (c) {
+              if (ratio == null) ratio = c.ratio;   // the first picture sets the post's shape (a carousel keeps one shape)
+              return api.uploadPostCopy(p.business, p.id, i + 1, c.blob).then(function (path) {
+                out.push({ image_id: id, path: path, width: c.width, height: c.height, bytes: c.blob.size });
+              });
+            });
+          });
+        }, Promise.resolve()).then(function () {
+          return api.setPostMedia(p.id, out, (post.media || []).map(function (m) { return m.path; }));
+        }).then(function (j) { post.media = j.media; });
+      }
+      // "Post now" / "Try again" (Approver or Admin): the exact content first, then ads-publish posts it.
+      function postNow(b) {
+        var where = post.channels.map(function (c) { return t('pub.ch.' + c); }).join(' + ');
+        contentDialog('dlg.postNow', 'pub.now.ok', false, { where: where }).then(function (r) {
+          if (!r) return;
+          b.disabled = true; toast(t('pub.posting'), 'info');
+          api.publishNow(post.id).then(function (res) {
+            if (res.status === 'published') toast(t(res.live ? 'pub.done' : 'pub.doneTest'));
+            else if (res.status === 'publishing') toast(t('pub.retrying'), 'info');
+            else toast(t('pub.failed'), 'act');
+            refresh();
+          }, function (e) { b.disabled = false; toast(pubErrText(e), 'act'); });
+        });
+      }
+      // Where it goes and what happened, per channel (links to the posts; the reason when it failed).
+      function resultBox() {
+        if (!post.channels.length) return h('p', { class: 'camp-note' }, t('pub.planOnly'));
+        var rows = post.channels.map(function (c) {
+          var s = (post.publish || {})[c] || null, st = s ? s.state : 'wait';
+          var line = st === 'done' ? t(s.dry_run ? 'pub.st.test' : 'pub.st.done') : st === 'retry' ? t('pub.st.retry') : st === 'error' ? t('pub.st.error')
+            : post.status === 'scheduled' && post.scheduledAt ? t('pub.st.planned', { when: fmtDateTime(post.scheduledAt) }) : t('pub.st.wait');
+          return h('li', { class: 'camp-pubres__row camp-pubres__row--' + st }, [h('strong', {}, t('pub.ch.' + c) + ': '), line,
+            s && s.url ? h('a', { class: 'camp-pubres__link', href: s.url, target: '_blank', rel: 'noopener' }, t('pub.open.' + c)) : null,
+            s && st !== 'done' && (s.code || s.error) ? h('span', { class: 'camp-pubres__why' }, pubCodeText(s.code, s.error)) : null]);
+        });
+        return h('section', { class: 'camp-pubres', 'aria-labelledby': 'camp-pubres-h' }, [
+          h('h3', { class: 'camp-h3', id: 'camp-pubres-h' }, t('pub.where')), h('ul', { class: 'camp-pubres__list' }, rows),
+          post.aiLabel ? h('p', { class: 'camp-sub' }, t('pub.ai.on')) : null,
+          post.status === 'published' && post.dryRun ? h('p', { class: 'camp-note' }, t('pub.testNote')) : null,
+          post.status === 'publishing' ? h('p', { class: 'camp-note' }, t('pub.busyNote')) : null,
+          mediaUrls.length ? copyStrip(mediaUrls) : null]);
+      }
       function guard() { if (!post.caption.trim()) { toast(t('err.caption'), 'act'); cap.focus(); return false; } return true; }
       function fail(e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); }
       function moveTo(to, extra, msg) { return api.movePost(post.id, to, extra).then(function () { toast(t(msg)); go('#/posts/' + post.id); }).catch(fail); }
@@ -1697,14 +1937,18 @@
       function btn(label, fn, kind) { actions.push(h('button', { type: 'button', class: 'camp-btn ' + (kind || 'camp-btn--ghost'), onclick: fn }, t(label))); }
       if (post.status === 'draft') {
         btn('comp.save', function () { if (!guard()) return; saveCurrent().then(function (p) { toast(t('toast.saved')); if (!post.id) go('#/posts/' + p.id); else refresh(); }).catch(fail); });
-        btn('comp.send', function () { if (!guard()) return; saveCurrent().then(function (p) { return api.movePost(p.id, 'needs_approval').then(function () { toast(t('toast.post.needs_approval')); go('#/posts/' + p.id); }); }).catch(fail); }, 'camp-btn--primary');
+        btn('comp.send', function (ev) { if (!guard()) return; sendForApproval(ev.currentTarget); }, 'camp-btn--primary');
       }
+      var canPost = !access || access.role === 'admin' || access.role === 'approver';
       if (post.status === 'needs_approval') btn('comp.approve', function () { contentDialog('dlg.approve', 'comp.approve').then(function (r) { if (r) moveTo('approved', null, 'toast.post.approved'); }); }, 'camp-btn--primary');
-      if (post.status === 'approved') btn('comp.schedule', function () { contentDialog('dlg.schedule', 'comp.schedule', true).then(function (r) { if (r) moveTo('scheduled', r, 'toast.post.scheduled'); }); });
+      if (liveMode() && canPost && post.channels.length && ['approved', 'scheduled', 'failed'].indexOf(post.status) !== -1) {
+        btn(post.status === 'failed' ? 'pub.retry' : 'pub.now', function (ev) { postNow(ev.currentTarget); }, 'camp-btn--primary');
+      }
+      if (post.status === 'approved' || post.status === 'failed') btn('comp.schedule', function () { contentDialog('dlg.schedule', 'comp.schedule', true).then(function (r) { if (r) moveTo('scheduled', r, 'toast.post.scheduled'); }); });
       if ((post.status === 'approved' || post.status === 'scheduled') && !liveMode()) btn('comp.publish', function () { contentDialog('dlg.publish', 'comp.publish').then(function (r) { if (r) moveTo('published', null, 'toast.post.published'); }); }, 'camp-btn--primary');
-      if (post.status === 'needs_approval' || post.status === 'approved') btn('comp.toDraft', function () { moveTo('draft', null, 'toast.post.draft'); });
+      if (post.status === 'needs_approval' || post.status === 'approved' || post.status === 'failed') btn('comp.toDraft', function () { moveTo('draft', null, 'toast.post.draft'); });
       if (post.status === 'scheduled') btn('comp.unschedule', function () { moveTo('approved', null, 'toast.post.approved'); });
-      if (post.id && post.status !== 'published') btn('comp.delete', function () {
+      if (post.id && post.status !== 'published' && post.status !== 'publishing') btn('comp.delete', function () {
         confirmDialog({ title: t('del.title'), message: t('del.text'), confirmLabel: t('comp.delete'), danger: true }).then(function (ok) {
           if (ok) api.deletePost(post.id).then(function () { toast(t('toast.deleted')); go('#/posts'); }).catch(fail);
         });
@@ -1715,12 +1959,22 @@
         editable ? null : h('p', { class: 'camp-note' }, t('comp.locked')),
         prodPick, imgPick.el, gen ? gen.el : null,
         h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: 'camp-p-goal' }, t('comp.goal')), goalSel, goalHint]),
-        h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: 'camp-p-caption' }, t('wiz.caption')), cap, count, tplBtn]),
+        h('div', { class: 'camp-field' }, [h('label', { class: 'camp-label', for: 'camp-p-caption' }, t('wiz.caption')), cap, count, igHint, aiRow]),
+        editable ? chanBox : resultBox(),
         h('h3', { class: 'camp-h3' }, t('policy.title')), risk,
-        h('div', { class: 'camp-btnrow' }, actions)
+        h('div', { class: 'camp-btnrow' }, actions), prepMsg
       ]);
       body.appendChild(h('div', { class: 'camp-compose' }, [form, h('div', { class: 'camp-card camp-compose__prev', 'aria-label': t('comp.preview') }, [h('h2', { class: 'camp-h2' }, t('comp.preview')), prevBox])]));
       upd();
+      // after approval the copies are what is posted: show them instead of the originals
+      if (!editable && (post.media || []).length) {
+        api.postMediaUrls(post).then(function (urls) {
+          if (stale(tok) || !urls.length) return;
+          mediaUrls = urls; upd();
+          var box = form.querySelector('.camp-pubres');
+          if (box) box.replaceWith(resultBox());
+        });
+      }
     }
   }
 
@@ -1972,8 +2226,13 @@
   }
   function decodePicture(blob) {
     if (window.createImageBitmap) {
-      return createImageBitmap(blob).then(function (b) { return { source: b, width: b.width, height: b.height, done: function () { if (b.close) b.close(); } }; });
+      // a type the fast decoder refuses (for example SVG) goes through the normal image loader below
+      return createImageBitmap(blob).then(function (b) { return { source: b, width: b.width, height: b.height, done: function () { if (b.close) b.close(); } }; },
+        function () { return decodeWithImg(blob); });
     }
+    return decodeWithImg(blob);
+  }
+  function decodeWithImg(blob) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(blob), img = new Image();
       img.onload = function () { resolve({ source: img, width: img.naturalWidth, height: img.naturalHeight, done: function () { URL.revokeObjectURL(url); } }); };
@@ -4219,6 +4478,9 @@
           } }, t('key.remove')));
         }
         if (legacy && s.id === 'meta') bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (e) { testMetaConnection(e.currentTarget); } }, t('health.btn')));
+        // the safe posting test (1 Dec 2026): may this company's key post on its Page and Instagram? Nothing appears publicly.
+        if (s.id === 'meta' && business && (c || legacy)) bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', title: t('pub.check.tip'),
+          onclick: function (e) { testPosting(business, e.currentTarget); } }, t('pub.check.btn')));
         if (legacy && s.id === 'gemini') bl.push(h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', onclick: function (e) { testGemini(e.currentTarget); } }, t('aimg.test.btn')));
         kids.push(btns(bl));
       } else kids.push(h('p', { class: 'camp-hint' }, t(business ? 'key.onlyAdmins' : 'key.onlyAgencyAdmins')));

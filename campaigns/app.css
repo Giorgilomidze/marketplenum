@@ -316,6 +316,7 @@
 .camp-chip--paused, .camp-chip--needs_approval { --c: var(--watch); }
 .camp-chip--in_review, .camp-chip--approved, .camp-chip--scheduled { --c: var(--partner); }
 .camp-chip--active, .camp-chip--published { --c: var(--ok); }
+.camp-chip--failed { --c: var(--act); } .camp-chip--publishing { --c: var(--partner); }
 .camp-chip--rejected { --c: var(--act); }
 /* Chips that are not a workflow status: connection, stock, image kind, sample */
 .camp-chip--on { --c: var(--ok); }
@@ -402,6 +403,7 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-cal__num { font-size: var(--type-caption); color: var(--ink-soft); }
 .camp-cal__post { display: block; font-size: var(--type-eyebrow); line-height: 1.3; padding: var(--space-1); border-radius: var(--radius-sm); background: var(--surface); border-left: 3px solid var(--partner); overflow: hidden; min-height: 28px; }
 .camp-cal__post--published { border-color: var(--ok); } .camp-cal__post--scheduled { border-color: var(--partner); }
+.camp-cal__post--failed { border-color: var(--act); } .camp-cal__post--publishing { border-color: var(--partner); }
 .camp-cal__post--draft, .camp-cal__post--needs_approval { border-color: var(--watch); }
 .camp-cal__st { font-weight: 500; }
 /* Planning in the calendar (owner, 1 Dec 2026): approved posts to drag, "+" on every coming day, posts as small tiles */
@@ -446,12 +448,33 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-plan__post { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-body-sm); }
 .camp-plan__img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: var(--radius-sm); }
 .camp-compose { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* Posting (owner, 1 Dec 2026): where it goes, the AI label, the result per channel, the prepared copies */
+.camp-chanpick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.camp-chanpick legend { width: 100%; margin-bottom: var(--space-1); }
+.camp-chanpick__ai { flex-basis: 100%; font-size: var(--type-body-sm); }
+.camp-pubres { margin: 0 0 var(--space-4); }
+.camp-pubres__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.camp-pubres__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--rule); background: var(--surface); border-radius: var(--radius-sm); font-size: var(--type-body-sm); }
+.camp-pubres__row--done { border-left-color: var(--ok); } .camp-pubres__row--error { border-left-color: var(--act); }
+.camp-pubres__row--retry, .camp-pubres__row--wait { border-left-color: var(--watch); }
+.camp-pubres__link { font-weight: 500; }
+.camp-pubres__why { flex-basis: 100%; color: var(--act); font-size: var(--type-caption); }
+.camp-copies { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); }
+.camp-copies .camp-sub { flex-basis: 100%; margin: 0; }
+.camp-copies__img { height: 72px; width: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface); }
+/* "Write with Claude" under the post text (owner, 1 Dec 2026): button, language, back to my text, Georgian template */
+.camp-aiwrite { margin-top: var(--space-2); }
+.camp-aiwrite__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.camp-aiwrite__lang { width: auto; }
+.camp-aiwrite .camp-hint:empty { display: none; }
 @media (min-width: 1100px) { .camp-compose { grid-template-columns: minmax(0, 1fr) 380px; } .camp-compose__prev { position: sticky; top: var(--space-4); } }
 .camp-fb { border: 1px solid var(--rule); border-radius: var(--radius-md); background: #fff; color: var(--ink); overflow: hidden; }
 .camp-fb__head { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3); }
 .camp-fb__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--partner); color: #fff; display: grid; place-items: center; font-weight: 500; flex: none; }
 .camp-fb__text { margin: 0; padding: 0 var(--space-3) var(--space-3); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--type-body-sm); }
 .camp-fb__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.camp-fb__img--copy { aspect-ratio: auto; max-height: 520px; object-fit: contain; background: var(--surface); }   /* the copy as it is posted */
 .camp-fb__media { position: relative; }
 .camp-fb__more { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: 999px; background: rgb(20 33 61 / 0.8); color: #fff; font-size: var(--type-body-sm); font-weight: 500; }
 .camp-fb__prod { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--surface); font-size: var(--type-body-sm); }
