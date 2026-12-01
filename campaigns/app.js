@@ -1367,11 +1367,18 @@
       }
       for (var r = 0; r < cells.length; r += 7) grid.appendChild(h('div', { class: 'camp-cal__week', role: 'row' }, cells.slice(r, r + 7)));
       function shift(n) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); load(); }
+      // Every post without a date, as the status filter shows them; only approved ones can be dragged or planned
+      // (owner, 1 Dec 2026: "I want to be able to see all posts but be able to post only approved posts").
+      var undated = posts.filter(function (p) { return !postDate(p); });
       var strip = h('section', { class: 'camp-cal__ready', 'aria-labelledby': 'camp-cal-ready-h' }, [
         h('h2', { class: 'camp-cal__readyh', id: 'camp-cal-ready-h' }, t(canPlan ? 'cal.ready' : 'cal.readyView')),
-        ready.length ? h('ul', { class: 'camp-cal__readylist' }, ready.map(function (p) {
-          return h('li', {}, [draggable(h('a', { class: 'camp-cal__rtile', href: '#/posts/' + p.id, title: p.caption }, [
-            imageEl(p.imageIds[0], 'camp-cal__rimg'), h('span', { class: 'camp-cal__rtext' }, shortText(p.caption, 30))]), p)]);
+        undated.length ? h('ul', { class: 'camp-cal__readylist' }, undated.map(function (p) {
+          var ok = p.status === 'approved';
+          var tile = h('a', { class: 'camp-cal__rtile camp-cal__rtile--' + p.status + (ok ? '' : ' is-waiting'), href: '#/posts/' + p.id,
+            title: (ok ? '' : t('cal.approveFirst') + ' ') + p.caption }, [
+            imageEl(p.imageIds[0], 'camp-cal__rimg'),
+            h('span', { class: 'camp-cal__rtext' }, [h('span', { class: 'camp-cal__rcap' }, shortText(p.caption, 30)), h('span', { class: 'camp-cal__rst' }, t('status.' + p.status))])]);
+          return h('li', {}, [ok ? draggable(tile, p) : tile]);
         })) : h('p', { class: 'camp-note' }, t('cal.readyEmpty'))]);
       return h('div', {}, [
         strip,
