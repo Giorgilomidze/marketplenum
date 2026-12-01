@@ -1,10 +1,12 @@
 /* =========================================================================
-   Marketplenum — landing.js (2 Dec 2026): the front page's explainer.
+   Marketplenum — landing.js (2 Dec 2026): the front page's explainers.
 
-   Four steps (Connect → Create → Approve → Publish) drawn on a 480 x 300
-   canvas in core.css § 8. This file only scales the canvas to its box,
-   switches the steps and pauses: the moving is done by CSS animations.
-   - It plays only while at least a third of it is on screen.
+   Three explainers, each a [data-stage] box with four steps drawn on a
+   480 x 300 canvas (core.css § 8): the hero (Connect → Create → Approve →
+   Publish), the Advertising row (Write → Pictures → Messages → Team) and the
+   Marketplace row (Connect → Data → SEO → A+). This file only scales each
+   canvas to its box, switches the steps and pauses: the moving is CSS.
+   - Each plays only while at least a third of it is on screen.
    - The step bar running out moves on to the next step (so pausing the CSS
      also pauses the timing); the pause button stops it (WCAG 2.2.2).
    - Visitors who ask for reduced motion get no autoplay; each step button
@@ -14,16 +16,16 @@
 (function () {
   'use strict';
 
-  function bootExplainer() {
-    var stage = document.querySelector('[data-stage]');
-    if (!stage) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function bootStage(stage) {
     var view = stage.querySelector('.st-view');
     var canvas = stage.querySelector('.st-canvas');
     var scenes = stage.querySelectorAll('.scene');
     var caps = stage.querySelectorAll('.st-caps p');
     var tabs = stage.querySelectorAll('.st-tab');
     var toggle = stage.querySelector('.st-toggle');
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!view || !canvas || !scenes.length || !toggle) return;
     var step = 0;
     var stopped = reduce;
     var visible = false;
@@ -34,7 +36,7 @@
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(view);
     else window.addEventListener('resize', fit);
 
-    // The post text "types" in word by word (each word its own delay in CSS).
+    // Texts marked data-typed "type" in word by word (each word its own delay in CSS).
     stage.querySelectorAll('[data-typed]').forEach(function (p) {
       var words = p.textContent.trim().split(/\s+/);
       p.textContent = '';
@@ -89,6 +91,8 @@
     setPaused();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootExplainer);
-  else bootExplainer();
+  function boot() { document.querySelectorAll('[data-stage]').forEach(bootStage); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
