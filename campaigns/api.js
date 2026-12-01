@@ -476,15 +476,60 @@
     });
   }
 
-  /* ---- posts ---- */
+  /* ---- posts ----
+     Live site (1 Dec 2026, SQL 0051, owner: "server first"): table ads_posts, read by company rights, written only
+     through ads_post_save / ads_post_move / ads_post_delete (and ads_post_decide for approvals, 0039), which keep
+     the flow below and the company roles. Sample mode keeps the browser state. */
+  var POST_COLS = 'id,business_id,status,caption,product_ids,image_ids,goal_id,scheduled_at,published_at,sent_back_note,approved_at,created_at,updated_at';
+  function postRow(r) {
+    return { id: r.id, business: r.business_id, status: r.status, caption: r.caption || '', productIds: r.product_ids || [], imageIds: r.image_ids || [],
+      goalId: r.goal_id || null, scheduledAt: r.scheduled_at || undefined, publishedAt: r.published_at || undefined, sentBackNote: r.sent_back_note || '' };
+  }
+  function postJson(j) {
+    return { id: j.id, business: j.business, status: j.status, caption: j.caption || '', productIds: j.productIds || [], imageIds: j.imageIds || [],
+      goalId: j.goalId || null, scheduledAt: j.scheduledAt || undefined, publishedAt: j.publishedAt || undefined, sentBackNote: j.sentBackNote || '' };
+  }
+  // The server's reasons (0051 / 0039) as the tool's texts.
+  var POST_ERRS = { only_drafts: 'post.err.onlyDrafts', caption_required: 'post.err.caption', caption_too_long: 'post.err.captionLong',
+    too_many_products: 'pp.max', too_many_pictures: 'pp.img.max', bad_picture: 'post.err.picture', bad_goal: 'post.err.goal',
+    publish_later: 'post.err.publishLater', not_approved: 'post.err.notApproved', time_required: 'post.err.time', time_past: 'post.err.timePast',
+    illegal_move: 'post.err.move', not_waiting: 'post.err.notWaiting', published_stays: 'post.err.published',
+    name_required: 'goal.err.name', name_too_long: 'goal.err.nameLong', description_required: 'goal.err.description',
+    description_too_long: 'goal.err.descriptionLong', template_too_long: 'goal.err.templateLong' };
+  function postError(e, gone) {
+    var m = String((e && e.message) || ''), k = null;
+    Object.keys(POST_ERRS).some(function (w) { if (m.indexOf(w) !== -1) { k = POST_ERRS[w]; return true; } return false; });
+    if (!k && (/not allowed/.test(m) || (e && e.code === '42501'))) k = 'post.err.notAllowed';
+    if (!k && (/not found/.test(m) || (e && e.code === 'P0002'))) k = gone || 'post.err.gone';
+    return k ? codeError(k, { max: k === 'pp.max' ? POST_MAX_PRODUCTS : POST_MAX_IMAGES }) : new Error(m || 'request failed');
+  }
+  function postRpc(name, args, gone) {
+    return init().then(function () { return client.rpc(name, args); }).then(function (r) {
+      if (r.error) throw postError(r.error, gone);
+      return r.data;
+    });
+  }
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function listPosts(f) {
     f = f || {};
     return init().then(function () {
+      if (isLive()) {
+        var q = client.from('ads_posts').select(POST_COLS).order('created_at', { ascending: false });
+        if (f.business) q = q.eq('business_id', f.business);
+        return q.then(mustDb).then(function (rows) { return (rows || []).map(postRow); });
+      }
       return wait(state.posts.filter(function (p) { return !f.business || p.business === f.business; }));
     });
   }
   function getPost(id) {
     return init().then(function () {
+      if (isLive()) {
+        if (!UUID_RE.test(String(id || ''))) throw new Error('not found');   // an old link to a browser-only post
+        return client.from('ads_posts').select(POST_COLS).eq('id', id).maybeSingle().then(mustDb).then(function (r) {
+          if (!r) throw new Error('not found');
+          return postRow(r);
+        });
+      }
       var p = state.posts.filter(function (x) { return x.id === id; })[0];
       if (!p) throw new Error('not found');
       return wait(p);
@@ -503,6 +548,8 @@
       var prods = idList(d.productIds), imgs = idList(d.imageIds);
       if (prods.length > POST_MAX_PRODUCTS) throw codeError('pp.max', { max: POST_MAX_PRODUCTS });
       if (imgs.length > POST_MAX_IMAGES) throw codeError('pp.img.max', { max: POST_MAX_IMAGES });
+      if (isLive()) return postRpc('ads_post_save', { p_id: d.id || null, p_business: d.business, p_caption: d.caption || '',
+        p_product_ids: prods, p_image_ids: imgs, p_goal: d.goalId || null }).then(postJson);
       var p = d.id ? state.posts.filter(function (x) { return x.id === d.id; })[0] : null;
       if (p) {
         if (p.status !== 'draft') throw new Error('only drafts can be edited');
@@ -519,6 +566,7 @@
   }
   function movePost(id, to, extra) {
     return init().then(function () {
+      if (isLive()) return postRpc('ads_post_move', { p_id: id, p_to: to, p_at: (extra && extra.scheduledAt) || null }).then(postJson);
       var p = state.posts.filter(function (x) { return x.id === id; })[0];
       if (!p) throw new Error('not found');
       if (FLOW.post[p.status].indexOf(to) === -1) throw new Error('illegal transition ' + p.status + ' -> ' + to);
@@ -537,6 +585,7 @@
   }
   function deletePost(id) {
     return init().then(function () {
+      if (isLive()) return postRpc('ads_post_delete', { p_id: id }).then(function () { return true; });
       var i = state.posts.findIndex(function (x) { return x.id === id; });
       if (i === -1) throw new Error('not found');
       if (state.posts[i].status === 'published') throw new Error('published posts cannot be deleted here');
@@ -765,9 +814,10 @@
 
   // Post goals (13 Nov 2026, owner: D1 Sell, D2 Stock replenishment ...). The goal's description tells
   // the AI what the post is for; until the AI text exists (ADS-08) the goal's Georgian template fills
-  // a draft. Kept in the demo state in BOTH modes until the database update; the screens say so.
+  // a draft. Live site (1 Dec 2026, SQL 0051): table ads_post_goals, a goal for every company of the workspace
+  // (business null, internal Admins) or for one company; sample mode: the demo state.
   // Goal: { id ('D1'), name, name_ka, description, template_ka }.
-  var GOAL_TEXT_MAX = 600;
+  var GOAL_TEXT_MAX = 2000;   // the description is what Claude will use (0051 allows 2000)
   function fillWorkspace(ws) {
     var x = fixed.extra || {};
     if (!ws.goals) ws.goals = (x.goals || []).map(function (g) { return Object.assign({}, g); });
@@ -781,7 +831,18 @@
     }
     return ws;
   }
-  function listGoals() { return init().then(function () { return wait(state.ws.goals); }); }
+  function goalJson(g) {
+    return { id: g.id, business: g.business || g.business_id || null, name: g.name, name_ka: g.name_ka || '', description: g.description, template_ka: g.template_ka || '' };
+  }
+  function listGoals() {
+    return init().then(function () {
+      if (isLive()) {
+        return client.from('ads_post_goals').select('id,business_id,name,name_ka,description,template_ka').order('name', { ascending: true })
+          .then(mustDb).then(function (rows) { return (rows || []).map(goalJson); });
+      }
+      return wait(state.ws.goals);
+    });
+  }
   function saveGoal(d) {
     d = d || {};
     return init().then(function () {
@@ -789,6 +850,8 @@
       if (!name) throw codeError('goal.err.name');
       var fields = { name: name, name_ka: textOf(d.name_ka, 60), description: textOf(d.description, GOAL_TEXT_MAX), template_ka: textOf(d.template_ka, GOAL_TEXT_MAX) };
       if (!fields.description) throw codeError('goal.err.description');
+      if (isLive()) return postRpc('ads_goal_save', { p_id: d.id || null, p_business: d.business || null, p_name: name, p_name_ka: fields.name_ka,
+        p_description: fields.description, p_template_ka: fields.template_ka }, 'goal.err.gone').then(goalJson);
       var g = d.id ? state.ws.goals.filter(function (x) { return x.id === d.id; })[0] : null;
       if (d.id && !g) throw codeError('goal.err.gone');
       if (g) { Object.assign(g, fields); audit('goal.updated', 'goal', g.id, name); }
@@ -805,6 +868,7 @@
   }
   function deleteGoal(id) {
     return init().then(function () {
+      if (isLive()) return postRpc('ads_goal_delete', { p_id: id }, 'goal.err.gone').then(function () { return true; });
       var i = state.ws.goals.findIndex(function (x) { return x.id === id; });
       if (i === -1) throw codeError('goal.err.gone');
       audit('goal.deleted', 'goal', id, state.ws.goals[i].name);
@@ -1141,11 +1205,14 @@
   function listApprovals(f) {
     f = f || {};
     return init().then(function () {
+      // posts from the server on the live site (0051); campaigns still from the demo state
+      return isLive() && f.kind !== 'campaign' ? listPosts({ business: f.business }) : null;
+    }).then(function (livePosts) {
       settleReviews();
       var out = { waiting: [], approved: [], running: [] };
       function mine(x) { return !f.business || x.business === f.business; }
       if (f.kind !== 'campaign') {
-        state.posts.filter(mine).forEach(function (p) {
+        (livePosts || state.posts.filter(mine)).forEach(function (p) {
           var col = p.status === 'needs_approval' ? 'waiting' : p.status === 'approved' ? 'approved' : p.status === 'scheduled' || p.status === 'published' ? 'running' : null;
           if (col) out[col].push({ kind: 'post', id: p.id, business: p.business, status: p.status, caption: p.caption || '', imageIds: p.imageIds || [], productIds: p.productIds || [],
             when: p.publishedAt || p.scheduledAt || null, note: p.sentBackNote || '' });
@@ -1179,6 +1246,7 @@
   function sendBack(kind, id, note) {
     note = textOf(note, FEEDBACK_MAX);
     if (kind === 'post') {
+      if (isLive()) return postRpc('ads_post_decide', { p_id: id, p_approve: false, p_note: note || null });
       return movePost(id, 'draft').then(function (p) {
         var x = state.posts.filter(function (y) { return y.id === id; })[0];
         if (x) { x.sentBackNote = note; if (note) audit('post.sent_back', 'post', id, note); save(); }

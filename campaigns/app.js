@@ -1493,7 +1493,7 @@
       // Post goal (13 Nov 2026): the goal's Georgian template writes the draft today; the AI writes it later
       // from the goal's description (ADS-08 / plan ADS-45). The goal stays with the post.
       var goalHint = h('p', { class: 'camp-hint', id: 'camp-p-goal-hint' });
-      var goalSel = select('camp-p-goal', [['', t('comp.goal.none')]].concat(goalsCache.map(function (g) { return [g.id, g.id + ' · ' + goalName(g)]; })), post.goalId || '', function (v) {
+      var goalSel = select('camp-p-goal', [['', t('comp.goal.none')]].concat(goalsCache.filter(function (g) { return !g.business || g.business === post.business; }).map(function (g) { return [g.id, goalName(g)]; })), post.goalId || '', function (v) {
         post.goalId = v || null; showGoal(); upd();
       });
       goalSel.disabled = !editable;
@@ -1564,7 +1564,7 @@
       }
       if (post.status === 'needs_approval') btn('comp.approve', function () { contentDialog('dlg.approve', 'comp.approve').then(function (r) { if (r) moveTo('approved', null, 'toast.post.approved'); }); }, 'camp-btn--primary');
       if (post.status === 'approved') btn('comp.schedule', function () { contentDialog('dlg.schedule', 'comp.schedule', true).then(function (r) { if (r) moveTo('scheduled', r, 'toast.post.scheduled'); }); });
-      if (post.status === 'approved' || post.status === 'scheduled') btn('comp.publish', function () { contentDialog('dlg.publish', 'comp.publish').then(function (r) { if (r) moveTo('published', null, 'toast.post.published'); }); }, 'camp-btn--primary');
+      if ((post.status === 'approved' || post.status === 'scheduled') && !liveMode()) btn('comp.publish', function () { contentDialog('dlg.publish', 'comp.publish').then(function (r) { if (r) moveTo('published', null, 'toast.post.published'); }); }, 'camp-btn--primary');
       if (post.status === 'needs_approval' || post.status === 'approved') btn('comp.toDraft', function () { moveTo('draft', null, 'toast.post.draft'); });
       if (post.status === 'scheduled') btn('comp.unschedule', function () { moveTo('approved', null, 'toast.post.approved'); });
       if (post.id && post.status !== 'published') btn('comp.delete', function () {
@@ -4974,12 +4974,12 @@
       else {
         box.appendChild(h('ul', { class: 'camp-goals' }, goalsCache.map(function (g) {
           return h('li', { class: 'camp-goal' }, [
-            h('div', { class: 'camp-goal__head' }, [h('span', { class: 'camp-goal__code' }, g.id), h('strong', {}, goalName(g))]),
+            h('div', { class: 'camp-goal__head' }, [h('span', { class: 'camp-goal__code' }, g.business ? bizName(g.business) : t('goal.allCompanies')), h('strong', {}, goalName(g))]),
             h('p', { class: 'camp-goal__text' }, g.description),
             h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
               h('button', { type: 'button', class: 'camp-btn camp-btn--ghost camp-btn--small', onclick: function () { goalDialog(g).then(function (x) { if (x) reload(); }); } }, t('goal.edit')),
               h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function () {
-                confirmDialog({ title: t('goal.delete'), message: t('goal.deleteQ', { name: g.id + ' · ' + goalName(g) }), confirmLabel: t('goal.deleteYes'), danger: true }).then(function (yes) {
+                confirmDialog({ title: t('goal.delete'), message: t('goal.deleteQ', { name: goalName(g) }), confirmLabel: t('goal.deleteYes'), danger: true }).then(function (yes) {
                   if (!yes) return;
                   api.deleteGoal(g.id).then(reload, function (e) { toast(t('toast.failed') + ' ' + errText(e), 'act'); });
                 });
@@ -4991,7 +4991,8 @@
     }
     function reload() { return api.listGoals().then(function (list) { goalsCache = list; draw(); }); }
     draw();
-    return [h('p', { class: 'camp-note' }, t('goal.intro')), liveMode() ? h('p', { class: 'camp-warn' }, t('goal.sample')) : null, box,
+    reload().catch(function () { /* keep the list loaded at the start */ });   // other people's changes (goals on the server, 0051)
+    return [h('p', { class: 'camp-note' }, t('goal.intro')), box,
       h('div', { class: 'camp-btnrow' }, [h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { goalDialog(null).then(function (x) { if (x) reload(); }); } }, t('goal.add'))])];
   }
   function goalDialog(g) {
@@ -5000,7 +5001,7 @@
     var nameKa = h('input', { type: 'text', id: 'camp-goal-ka', class: 'camp-input', maxlength: '60', value: g ? g.name_ka || '' : '' });
     var desc = textArea('camp-goal-desc', g ? g.description : '', R.textMax, 3), tpl = textArea('camp-goal-tpl', g ? g.template_ka || '' : '', R.textMax, 3);
     return openDialog({
-      title: g ? t('goal.editTitle', { code: g.id }) : t('goal.addTitle'), wide: true,
+      title: g ? t('goal.editTitle', { code: goalName(g) }) : t('goal.addTitle'), wide: true,
       body: h('div', { class: 'camp-coform' }, [
         h('div', { class: 'camp-row' }, [field('goal.f.name', name, null, 'camp-goal-name'), field('goal.f.nameKa', nameKa, null, 'camp-goal-ka')]),
         field('goal.f.desc', desc, t('goal.f.desc.hint'), 'camp-goal-desc'),
@@ -5009,8 +5010,9 @@
       actions: [{ value: 'save', label: t('goal.save') }],
       onAction: function () {
         err.hidden = true;
-        return api.saveGoal({ id: g ? g.id : null, name: name.value, name_ka: nameKa.value, description: desc.value, template_ka: tpl.value })
-          .then(function (x) { saved = x; toast(t('goal.saved', { code: x.id }), 'info'); }, function (e) { showFormError(err, e); return false; });
+        // a new goal: for every company when made by an internal member, else for the chosen company (0051)
+        return api.saveGoal({ id: g ? g.id : null, business: g ? g.business : (access && access.allCompanies === false ? ctx.business : null), name: name.value, name_ka: nameKa.value, description: desc.value, template_ka: tpl.value })
+          .then(function (x) { saved = x; toast(t('goal.saved', { code: x.name }), 'info'); }, function (e) { showFormError(err, e); return false; });
       },
       onOpen: function () { name.focus(); }
     }).then(function () { return saved; });
