@@ -354,6 +354,23 @@
   function pill(text, mod) {
     return h('span', { class: 'camp-chip camp-chip--' + mod }, [h('span', { class: 'camp-chip__dot', 'aria-hidden': 'true' }), text]);
   }
+  // Small line icons (inline SVG, hidden from screen readers; the button carries the words): clock, bin.
+  var LINE_ICONS = {
+    time: ['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z', 'M12 7.5V12l3 2'],
+    bin: ['M4 7h16', 'M9.5 7V4.5h5V7', 'M6.5 7l.9 12.5h9.2L17.5 7', 'M10 10.5v6M14 10.5v6']
+  };
+  function lineIcon(name, size) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    [['viewBox', '0 0 24 24'], ['width', String(size || 16)], ['height', String(size || 16)], ['aria-hidden', 'true'], ['focusable', 'false']]
+      .forEach(function (a) { svg.setAttribute(a[0], a[1]); });
+    (LINE_ICONS[name] || []).forEach(function (d) {
+      var p = document.createElementNS(ns, 'path');
+      [['d', d], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.8'], ['stroke-linejoin', 'round'], ['stroke-linecap', 'round']]
+        .forEach(function (a) { p.setAttribute(a[0], a[1]); });
+      svg.appendChild(p);
+    });
+    return svg;
+  }
   // Placeholder for a later round: looks like a normal button (ghost, or danger outline for
   // deletes), stays focusable (aria-disabled) and carries a "Coming soon" chip. A click only
   // says so; nothing else happens. opts: { danger, small, describedBy }.
@@ -1210,7 +1227,7 @@
   var postsGoalsOpen = false;   // the Post goals panel on the Posts page (open / closed while the page is open)
   function viewPosts(tok) {
     var body = h('div', {}, skeleton(4));
-    var chipsBox = h('div', {});
+    var chipsBox = h('div', { class: 'camp-filters__status' });
     function drawChips() {
       chipsBox.innerHTML = '';
       chipsBox.appendChild(chips(['all'].concat(POST_STATUSES), postsFilter, function (k) { return k === 'all' ? t('common.all') : t('status.' + k); }, function (k) { postsFilter = k; drawChips(); load(); }, t('camp.statusFilter')));
@@ -1225,8 +1242,9 @@
       [h('h2', { class: 'camp-h2', id: 'camp-goals-h' }, t('goal.title'))].concat(goalsCard()));
     var goalsBtn = h('button', { type: 'button', class: 'camp-btn camp-btn--ghost', 'aria-expanded': String(postsGoalsOpen), 'aria-controls': 'camp-goals-panel',
       onclick: function () { postsGoalsOpen = !postsGoalsOpen; goalsPanel.hidden = !postsGoalsOpen; goalsBtn.setAttribute('aria-expanded', String(postsGoalsOpen)); } }, t('goal.title'));
+    // The view buttons and the status filters share one row (owner, 1 Dec 2026); the statuses wrap below on phones.
     render(h('div', {}, [pageHead('nav.posts', [goalsBtn, h('a', { class: 'camp-btn camp-btn--primary', href: '#/posts/new', onclick: function () { composerPrefill = null; } }, t('posts.new'))]),
-      goalsPanel, h('div', { class: 'camp-filters' }, [viewSw, chipsBox]), body]), 'nav.posts');
+      goalsPanel, h('div', { class: 'camp-filters camp-filters--line' }, [viewSw, chipsBox]), body]), 'nav.posts');
 
     chipsBox.hidden = postsView === 'facebook';
     function load() {
@@ -1289,23 +1307,24 @@
     function tbToday() { return tbDay(new Date().toISOString()); }
     function planDialog(o) {
       var ready = o.ready || [], err = formError(), saved = null;
+      var moving = !!(o.post && o.post.status === 'scheduled');   // a planned post gets a new day / time
       if (!o.post && !ready.length) return openDialog({ title: t('cal.plan.title'), body: h('p', {}, t('cal.plan.none')), cancelLabel: 'common.close', actions: [] });
       var postSel = o.post ? null : select('camp-plan-post', ready.map(function (p) { return [p.id, shortText(p.caption, 40)]; }), ready[0].id);
       var date = h('input', { type: 'date', id: 'camp-plan-date', class: 'camp-input', value: o.date || tbToday(), min: tbToday() });
       var time = h('input', { type: 'time', id: 'camp-plan-time', class: 'camp-input', value: o.time || '10:00', step: '300' });
       return openDialog({
-        title: t('cal.plan.title'),
+        title: t(moving ? 'cal.edit.time' : 'cal.plan.title'),
         body: h('div', { class: 'camp-coform' }, [
           o.post ? h('div', { class: 'camp-plan__post' }, [imageEl(o.post.imageIds[0], 'camp-plan__img'), h('span', {}, shortText(o.post.caption, 80))]) : null,
           postSel ? field('cal.plan.post', postSel, null, 'camp-plan-post') : null,
           h('div', { class: 'camp-row' }, [field('cal.plan.date', date, null, 'camp-plan-date'), field('cal.plan.time', time, t('cal.plan.tz'), 'camp-plan-time')]),
           err]),
-        actions: [{ value: 'plan', label: t('cal.plan.save') }],
+        actions: [{ value: 'plan', label: t(moving ? 'cal.edit.save' : 'cal.plan.save') }],
         onAction: function () {
           err.hidden = true;
           if (!date.value || !time.value) { showFormError(err, { key: 'post.err.time' }); return false; }
           return api.movePost(o.post ? o.post.id : postSel.value, 'scheduled', { scheduledAt: date.value + 'T' + time.value + ':00+04:00' })
-            .then(function (p) { saved = p; toast(t('toast.post.scheduled')); }, function (e) { showFormError(err, e); return false; });
+            .then(function (p) { saved = p; toast(t(moving ? 'toast.post.moved' : 'toast.post.scheduled')); }, function (e) { showFormError(err, e); return false; });
         },
         onOpen: function () { (postSel || time).focus(); }
       }).then(function () { if (saved) load(); return saved; });
@@ -1338,13 +1357,43 @@
           if (p) planDialog({ post: p, date: key, time: p.scheduledAt ? tbTime(p.scheduledAt) : '10:00' });
         });
       }
+      // A post in its day. A planned one carries two small buttons at its right end (owner, 1 Dec 2026): the clock
+      // changes its day and time, the bin takes it out of the calendar (the post stays, back among the posts without
+      // a date). Admins only; dragging the tile to another day still works.
       function calPost(p) {
         var at = postDate(p);
-        var a = h('a', { class: 'camp-cal__post camp-cal__post--' + p.status, href: '#/posts/' + p.id,
+        var link = h('a', { class: 'camp-cal__plink', href: '#/posts/' + p.id,
           title: t('status.' + p.status) + (at ? ' · ' + tbTime(at) + ' (GMT+4)' : '') + ': ' + p.caption }, [
           imageEl(p.imageIds[0], 'camp-cal__pimg'),
           h('span', { class: 'camp-cal__ptext' }, [at ? h('strong', {}, tbTime(at) + ' ') : null, shortText(p.caption, 20)])]);
-        return p.status === 'scheduled' ? draggable(a, p) : a;
+        var box = h('div', { class: 'camp-cal__post camp-cal__post--' + p.status }, [link]);
+        if (!canPlan || p.status !== 'scheduled' || !at) return box;
+        link.setAttribute('draggable', 'false');   // the whole tile is dragged, not the link
+        var about = ': ' + tbTime(at) + ' ' + shortText(p.caption, 30);
+        box.appendChild(h('span', { class: 'camp-cal__ptools' }, [
+          calBtn('time', t('cal.edit.time'), about, function () { planDialog({ post: p, date: tbDay(at), time: tbTime(at) }); }),
+          calBtn('bin', t('cal.edit.remove'), about, function () { unplan(p); })]));
+        return draggable(box, p);
+      }
+      function calBtn(icon, label, about, fn) {
+        return h('button', { type: 'button', class: 'camp-cal__pbtn camp-cal__pbtn--' + icon, title: label, 'aria-label': label + about,
+          onclick: function (e) { e.preventDefault(); e.stopPropagation(); fn(); } }, lineIcon(icon, 16));
+      }
+      // Bin: confirm, then the post goes back to Approved without a date (0051 'post.unscheduled'); nothing is deleted.
+      function unplan(p) {
+        var err = formError(), done = false;
+        return openDialog({
+          title: t('cal.unplan.title'),
+          body: h('div', { class: 'camp-coform' }, [
+            h('div', { class: 'camp-plan__post' }, [imageEl(p.imageIds[0], 'camp-plan__img'), h('span', {}, shortText(p.caption, 80))]),
+            h('p', {}, t('cal.unplan.text')), err]),
+          actions: [{ value: 'unplan', label: t('cal.unplan.ok') }],
+          onAction: function () {
+            err.hidden = true;
+            return api.movePost(p.id, 'approved').then(function () { done = true; toast(t('toast.post.unplanned')); },
+              function (e) { showFormError(err, e); return false; });
+          }
+        }).then(function () { if (done) load(); });
       }
       var grid = h('div', { class: 'camp-cal__grid', role: 'grid', 'aria-label': first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) });
       var wk = h('div', { class: 'camp-cal__week', role: 'row' });
