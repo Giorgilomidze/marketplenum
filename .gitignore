@@ -2,3 +2,5 @@
 **/_harness*
 .claude/settings.local.json
 node_modules/
+# Site check output (tests/site-check.mjs), written at every run
+tests/last-report*.txt

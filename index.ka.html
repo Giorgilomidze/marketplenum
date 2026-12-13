@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=Noto+Sans+Georgian:wght@400..700&display=swap" />
-  <link rel="stylesheet" href="./core.css?v=20261202b" />
+  <link rel="stylesheet" href="./core.css?v=20261213a" />
 </head>
 <body>
   <a class="skip-link" href="#main">გადასვლა შინაარსზე</a>
@@ -61,8 +61,9 @@
     <div class="page-grid mp-header__row">
       <a href="./index.ka.html" class="mp-brand" aria-current="page"><img src="./favicon.svg" alt="" width="32" height="32" />Marketplenum</a>
       <nav class="mp-nav" aria-label="მთავარი">
-        <a href="#how">როგორ მუშაობს</a>
-        <a href="#services">სერვისები</a>
+        <!-- Owner, 13 Dec 2026: Home (was "How it works"); Services works like Log in (core.js); Plans stays an anchor -->
+        <a href="./index.ka.html">მთავარი</a>
+        <a href="./services.ka.html" data-services>სერვისები</a>
         <a href="#plans">ტარიფები</a>
       </nav>
       <div class="mp-lang" role="group" aria-label="ენა">
@@ -528,8 +529,10 @@
     </div>
   </div>
 
+  <!-- Test site only (test.marketplenum.com): TEST SITE frame + tag, no indexing; does nothing on marketplenum.com -->
+  <script src="./test-site.js?v=20261208a" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
-  <script src="./core.js?v=20261130a" defer></script>
+  <script src="./core.js?v=20261213a" defer></script>
   <script src="./landing.js?v=20261202b" defer></script>
 </body>
 </html>

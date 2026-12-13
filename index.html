@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=Noto+Sans+Georgian:wght@400..700&display=swap" />
   <!-- core.css = this site's own design (self-contained; the apps keep their released styles.css) -->
-  <link rel="stylesheet" href="./core.css?v=20261202b" />
+  <link rel="stylesheet" href="./core.css?v=20261213a" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -62,8 +62,9 @@
     <div class="page-grid mp-header__row">
       <a href="./" class="mp-brand" aria-current="page"><img src="./favicon.svg" alt="" width="32" height="32" />Marketplenum</a>
       <nav class="mp-nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#services">Services</a>
+        <!-- Owner, 13 Dec 2026: Home (was "How it works"); Services works like Log in (core.js); Plans stays an anchor -->
+        <a href="./">Home</a>
+        <a href="./services.html" data-services>Services</a>
         <a href="#plans">Plans</a>
       </nav>
       <div class="mp-lang" role="group" aria-label="Language">
@@ -534,9 +535,11 @@
     </div>
   </div>
 
+  <!-- Test site only (test.marketplenum.com): TEST SITE frame + tag, no indexing; does nothing on marketplenum.com -->
+  <script src="./test-site.js?v=20261208a" defer></script>
   <!-- supabase-js (UMD) — must load before core.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
-  <script src="./core.js?v=20261130a" defer></script>
+  <script src="./core.js?v=20261213a" defer></script>
   <script src="./landing.js?v=20261202b" defer></script>
 </body>
 </html>

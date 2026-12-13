@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Marketplenum's own look (owner, 2 Dec 2026): core.css only, no styles.css -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=Noto+Sans+Georgian:wght@400..700&display=swap" />
-  <link rel="stylesheet" href="./core.css?v=20261202b" />
+  <link rel="stylesheet" href="./core.css?v=20261213a" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
         <div class="mp-panel">
           <p>Signed in as <strong data-email></strong>.</p>
           <div class="mp-actions">
-            <a class="btn btn-primary" href="./" data-back>Go to the services</a>
+            <a class="btn btn-primary" href="./services.html" data-back>Go to the services</a>
             <button class="btn" type="button" id="signout">Sign out</button>
           </div>
         </div>
@@ -138,7 +138,9 @@
     </div>
   </div>
 
+  <!-- Test site only (test.marketplenum.com): TEST SITE frame + tag, no indexing; does nothing on marketplenum.com -->
+  <script src="./test-site.js?v=20261208a" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
-  <script src="./core.js?v=20261130a" defer></script>
+  <script src="./core.js?v=20261213a" defer></script>
 </body>
 </html>

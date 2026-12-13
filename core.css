@@ -709,6 +709,14 @@ main:focus { outline: none; }
 .mp-status[data-kind="ok"] { color: var(--ok); }
 .btn.mp-btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
+/* Services page (owner, 13 Dec 2026): after the login the visitor chooses a service */
+.mp-choice { display: grid; row-gap: 12px; padding-block: 32px; }
+.mp-choice h1 { font-size: var(--t-h2); line-height: 1.2; }
+.mp-choice__intro { max-width: 70ch; color: var(--ink-soft); }
+.mp-choice__grid { display: grid; gap: 24px; margin-top: 12px; }
+@media (min-width: 768px) { .mp-choice__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mp-choice__tile { max-width: none; align-content: start; }
+
 /* -------------------------------------------------------------------------
    13. Georgian pages — longer words: slightly smaller headings, no
        uppercase (it would turn Mkhedruli into Mtavruli)

@@ -2,24 +2,120 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Marketplenum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F4F7F2" />
+  <title>Services — Marketplenum</title>
   <meta name="robots" content="noindex" />
-  <link rel="canonical" href="https://marketplenum.com/" />
-  <!-- The released apps send a signed-out visitor to ../services.html (the name
-       on the test site). Here it forwards to the front page and remembers the
-       app they came from, so core.js opens the login and returns them there. -->
-  <script>
-    try {
-      var r = document.referrer ? new URL(document.referrer) : null;
-      if (r && r.origin === location.origin && /^\/(campaigns|ecommerce)\//.test(r.pathname)) {
-        sessionStorage.setItem('mp_pending', r.pathname + r.hash);
-      }
-    } catch (e) { /* storage off: the front page still works */ }
-    location.replace('./');
-  </script>
-  <meta http-equiv="refresh" content="0; url=./" />
+  <link rel="canonical" href="https://marketplenum.com/services.html" />
+  <link rel="alternate" hreflang="en" href="https://marketplenum.com/services.html" />
+  <link rel="alternate" hreflang="ka" href="https://marketplenum.com/services.ka.html" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=Noto+Sans+Georgian:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="./core.css?v=20261213a" />
 </head>
 <body>
-  <p><a href="./">Marketplenum</a></p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="mp-header">
+    <div class="page-grid mp-header__row">
+      <a href="./" class="mp-brand"><img src="./favicon.svg" alt="" width="32" height="32" />Marketplenum</a>
+      <nav class="mp-nav" aria-label="Main">
+        <a href="./">Home</a>
+        <a href="./services.html" data-services aria-current="page">Services</a>
+        <a href="./index.html#plans">Plans</a>
+      </nav>
+      <div class="mp-lang" role="group" aria-label="Language">
+        <a href="./services.html" hreflang="en" lang="en" aria-current="page">EN<span class="visually-hidden"> — English</span></a>
+        <a href="./services.ka.html" hreflang="ka" lang="ka">KA<span class="visually-hidden"> — ქართული</span></a>
+      </div>
+      <!-- Signed out: opens the login dialog. Signed in: goes to the account page (core.js). -->
+      <a href="./account.html" class="btn btn-primary btn-sm js-auth" data-label-login="Log in" data-label-account="My account">Log in</a>
+    </div>
+  </header>
+
+  <!-- Services page (owner, 13 Dec 2026): every login without a waiting app lands here (core.js
+       afterSignIn), and the menu's "Services" leads here. Signed out, a service opens the login first
+       (data-needs-login). The apps' "All services" / login links come here too. -->
+  <main id="main" tabindex="-1">
+    <section class="mp-choice page-grid" id="service-choice" aria-labelledby="choice-h">
+      <h1 id="choice-h">Choose a service</h1>
+      <p class="mp-choice__intro">Both services open with one account. If you are not logged in yet, log in first.</p>
+      <div class="mp-choice__grid">
+        <article class="mp-panel mp-choice__tile" aria-labelledby="choice-ads-h">
+          <div class="mp-svc__top"><span class="mp-svc__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><h2 id="choice-ads-h">Advertising platform</h2></div>
+          <p>For businesses and the agencies that run their pages.</p>
+          <div class="mp-actions"><a class="btn btn-primary" href="./campaigns/" data-needs-login>Open Advertising</a><span class="mp-tag mp-tag--soft">Private beta</span></div>
+        </article>
+        <article class="mp-panel mp-choice__tile" aria-labelledby="choice-ecom-h">
+          <div class="mp-svc__top"><span class="mp-svc__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></span><h2 id="choice-ecom-h">Marketplace automation</h2></div>
+          <p>For Amazon sellers and vendors.</p>
+          <div class="mp-actions"><a class="btn btn-primary" href="./ecommerce/" data-needs-login>Open Marketplace</a><span class="mp-tag mp-tag--soft">Invite only</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-grid site-footer__inner">
+      <hr class="rule rule--footer" />
+      <address class="site-footer__contact" aria-label="Contact">
+        <span>Individual entrepreneur Giorgi Lomidze, ID code 01027063874</span>
+        <span>Georgia, Tbilisi, Jiuli Shartava 5</span>
+        <a class="link-quiet" href="tel:+995599372600">+995 599 372 600</a>
+        <a class="link-quiet" href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a>
+      </address>
+      <div class="site-footer__row site-footer__row--meta">
+        <p class="site-footer__tagline">Advertising platform and Marketplace automation.</p>
+        <a class="link-quiet" href="https://solvephantasma.com/terms.html">Terms</a>
+        <a class="link-quiet" href="https://solvephantasma.com/privacy.html">Privacy</a>
+        <p class="site-footer__copy">© Marketplenum 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+    <div class="auth-modal__backdrop" data-close></div>
+    <div class="auth-modal__panel">
+      <button class="auth-modal__close" type="button" data-close aria-label="Close">✕</button>
+      <h2 class="auth-modal__title" id="auth-title"
+          data-title-login="Log in" data-title-signup="Create your account" data-title-forgot="Reset your password">Log in</h2>
+      <p class="auth-modal__sub">With Google, or with email and password. Your solvephantasma.com account works here too.</p>
+      <button class="btn auth-modal__google" type="button" id="auth-google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>Continue with Google</button>
+      <p class="auth-modal__or" aria-hidden="true">or</p>
+      <form class="auth-modal__form" id="auth-form" novalidate data-mode="login"
+            data-msg-sending="One moment…"
+            data-msg-signup-sent="Almost done — check {email} and click the confirmation link."
+            data-msg-forgot-sent="Check {email} for a link to set a new password."
+            data-msg-bad-login="Email or password is wrong."
+            data-msg-exists="That email already has an account — log in instead."
+            data-msg-weak="Password must be at least 8 characters."
+            data-msg-unconfirmed="Please confirm your email first — check your inbox for the link."
+            data-msg-rate-limit="Too many emails sent in the last hour — please try again a little later."
+            data-msg-error="That didn't work — please try again.">
+        <label class="auth-modal__label" for="auth-email">Email address</label>
+        <input class="auth-modal__input" id="auth-email" type="email" name="email" autocomplete="email" required inputmode="email" />
+        <div class="auth-modal__pw" id="auth-pw-row">
+          <label class="auth-modal__label" for="auth-password">Password <small id="auth-pw-hint" hidden>(at least 8 characters)</small></label>
+          <input class="auth-modal__input" id="auth-password" type="password" name="password" autocomplete="current-password" minlength="8" required />
+          <button class="auth-modal__link" type="button" id="auth-forgot">Forgot password?</button>
+        </div>
+        <button class="btn btn-primary" type="submit" id="auth-submit"
+                data-label-login="Log in" data-label-signup="Create account" data-label-forgot="Send reset link">Log in</button>
+        <button class="auth-modal__link auth-modal__switch" type="button" id="auth-switch"
+                data-label-login="New here? Create an account" data-label-signup="Already have an account? Log in" data-label-forgot="Already have an account? Log in">New here? Create an account</button>
+      </form>
+      <p class="auth-modal__status" id="auth-status" role="status" aria-live="polite" hidden></p>
+    </div>
+  </div>
+
+  <!-- Test site only (test.marketplenum.com): TEST SITE frame + tag, no indexing; does nothing on marketplenum.com -->
+  <script src="./test-site.js?v=20261208a" defer></script>
+  <!-- supabase-js (UMD) — must load before core.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
+  <script src="./core.js?v=20261213a" defer></script>
 </body>
 </html>

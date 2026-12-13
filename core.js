@@ -11,6 +11,8 @@
    site (solvephantasma.com) and create their own Supabase client; they send a
    signed-out visitor to ../account.html or ../services.html, which bring them
    back here and, after the login, back into the app (PENDING_KEY).
+   Any other login lands on services.html / services.ka.html, where the
+   visitor chooses a service (owner, 13 Dec 2026).
 
    1. Settings + client   2. Header + after sign-in   3. Login dialog
    4. Service tiles       5. Account page             6. Start
@@ -30,6 +32,12 @@
   const PENDING_KEY = 'mp_pending';               // app path to open after the login
   const APP_PATH = /^\/(campaigns|ecommerce)\//;  // the only places we send people back to
   const KA = document.documentElement.lang === 'ka';
+  // After a login the visitor lands on the Services page and chooses a service
+  // (owner, 13 Dec 2026), unless an app is waiting for them (PENDING_KEY).
+  const SERVICES_PAGE = KA ? './services.ka.html' : './services.html';
+  // Back from a sign-up confirmation e-mail, signed in (tokens in the address):
+  // a fresh login like the dialog's. Read before supabase-js clears the address.
+  const FROM_EMAIL_LINK = /[#&]access_token=/.test(location.hash) && /[#&]type=(signup|invite|magiclink)(&|$)/.test(location.hash);
 
   const sb = (window.supabase && window.supabase.createClient)
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -83,14 +91,17 @@
   }
 
   // supabase-js also fires SIGNED_IN when a tab regains focus, so only a
-  // login started on this page (the dialog was open) moves the visitor on.
-  let loginStarted = false;
+  // login started on this page (the dialog was open, or a confirmation e-mail
+  // brought the visitor back) moves the visitor on: to the app they came from,
+  // otherwise to the Services page (not from the account page, which they chose).
+  let loginStarted = FROM_EMAIL_LINK;
   function afterSignIn() {
     if (!loginStarted) return;
     loginStarted = false;
     Dialog.close();
     const next = takePending();
     if (next) location.assign(next);
+    else if (!document.getElementById('service-choice') && !document.getElementById('account')) location.assign(SERVICES_PAGE);
   }
 
   /* -----------------------------------------------------------------------
@@ -282,9 +293,11 @@
   })();
 
   // Header "Log in": signed out it opens the dialog; signed in it is a plain
-  // link to the account page.
+  // link to the account page. The menu's "Services" works the same way (owner,
+  // 13 Dec 2026): signed out the login opens and the Services page follows
+  // (afterSignIn); signed in it is a plain link to the Services page.
   function bootHeader() {
-    document.querySelectorAll('.js-auth').forEach((el) => {
+    document.querySelectorAll('.js-auth, a[data-services]').forEach((el) => {
       el.addEventListener('click', (e) => {
         if (session || !sb) return;
         e.preventDefault();
@@ -450,14 +463,18 @@
     function painted() {
       // Came from an app's login link (services.html / account.html set the
       // way back): open the login at once.
-      if (firstPaint && !session && hasPending() && !document.getElementById('account')) Dialog.open('login');
+      if (firstPaint && !session && !document.getElementById('account')) {
+        const ref = sameSiteReferrer();
+        if (document.getElementById('service-choice') && ref && APP_PATH.test(ref)) setPending(ref);
+        if (hasPending()) Dialog.open('login');
+      }
       firstPaint = false;
     }
     sb.auth.onAuthStateChange((event, s) => {
       session = s;
       lastEvent = event;
       paint();
-      if (event === 'SIGNED_IN') afterSignIn();
+      if (event === 'SIGNED_IN' || (event === 'INITIAL_SESSION' && s && FROM_EMAIL_LINK)) afterSignIn();
     });
     sb.auth.getSession().then(({ data }) => {
       session = data.session;

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pre-push hook for the Marketplenum repos (C9 Marketplenum, 8 Dec 2026, MKT-12): runs the Marketplenum
+# site check before every push and stops the push if it finds problems (the report file is named in its output).
+# Install once in each repo (test and live): copy this file to .git/hooks/pre-push.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+check="tests/site-check.mjs"
+# The live repo receives tests/ with its first release; until then it uses the test repo's copy.
+[ -f "$check" ] || check="D:/Web Development/Marketplenum Test/tests/site-check.mjs"
+echo "Marketplenum site check before the push ..."
+node --experimental-websocket --no-warnings "$check" "$(pwd)"
+if [ $? -ne 0 ]; then
+  echo "Push stopped: fix the problems above (full list in the report named above)."
+  exit 1
+fi
+exit 0
