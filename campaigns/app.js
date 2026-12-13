@@ -576,11 +576,12 @@
     api.unreadCount(b).then(function (n) { if (ctx.business === b) setMsgBadge(n); }, function () { /* the badge keeps its number */ });
     if (!unreadTimer) unreadTimer = setInterval(function () { if (!document.hidden) refreshUnread(); }, 60000);
   }
-  // Clients who open the TEST site (solvephantasma.com) are asked to use the live site marketplenum.com
-  // (MKT-06, owner 20 Nov 2026): a slim note on top of every screen. The platform owners and the admin do not see it.
+  // Clients who open the TEST site (test.marketplenum.com since MKT-13, 13 Dec 2026; before: solvephantasma.com) are
+  // asked to use the live site marketplenum.com (MKT-06, owner 20 Nov 2026): a slim note on top of every screen.
+  // The platform owners and the admin do not see it.
   var siteNote = null;
   function bootSiteNote() {
-    var testHost = /(^|\.)solvephantasma\.com$/.test(location.hostname) || window.__adsTestHost === true;
+    var testHost = location.hostname === 'test.marketplenum.com' || window.__adsTestHost === true;
     if (!testHost) return;
     Promise.all([client.rpc('ads_is_owner'), client.rpc('ads_is_platform_admin')]).then(function (r) {
       if (r[0].error || r[1].error || r[0].data === true || r[1].data === true) return;

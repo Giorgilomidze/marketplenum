@@ -216,7 +216,7 @@
     });
   }
 
-  // Downloads phantasma-stock-template.xlsx: sheet "Stock" (column names + one example row) and
+  // Downloads marketplenum-stock-template.xlsx: sheet "Stock" (column names + one example row) and
   // sheet "How to fill" (the rules in English and Georgian, texts from i18n.js).
   // The free SheetJS edition cannot write bold text, so the column names are plain.
   var TPL_KEYS = ['stock.tpl.title', 'stock.tpl.r1', 'stock.tpl.r2', 'stock.tpl.r3', 'stock.tpl.r4', 'stock.tpl.r5', 'stock.tpl.r6', 'stock.tpl.r7'];
@@ -234,7 +234,7 @@
       var wb = X.utils.book_new();
       X.utils.book_append_sheet(wb, stock, 'Stock');
       X.utils.book_append_sheet(wb, how, 'How to fill');
-      X.writeFile(wb, 'phantasma-stock-template.xlsx', { compression: true });
+      X.writeFile(wb, 'marketplenum-stock-template.xlsx', { compression: true });
     });
   }
 

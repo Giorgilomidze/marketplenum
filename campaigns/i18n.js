@@ -286,7 +286,7 @@
     'stock.reading': 'Reading the file…', 'stock.savingStart': 'Saving…', 'stock.saving': 'Saving {n} of {total} rows…',
     'stock.done': 'Stock updated: {a} new, {b} updated.',
     'stock.partial': 'Saving stopped after {n} of {total} rows; those rows are saved. Upload the same file again to finish: saved products are updated, not doubled.',
-    'stock.tplDone': 'Template downloaded: phantasma-stock-template.xlsx',
+    'stock.tplDone': 'Template downloaded: marketplenum-stock-template.xlsx',
     'stock.err.title': 'This file cannot be imported', 'stock.err.load': 'The spreadsheet reader could not be loaded. Check your connection and try again.',
     'stock.err.type': 'Choose an Excel (.xlsx, .xls), OpenDocument (.ods) or CSV file.', 'stock.err.size': 'The file is larger than {mb} MB.', 'stock.err.empty': 'The file has no data.',
     'stock.err.read': 'The file could not be read. Open it in Excel, save it again as .xlsx or .csv and try again.',
@@ -930,7 +930,7 @@
     'stock.reading': 'ფაილი იკითხება…', 'stock.savingStart': 'ინახება…', 'stock.saving': 'ინახება {n} / {total} მწკრივი…',
     'stock.done': 'მარაგი განახლდა: ახალი {a}, განახლებული {b}.',
     'stock.partial': 'შენახვა შეჩერდა {n} / {total} მწკრივის შემდეგ; ეს მწკრივები შენახულია. დასასრულებლად ატვირთეთ იგივე ფაილი ხელახლა: შენახული პროდუქტები განახლდება და არ გაორმაგდება.',
-    'stock.tplDone': 'შაბლონი ჩამოიტვირთა: phantasma-stock-template.xlsx',
+    'stock.tplDone': 'შაბლონი ჩამოიტვირთა: marketplenum-stock-template.xlsx',
     'stock.err.title': 'ამ ფაილის შემოტანა შეუძლებელია', 'stock.err.load': 'ცხრილების წამკითხველი ვერ ჩაიტვირთა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.',
     'stock.err.type': 'აირჩიეთ Excel (.xlsx, .xls), OpenDocument (.ods) ან CSV ფაილი.', 'stock.err.size': 'ფაილი {mb} MB-ზე დიდია.', 'stock.err.empty': 'ფაილში მონაცემები არ არის.',
     'stock.err.read': 'ფაილი ვერ წაიკითხა. გახსენით Excel-ში, ხელახლა შეინახეთ .xlsx ან .csv ფორმატში და სცადეთ თავიდან.',
@@ -1297,11 +1297,10 @@
   try { var s = localStorage.getItem('ads_lang'); if (s === 'en' || s === 'ka') lang = s; } catch (e) { /* private mode */ }
   document.documentElement.lang = lang;
 
-  // The site the tool runs on (MKT-06, 1 Dec 2026): marketplenum.com is the live site for clients,
-  // solvephantasma.com the test site (same login and data). Texts say {site} and {brand}.
-  var SITE = /(^|\.)marketplenum\.com$/.test(location.hostname)
-    ? { site: 'marketplenum.com', brand: 'Marketplenum', live: true }
-    : { site: 'solvephantasma.com', brand: 'Solve Phantasma', live: false };
+  // The tool runs only on Marketplenum (owner 8 Dec 2026, MKT-13): marketplenum.com is the live site for
+  // clients, test.marketplenum.com the test site (same login and data). Texts say {site} and {brand};
+  // {site} is always the live address, also on the test site and on a local copy.
+  var SITE = { site: 'marketplenum.com', brand: 'Marketplenum', live: location.hostname === 'marketplenum.com' };
   function t(key, vars) {
     var s = (dict[lang] && dict[lang][key]) || en[key] || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });

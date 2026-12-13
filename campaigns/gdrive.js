@@ -9,6 +9,8 @@
    Google Cloud project phantasma-508619 (the site's Google sign-in client): Google Drive API + Google Picker
    API switched on, a browser key limited to our sites and to the Picker API, scope drive.file on the consent
    screen, solvephantasma.com + marketplenum.com (+ localhost:8000) as JavaScript origins of the client.
+   The test site test.marketplenum.com (MKT-13, 13 Dec 2026) needs the same two entries: JavaScript origin of
+   the client and a website allowed for the browser key (owner, Google Cloud console).
    ========================================================================= */
 (function () {
   'use strict';
