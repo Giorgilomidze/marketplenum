@@ -5101,12 +5101,12 @@
   /* ---- Brands (D-53): a company can have several; sample picture + feedback ---- */
   function viewBrands(tok) {
     var body = h('div', {}, skeleton(2));
-    var add = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { brandDialog(null).then(function (b) { if (b) load(b.id); }); } }, t('br.new'));
+    // The list behind the dialog is refreshed after every save, so a new brand shows at once (owner, 14 Dec 2026).
+    var add = h('button', { type: 'button', class: 'camp-btn camp-btn--primary', onclick: function () { brandDialog(null, function () { load(); }).then(function (b) { if (b) load(b.id); }); } }, t('br.new'));
     render(h('div', {}, [
       pageHead('br.nav', [add]),
       knowledgeCard(tok),
       h('p', { class: 'camp-note' }, t('br.intro', { name: bizName(ctx.business) })),
-      liveMode() ? h('p', { class: 'camp-warn' }, t('br.sample')) : null,
       body
     ]), 'br.nav');
     load();
@@ -5128,7 +5128,7 @@
         kv([[t('br.k.feel'), b.feel || t('co.none.dash')], [t('br.k.voice'), b.voice || t('co.none.dash')]]),
         h('p', { class: 'camp-sub' }, t(b.feedback.length === 1 ? 'br.fb1' : 'br.fbN', { n: b.feedback.length }) + ' · ' + t('br.updated', { when: fmtDate(b.updatedAt) })),
         h('div', { class: 'camp-btnrow camp-btnrow--tight' }, [
-          h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small camp-brand__open', 'data-id': b.id, onclick: function () { brandDialog(b).then(function (x) { load(x ? x.id : b.id); }); } }, t('br.open')),
+          h('button', { type: 'button', class: 'camp-btn camp-btn--primary camp-btn--small camp-brand__open', 'data-id': b.id, onclick: function () { brandDialog(b, function () { load(); }).then(function (x) { load(x ? x.id : b.id); }); } }, t('br.open')),
           h('button', { type: 'button', class: 'camp-btn camp-btn--danger-ghost camp-btn--small', onclick: function () {
             confirmDialog({ title: t('br.delete'), message: t('br.deleteQ', { name: b.name }), confirmLabel: t('br.deleteYes'), danger: true }).then(function (yes) {
               if (!yes) return;
@@ -5260,10 +5260,13 @@
   }
   // A brand: the texts, colours, files (placeholders), and the sample picture with feedback.
   // Resolves with the saved brand (or the brand as it was) or null.
-  function brandDialog(b) {
+  // onSaved(brand): called after each save while the dialog stays open (the page refreshes its list).
+  function brandDialog(b, onSaved) {
     var R = api.workspaceRules, saved = null, err = formError();
+    // The company is the one chosen at the top of the page (owner, 14 Dec 2026): a brand for another company
+    // is added after switching the company there. An existing brand stays with its company.
     var biz = b ? b.business : ctx.business;
-    var company = select('camp-br-co', settings.businesses.map(function (x) { return [x.id, x.name]; }), biz, function (v) { biz = v; });
+    var company = h('input', { type: 'text', id: 'camp-br-co', class: 'camp-input', readonly: 'readonly', value: bizName(biz) });
     var name = h('input', { type: 'text', id: 'camp-br-name', class: 'camp-input', maxlength: '80', autocomplete: 'off', value: b ? b.name : '' });
     var texts = {};
     ['about', 'look', 'elements', 'feel', 'voice'].forEach(function (k) { texts[k] = textArea('camp-br-' + k, b ? b[k] : '', R.brandTextMax, k === 'about' ? 3 : 2); });
@@ -5300,7 +5303,7 @@
         if (!cur.feedback.length) { list.appendChild(h('li', { class: 'camp-hint' }, t('br.fb.none'))); return; }
         cur.feedback.forEach(function (f) {
           list.appendChild(h('li', { class: 'camp-fblist__item' }, [
-            h('p', { class: 'camp-sub' }, t('br.fb.meta', { who: f.user, when: fmtDateTime(f.ts) })),
+            h('p', { class: 'camp-sub' }, f.user ? t('br.fb.meta', { who: f.user, when: fmtDateTime(f.ts) }) : fmtDateTime(f.ts)),
             f.right ? h('p', {}, [h('strong', {}, t('br.fb.right') + ': '), f.right]) : null,
             f.wrong ? h('p', {}, [h('strong', {}, t('br.fb.wrong') + ': '), f.wrong]) : null
           ]));
@@ -5336,7 +5339,7 @@
     return openDialog({
       title: b ? t('br.editTitle', { name: b.name }) : t('br.newTitle'), wide: true, cancelLabel: 'common.close',
       body: h('div', { class: 'camp-coform' }, [
-        h('div', { class: 'camp-row' }, [field('br.f.name', name, null, 'camp-br-name'), field('br.f.company', company, null, 'camp-br-co')]),
+        h('div', { class: 'camp-row' }, [field('br.f.name', name, null, 'camp-br-name'), field('br.f.company', company, b ? null : t('br.f.company.hint'), 'camp-br-co')]),
         field('br.f.about', texts.about, t('br.f.about.hint'), 'camp-br-about'),
         field('br.f.look', texts.look, t('br.f.look.hint'), 'camp-br-look'),
         field('br.f.elements', texts.elements, null, 'camp-br-elements'),
@@ -5356,6 +5359,7 @@
           var first = !saved && !b;
           saved = x;
           toast(t('br.saved', { name: x.name }), 'info');
+          if (onSaved) onSaved(x);
           if (first) { drawSample(x); return false; } // a new brand stays open for its sample picture
         }, function (e) { showFormError(err, e); if (e.key === 'br.err.name') name.focus(); return false; });
       },

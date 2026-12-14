@@ -1129,10 +1129,12 @@
     });
   }
 
-  // Brands (a company can have several). Kept in the demo state in BOTH modes until ADS-37, so the
-  // owner can try them with the real company names; the page says so. b: a company id, or none = all.
+  // Brands (a company can have several). b: a company id, or none = all.
   // Brand: { id, business, name, about, look, elements, feel, voice, colors: ['#RRGGBB'], feedback:
   // [{ id, ts, user, right, wrong }] newest first, updatedAt }.
+  // Live mode (owner's bug report 14 Dec 2026: "when i create a brand it doesnt save"): tables ads_brands +
+  // ads_brand_feedback (SQL 0039; see = the company rule, change = Admins of the company). Brands kept in this
+  // browser before that (sample mode in both modes) move to the database the first time the Brands page loads.
   /* ---- Company information for Claude (SQL 0046, owner 15 Nov 2026): the fields and the text of uploaded
           files. Admins of the company write (the database checks it); Claude reads it in ads-messages. ---- */
   var KN_FIELDS = ['contacts', 'process', 'prices', 'delivery', 'payment', 'warranty', 'faq', 'rules', 'other'];
@@ -1205,9 +1207,81 @@
         .then(function (row) { auditLive('knowledge.file_deleted', 'company', b, { business_id: b, name: row.name }); return true; });
     });
   }
+  var BRAND_COLS = 'id,business_id,name,about,look,elements,feel,voice,colors,updated_at';
+  function brandJson(r, feedback) {
+    return { id: r.id, business: r.business_id, name: r.name, about: r.about || '', look: r.look || '', elements: r.elements || '',
+      feel: r.feel || '', voice: r.voice || '', colors: r.colors || [], feedback: feedback || [], updatedAt: r.updated_at };
+  }
+  function brandRow(x) {
+    return { business_id: x.business, name: x.name, about: x.about || '', look: x.look || '', elements: x.elements || '',
+      feel: x.feel || '', voice: x.voice || '', colors: x.colors || [] };
+  }
+  function brandErr(err) {
+    var m = String((err && err.message) || '');
+    if (String(err && err.code) === '42501' || /row-level security/i.test(m)) return codeError('kn.err.rights');
+    return dbError(err);
+  }
+  // An update or delete that reached no row: the brand is gone, or this person may not change it.
+  function brandMissing(id) {
+    return client.from('ads_brands').select('id').eq('id', id).maybeSingle().then(function (r) {
+      throw codeError(r && r.data ? 'kn.err.rights' : 'br.err.gone');
+    });
+  }
+  // Once per page load: brands this browser kept before the database (not the sample ones) are added to
+  // the database with their feedback, then removed here. One that cannot be added stays in the browser.
+  var brandsMoved = null;
+  function moveLocalBrands() {
+    if (brandsMoved) return brandsMoved;
+    var local = state.ws.brands.filter(function (x) { return !x.sample; });
+    if (!local.length) return (brandsMoved = Promise.resolve());
+    brandsMoved = Promise.all(local.map(function (x) {
+      return client.from('ads_brands').insert(brandRow(x)).select('id').single().then(function (r) {
+        if (r.error || !r.data) return null;
+        var fb = (x.feedback || []).filter(function (f) { return f.right || f.wrong; })
+          .map(function (f) { return { brand_id: r.data.id, felt_right: f.right || '', felt_wrong: f.wrong || '' }; });
+        auditLive('brand.created', 'brand', r.data.id, { business_id: x.business, name: x.name, from: 'browser' });
+        return (fb.length ? client.from('ads_brand_feedback').insert(fb) : Promise.resolve()).then(function () { return x.id; }, function () { return x.id; });
+      }, function () { return null; });
+    })).then(function (ids) {
+      var moved = ids.filter(Boolean);
+      if (!moved.length) return;
+      state.ws.brands = state.ws.brands.filter(function (x) { return moved.indexOf(x.id) === -1; });
+      save();
+    });
+    return brandsMoved;
+  }
+  // E-mail of each team member (best effort: the feedback list names who wrote it).
+  function teamEmails() {
+    return client.rpc('ads_team').then(function (r) {
+      var map = {};
+      ((r && r.data && r.data.members) || []).forEach(function (m) { if (m.user_id) map[m.user_id] = m.email || ''; });
+      return map;
+    }, function () { return {}; });
+  }
   function listBrands(b) {
     return init().then(function () {
-      return wait(state.ws.brands.filter(function (x) { return (!b || x.business === b) && !(x.sample && isLive()); }));
+      if (!isLive()) return wait(state.ws.brands.filter(function (x) { return !b || x.business === b; }));
+      return moveLocalBrands().then(function () {
+        var q = client.from('ads_brands').select(BRAND_COLS);
+        if (b) q = q.eq('business_id', b);
+        return q.order('updated_at', { ascending: false }).then(mustDb);
+      }).then(function (rows) {
+        rows = rows || [];
+        if (!rows.length) return [];
+        return client.from('ads_brand_feedback').select('id,brand_id,felt_right,felt_wrong,created_by,created_at')
+          .in('brand_id', rows.map(function (r) { return r.id; })).order('created_at', { ascending: false }).then(mustDb)
+          .then(function (fb) {
+            fb = fb || [];
+            var others = fb.some(function (f) { return f.created_by && f.created_by !== actorId; });
+            return (others ? teamEmails() : Promise.resolve({})).then(function (who) {
+              return rows.map(function (row) {
+                return brandJson(row, fb.filter(function (f) { return f.brand_id === row.id; }).map(function (f) {
+                  return { id: f.id, ts: f.created_at, user: f.created_by === actorId ? actor : (who[f.created_by] || ''), right: f.felt_right || '', wrong: f.felt_wrong || '' };
+                }));
+              });
+            });
+          });
+      });
     });
   }
   function saveBrand(d) {
@@ -1221,6 +1295,16 @@
       var fields = { business: d.business, name: name, about: textOf(d.about, BRAND_TEXT_MAX), look: textOf(d.look, BRAND_TEXT_MAX),
         elements: textOf(d.elements, BRAND_TEXT_MAX), feel: textOf(d.feel, BRAND_TEXT_MAX), voice: textOf(d.voice, BRAND_TEXT_MAX),
         colors: colors, updatedAt: new Date().toISOString() };
+      if (isLive()) {
+        var row = brandRow(fields);
+        var q = d.id ? client.from('ads_brands').update(row).eq('id', d.id) : client.from('ads_brands').insert(row);
+        return q.select(BRAND_COLS).maybeSingle().then(function (r) {
+          if (r.error) throw brandErr(r.error);
+          if (!r.data) return brandMissing(d.id);
+          auditLive(d.id ? 'brand.updated' : 'brand.created', 'brand', r.data.id, { business_id: fields.business, name: name });
+          return brandJson(r.data, d.id ? d.feedback : []);
+        });
+      }
       var x = d.id ? state.ws.brands.filter(function (y) { return y.id === d.id; })[0] : null;
       if (d.id && !x) throw codeError('br.err.gone');
       if (x) { Object.assign(x, fields); audit('brand.updated', 'brand', x.id, name); }
@@ -1231,6 +1315,14 @@
   }
   function deleteBrand(id) {
     return init().then(function () {
+      if (isLive()) {
+        return client.from('ads_brands').delete().eq('id', id).select('id,name,business_id').then(function (r) {
+          if (r.error) throw brandErr(r.error);
+          if (!r.data || !r.data.length) return brandMissing(id);
+          auditLive('brand.deleted', 'brand', id, { business_id: r.data[0].business_id, name: r.data[0].name });
+          return { ok: true };
+        });
+      }
       var i = state.ws.brands.findIndex(function (x) { return x.id === id; });
       if (i === -1) throw codeError('br.err.gone');
       audit('brand.deleted', 'brand', id, state.ws.brands[i].name);
@@ -1243,10 +1335,18 @@
   function addBrandFeedback(id, f) {
     f = f || {};
     return init().then(function () {
-      var x = state.ws.brands.filter(function (y) { return y.id === id; })[0];
-      if (!x) throw codeError('br.err.gone');
       var right = textOf(f.right, FEEDBACK_MAX), wrong = textOf(f.wrong, FEEDBACK_MAX);
       if (!right && !wrong) throw codeError('br.err.feedback');
+      if (isLive()) {
+        return client.from('ads_brand_feedback').insert({ brand_id: id, felt_right: right, felt_wrong: wrong })
+          .select('id,created_at').single().then(function (r) {
+            if (r.error) throw brandErr(r.error);
+            auditLive('brand.feedback', 'brand', id, { right: right.slice(0, 60), wrong: wrong.slice(0, 60) });
+            return { id: r.data.id, ts: r.data.created_at, user: actor, right: right, wrong: wrong };
+          });
+      }
+      var x = state.ws.brands.filter(function (y) { return y.id === id; })[0];
+      if (!x) throw codeError('br.err.gone');
       var item = { id: newId('bf'), ts: new Date().toISOString(), user: actor, right: right, wrong: wrong };
       x.feedback.unshift(item);
       audit('brand.feedback', 'brand', x.id, (right ? 'right: ' + right.slice(0, 60) : '') + (wrong ? ' | wrong: ' + wrong.slice(0, 60) : ''));
