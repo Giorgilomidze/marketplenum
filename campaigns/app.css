@@ -275,8 +275,8 @@
 .camp-bars__row--other .camp-bars__name { color: var(--ink-soft); }
 .camp-bars__row--other .camp-bars__bar { background: var(--ink-soft); }
 .camp-key::before { content: ""; display: inline-block; width: 24px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: var(--space-2); }
-.camp-key--spend::before { border-color: var(--accent-deep); }
-.camp-key--msg::before { border-color: var(--partner); border-top-style: dashed; }
+.camp-key--spend::before { border-color: var(--accent); }
+.camp-key--msg::before { border-color: var(--watch); border-top-style: dashed; }
 .camp-details { margin-top: var(--space-3); }
 .camp-details summary { min-height: var(--camp-ctl); display: flex; align-items: center; cursor: pointer; font-size: var(--type-body-sm); color: var(--accent-deep); }
 .camp-alerts { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -294,7 +294,7 @@
 .camp-risk__ok { color: var(--ok); font-weight: 500; }
 .camp-risk__title { color: var(--act); font-weight: 500; }
 .camp-risk__list { padding-left: var(--space-4); list-style: disc; }
-.camp-mark { background: #fbd9bd; color: var(--ink); text-decoration: underline wavy var(--act); text-underline-offset: 3px; padding: 0 2px; border-radius: 2px; }
+.camp-mark { background: #E9F7C8; color: var(--ink); text-decoration: underline wavy var(--act); text-underline-offset: 3px; padding: 0 2px; border-radius: 2px; }
 
 /* -------------------------------------------------------------------------
    6. Chips and filters
@@ -476,7 +476,7 @@ img.camp-img--element { object-fit: contain; background: repeating-conic-gradien
 .camp-fb__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .camp-fb__img--copy { aspect-ratio: auto; max-height: 520px; object-fit: contain; background: var(--surface); }   /* the copy as it is posted */
 .camp-fb__media { position: relative; }
-.camp-fb__more { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: 999px; background: rgb(20 33 61 / 0.8); color: #fff; font-size: var(--type-body-sm); font-weight: 500; }
+.camp-fb__more { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: 999px; background: rgb(15 42 34 / 0.8); color: #fff; font-size: var(--type-body-sm); font-weight: 500; }
 .camp-fb__prod { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--surface); font-size: var(--type-body-sm); }
 .camp-fb__actions { display: flex; justify-content: space-around; padding: var(--space-3); border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: var(--type-caption); }
 /* Composer product picker: chosen products as chips, a search box, at most 50 results as checkboxes */

@@ -473,7 +473,7 @@
       var g = '';
       for (var i = 0; i <= 4; i++) {
         var gy = T + ih - i * ih / 4;
-        g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#ddd8cf"/>' +
+        g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#DCE5DE"/>' +
           '<text x="' + (L - 6) + '" y="' + (gy + 4) + '" text-anchor="end" class="camp-chart__tick">' + Math.round(maxS * i / 4 * 10) / 10 + '</text>' +
           '<text x="' + (W - R + 6) + '" y="' + (gy + 4) + '" class="camp-chart__tick">' + Math.round(maxM * i / 4 * 10) / 10 + '</text>';
       }
@@ -483,11 +483,11 @@
         return '<text x="' + x(k) + '" y="' + (H - 8) + '" text-anchor="' + (n === 0 ? 'start' : n === 2 ? 'end' : 'middle') + '" class="camp-chart__tick">' + esc(fmtDate(series[k].date)) + '</text>';
       }).join('');
       var dots = series.length <= 31 ? series.map(function (s, k) {
-        return '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(s.spend, maxS).toFixed(1) + '" r="2.5" fill="#b8420a"><title>' + esc(fmtDate(s.date) + ': ' + money(s.spend) + ', ' + s.messages) + '</title></circle>';
+        return '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(s.spend, maxS).toFixed(1) + '" r="2.5" fill="#0E7A53"><title>' + esc(fmtDate(s.date) + ': ' + money(s.spend) + ', ' + s.messages) + '</title></circle>';
       }).join('') : '';
       wrap.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('dash.chartAria')) + '">' + g + xl +
-        '<polyline points="' + pM + '" fill="none" stroke="#0e4f6b" stroke-width="2.5" stroke-dasharray="6 4"/>' +
-        '<polyline points="' + pS + '" fill="none" stroke="#b8420a" stroke-width="2.5"/>' + dots + '</svg>';
+        '<polyline points="' + pM + '" fill="none" stroke="#8F5B00" stroke-width="2.5" stroke-dasharray="6 4"/>' +
+        '<polyline points="' + pS + '" fill="none" stroke="#0E7A53" stroke-width="2.5"/>' + dots + '</svg>';
     }
     // Fit to the frame; a phone narrower than MIN_W scrolls sideways (the frame is focusable for keyboards).
     // The observer also reports while the new view is still being built off-page: wait for it; stop only

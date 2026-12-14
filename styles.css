@@ -9,37 +9,39 @@
    1. Tokens
    ------------------------------------------------------------------------- */
 :root {
+  /* Marketplenum look A "Fresh Market" (owner: landing page 2 Dec 2026, the Ads and E-commerce
+     tools 14 Dec 2026): white + green, Bricolage Grotesque + Figtree. Same token names as before. */
   /* Palette A "Signal" (19 Oct 2026). Hex is the source of truth. */
-  --bg: oklch(97.1% 0.005 78);
-  --bg-rgb: #f7f5f2;
-  --surface: oklch(94.4% 0.009 85);
-  --surface-soft: oklch(93.4% 0.009 85);   /* #ece8e0 - quiet account buttons */
-  --surface-rgb: #efece6;
-  --surface-raised: oklch(98.8% 0.003 85);
-  --surface-raised-rgb: #fcfbf9;
-  --ink: oklch(25.2% 0.056 264);
-  --ink-rgb: #14213d;
-  --ink-soft: oklch(44.7% 0.034 261);
-  --ink-soft-rgb: #4a5568;
-  --accent: oklch(68.4% 0.185 45);          /* fills + buttons only, never text on light */
-  --accent-rgb: #f26b1d;
-  --accent-deep: oklch(53.8% 0.163 40);     /* orange TEXT / links on light backgrounds */
-  --accent-deep-rgb: #b8420a;
-  --on-accent: var(--ink);                  /* text on --accent fills: ink 5.25:1 (white is 3.05) */
+  --bg: #F4F7F2;
+  --bg-rgb: #f4f7f2;
+  --surface: #EAF0EC;
+  --surface-soft: #E2EAE4;   /* #ece8e0 - quiet account buttons */
+  --surface-rgb: #eaf0ec;
+  --surface-raised: #FFFFFF;
+  --surface-raised-rgb: #ffffff;
+  --ink: #0F2A22;
+  --ink-rgb: #0f2a22;
+  --ink-soft: #4D625A;
+  --ink-soft-rgb: #4d625a;
+  --accent: #0E7A53;          /* fills + buttons only, never text on light */
+  --accent-rgb: #0e7a53;
+  --accent-deep: #0B6544;     /* orange TEXT / links on light backgrounds */
+  --accent-deep-rgb: #0b6544;
+  --on-accent: #FFFFFF;                  /* text on --accent fills: ink 5.25:1 (white is 3.05) */
   --partner: oklch(40.3% 0.077 233);        /* secondary / partner colour */
   --partner-rgb: #0e4f6b;
   /* Status (text + icon colours, for KPI tiles). Outcome, not direction. */
-  --ok: oklch(51.5% 0.110 157);
+  --ok: #1F7A4D;
   --ok-rgb: #1f7a4d;
-  --watch: oklch(50.8% 0.108 73);
-  --watch-rgb: #8a5a00;
+  --watch: #8F5B00;
+  --watch-rgb: #8f5b00;
   --act: oklch(50.1% 0.178 29);
   --act-rgb: #b3261e;
-  --rule: oklch(88.4% 0.013 82);
-  --rule-rgb: #ddd8cf;
-  --field-border: oklch(60.5% 0.025 263);   /* form-field edge: 3.3:1 on surface, 3.6:1 on bg (WCAG 1.4.11) */
-  --field-border-rgb: #7a8291;
-  --overlay: rgb(20 33 61 / 0.55);
+  --rule: #DCE5DE;
+  --rule-rgb: #dce5de;
+  --field-border: #7F938A;   /* form-field edge: 3.3:1 on surface, 3.6:1 on bg (WCAG 1.4.11) */
+  --field-border-rgb: #7f938a;
+  --overlay: rgb(15 42 34 / 0.45);
 
   /* Spacing — strict 4px base */
   --space-1: 4px;
@@ -62,14 +64,12 @@
   --shadow-tile-rest: none;
   --shadow-tile-hover:
     0 1px 0 var(--rule),
-    0 6px 16px -8px rgb(20 33 61 / 0.08);
-  --shadow-lightbox: 0 24px 60px -20px rgb(20 33 61 / 0.18);
+    0 6px 16px -8px rgb(15 42 34 / 0.08);
+  --shadow-lightbox: 0 24px 60px -20px rgb(15 42 34 / 0.18);
 
   /* Typography */
-  --font-display: "Fraunces", "Iowan Old Style", "Apple Garamond", "Baskerville",
-                  "Times New Roman", serif;
-  --font-body: "General Sans", "Inter", -apple-system, BlinkMacSystemFont,
-               "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Figtree", "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* 18 Nov 2026 (owner): laptops at 125% Windows scale are ~1536 CSS px wide and the
      type looked too big there. The sizes now grow later: phones keep the same minimum,
@@ -92,20 +92,20 @@
 /* rgb fallback for browsers that lack oklch (Safari < 16.4) */
 @supports not (color: oklch(50% 0 0)) {
   :root {
-    --bg: #f7f5f2;
-    --surface: #efece6;
-    --surface-soft: #ece8e0;
-    --surface-raised: #fcfbf9;
-    --ink: #14213d;
-    --ink-soft: #4a5568;
-    --accent: #f26b1d;
-    --accent-deep: #b8420a;
+    --bg: #F4F7F2;
+    --surface: #EAF0EC;
+    --surface-soft: #E2EAE4;
+    --surface-raised: #FFFFFF;
+    --ink: #0F2A22;
+    --ink-soft: #4D625A;
+    --accent: #0E7A53;
+    --accent-deep: #0B6544;
     --partner: #0e4f6b;
-    --ok: #1f7a4d;
-    --watch: #8a5a00;
+    --ok: #1F7A4D;
+    --watch: #8F5B00;
     --act: #b3261e;
-    --rule: #ddd8cf;
-    --field-border: #7a8291;
+    --rule: #DCE5DE;
+    --field-border: #7F938A;
   }
 }
 
@@ -113,8 +113,8 @@
    Noto Georgian faces (loaded only by *.ka.html) are put first. Latin text on
    those pages still falls through to the site fonts. */
 html[lang="ka"] {
-  --font-display: "Noto Serif Georgian", "Fraunces", "Iowan Old Style", "Baskerville", serif;
-  --font-body: "Noto Sans Georgian", "General Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Bricolage Grotesque", "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Figtree", "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 /* Mkhedruli has no case; browsers map uppercase to Mtavruli, which reads
    as a different script to most Georgians. Keep eyebrows/nav as typed. */
@@ -332,7 +332,7 @@ kbd {
 }
 .btn-primary:active {
   transform: translateY(0);
-  box-shadow: inset 0 1px 0 rgb(20 33 61 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(15 42 34 / 0.12);
 }
 .btn-primary:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -3274,7 +3274,7 @@ html[lang="ka"] .kpi-band { min-width: min(100%, 272px); }
   justify-content: space-between;
   gap: var(--space-6);
   flex-wrap: wrap;
-  box-shadow: 0 -2px 16px rgb(20 33 61 / 0.12);
+  box-shadow: 0 -2px 16px rgb(15 42 34 / 0.12);
 }
 .cookie-banner[hidden] { display: none; }
 .cookie-banner__text {
@@ -3735,7 +3735,7 @@ ol.dream-insight__list { list-style: decimal; }
   font-size: 1.68cqi;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  box-shadow: 0 1px 2px rgb(20 33 61 / 0.08), 0 12px 32px -16px rgb(20 33 61 / 0.25);
+  box-shadow: 0 1px 2px rgb(15 42 34 / 0.08), 0 12px 32px -16px rgb(15 42 34 / 0.25);
 }
 /* The header band runs to the sheet's edges; print-color-adjust keeps it
    (and the dots and chips) when the print window drops backgrounds. */
@@ -4186,7 +4186,7 @@ main:focus { outline: none; }
   text-align: left;                     /* the title-row tips sit in a right-aligned block */
   overflow-wrap: anywhere;              /* a long email in the login tip */
   border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px rgb(20 33 61 / 0.12);
+  box-shadow: 0 8px 24px rgb(15 42 34 / 0.12);
 }
 .account-tip[hidden] { display: none; }
 .delete-pop .delete-pop__panel { width: min(380px, 100%); padding: var(--space-5); }
@@ -4248,7 +4248,7 @@ main:focus { outline: none; }
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 1px 2px rgb(20 33 61 / 0.06),
+  box-shadow: inset 0 1px 2px rgb(15 42 34 / 0.06),
               inset 0 0 0 1px oklch(100% 0 0 / 0.35);
   opacity: 0;
   transform: translateY(8px);
@@ -4275,7 +4275,7 @@ button.stat:hover { border-color: var(--accent); }
 button.stat:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
 button.stat[aria-expanded="true"] {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), inset 0 1px 2px rgb(20 33 61 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--accent), inset 0 1px 2px rgb(15 42 34 / 0.06);
 }
 /* Small chevron, bottom-right, so the tiles read as expandable. */
 button.stat::before {
@@ -4335,13 +4335,13 @@ button.stat[data-tone] {
   background: var(--surface);
   background: color-mix(in oklch, var(--surface) 88%, var(--tone) 12%);
   border-left: calc(var(--space-1) * 1.5) solid var(--tone);
-  box-shadow: 0 1px 2px rgb(20 33 61 / 0.08);
+  box-shadow: 0 1px 2px rgb(15 42 34 / 0.08);
 }
 button.stat[data-tone]:hover { border-color: var(--tone); }
 button.stat[data-tone][aria-expanded="true"] { box-shadow: 0 0 0 2px var(--tone); }
 .stat-grid.is-in button.stat:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgb(20 33 61 / 0.14);
+  box-shadow: 0 6px 16px rgb(15 42 34 / 0.14);
   transition-delay: 0ms;
 }
 button.stat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -4514,7 +4514,7 @@ button.stat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; 
 .t-filter__menu > summary { list-style: none; cursor: pointer; }
 .t-filter__menu > summary::-webkit-details-marker { display: none; }
 .t-filter__menu > summary::after { content: ' ▾'; color: var(--ink-soft); }
-.t-filter__panel { position: fixed; z-index: 60; min-width: 14rem; max-height: 18rem; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(20, 33, 61, 0.12); padding: var(--space-2); display: grid; gap: var(--space-1); }
+.t-filter__panel { position: fixed; z-index: 60; min-width: 14rem; max-height: 18rem; overflow-y: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(15, 42, 34, 0.12); padding: var(--space-2); display: grid; gap: var(--space-1); }
 .t-filter__quick { display: flex; gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); margin-bottom: var(--space-1); }
 .t-filter__qbtn { background: transparent; border: 1px solid var(--rule); border-radius: var(--radius-sm, 6px); padding: var(--space-1) var(--space-2); font: inherit; font-size: var(--type-body-sm); color: var(--ink); cursor: pointer; }
 .t-filter__qbtn:hover { background: var(--surface); }
@@ -5420,7 +5420,7 @@ button.stat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; 
   background: var(--bg);
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgb(20 33 61 / 0.12);
+  box-shadow: 0 8px 24px rgb(15 42 34 / 0.12);
 }
 .chat-emoji[hidden] { display: none; }
 .chat-emoji__btn {
@@ -5459,7 +5459,7 @@ button.stat:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; 
   background: var(--accent);
   color: var(--on-accent);
   border: 1px solid var(--accent-deep);
-  box-shadow: 0 6px 16px rgb(20 33 61 / 0.18);
+  box-shadow: 0 6px 16px rgb(15 42 34 / 0.18);
   transition: background-color 180ms ease-out, color 180ms ease-out, transform 180ms ease-out;
 }
 .chat-fab:hover { background: var(--accent-deep); color: var(--bg); transform: translateY(-1px); }
@@ -5874,7 +5874,7 @@ body.has-chat .site-footer { padding-bottom: calc(var(--space-7) + var(--space-8
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgb(20 33 61 / 0.16);
+  box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgb(15 42 34 / 0.16);
   font-size: var(--type-body-sm);
 }
 .plan-menu[hidden] { display: none; }
