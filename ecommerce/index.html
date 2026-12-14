@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>E-commerce automation - Phantasma</title>
+  <title>E-commerce automation - Marketplenum</title>
   <meta name="description" content="Amazon seller data in one place: listings, FBA stock and repeat purchases for several accounts." />
   <!-- Private service (C7 Ecommerce Platform, 10 Nov 2026): members only, not for search engines. -->
   <meta name="robots" content="noindex, nofollow" />
@@ -50,7 +50,7 @@
 
     <aside id="ecm-sidebar" class="ecm-sidebar" aria-label="Main">
       <nav aria-label="Sections"><ul id="ecm-nav" class="ecm-nav"></ul></nav>
-      <nav class="ecm-sidebar__out" aria-label="Solve Phantasma">
+      <nav class="ecm-sidebar__out" aria-label="Marketplenum">
         <a class="ecm-nav__link" href="../services.html">← All services</a>
         <a class="ecm-nav__link" href="../index.html">Home page</a>
       </nav>
@@ -64,8 +64,10 @@
   <noscript><p class="ecm-card ecm-gate__card">This tool needs JavaScript.</p></noscript>
 
   <!-- supabase-js (UMD), same version as the main site; reads the shared session -->
+  <!-- TEST SITE mark: frame, tag and "TEST ·" title on test.marketplenum.com only; does nothing on marketplenum.com (C9's file; keep this exact ?v=) -->
+  <script src="../test-site.js?v=20261208a" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-  <script src="./app.js?v=20261120a"></script>
+  <script src="./app.js?v=20261213a"></script>
   <script src="./pim.js?v=20261120a"></script>
   <!-- The website's Messages + Feedback window (files too); reaches Supabase through the client app.js hands over -->
   <script src="../career.js?v=20261111d"></script>

@@ -1618,8 +1618,8 @@
     $('#ecm-app').hidden = true;
     var g = $('#ecm-gate'); g.hidden = false; g.innerHTML = '';
     var text = {
-      login: ['Please sign in', 'This service needs your Solve Phantasma login. Sign in on the Services page and open "E-commerce automation" again.'],
-      denied: ['No access yet', 'This service is in a private test. Ask Phantasma to let your account in.'],
+      login: ['Please sign in', 'This service needs your Marketplenum login. Sign in on the Services page and open "Marketplace automation" again.'],
+      denied: ['No access yet', 'This service is in a private test. Ask Marketplenum to let your account in.'],
       error: ['Something went wrong', 'The page could not check your access. Try again in a moment.' + (detail ? ' (' + detail + ')' : '')]
     }[kind];
     var card = h('div', { class: 'ecm-card ecm-gate__card' }, [h('h1', { class: 'ecm-h1', text: text[0] }), h('p', { text: text[1] })]);
