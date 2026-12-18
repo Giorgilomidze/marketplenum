@@ -10,7 +10,10 @@
    The apps in /campaigns/ and /ecommerce/ are released copies from the test
    site (solvephantasma.com) and create their own Supabase client; they send a
    signed-out visitor to ../account.html or ../services.html, which bring them
-   back here and, after the login, back into the app (PENDING_KEY).
+   back here and, after the login, back into the app (PENDING_KEY). The
+   admin page (admin.html, mp-admin.js, 18 Dec 2026) does the same: its
+   "Log in" names itself and its tab (/admin.html#feedback) and opens
+   services.html.
    Any other login lands on services.html / services.ka.html, where the
    visitor chooses a service (owner, 13 Dec 2026).
 
@@ -30,7 +33,8 @@
   const GOOGLE_CLIENT_ID = '396544181713-ecijt1nf7u1qs4tej5n51vh7p4uu7m66.apps.googleusercontent.com';
 
   const PENDING_KEY = 'mp_pending';               // app path to open after the login
-  const APP_PATH = /^\/(campaigns|ecommerce)\//;  // the only places we send people back to
+  // The only places we send people back to: the two apps and the admin page.
+  const APP_PATH = /^\/(campaigns\/|ecommerce\/|admin\.html)/;
   const KA = document.documentElement.lang === 'ka';
   // After a login the visitor lands on the Services page and chooses a service
   // (owner, 13 Dec 2026), unless an app is waiting for them (PENDING_KEY).
@@ -345,7 +349,7 @@
     if (!root) return;
     const views = root.querySelectorAll('[data-view]');
     const show = (name) => views.forEach((v) => { v.hidden = v.dataset.view !== name; });
-    const APP_NAMES = { campaigns: 'Advertising platform', ecommerce: 'Marketplace automation' };
+    const APP_NAMES = { campaigns: 'Advertising platform', ecommerce: 'Marketplace automation', 'admin.html': 'Admin panel' };
     const say = (el, kind, text) => { el.textContent = text; el.dataset.kind = kind; };
     const ref = sameSiteReferrer();
     const fromApp = ref && APP_PATH.test(ref) ? ref : null;
@@ -465,7 +469,10 @@
       // way back): open the login at once.
       if (firstPaint && !session && !document.getElementById('account')) {
         const ref = sameSiteReferrer();
-        if (document.getElementById('service-choice') && ref && APP_PATH.test(ref)) setPending(ref);
+        // A referrer has no #tab: keep a waiting path for the same page (admin.html#feedback).
+        let waiting = '';
+        try { waiting = (sessionStorage.getItem(PENDING_KEY) || '').split('#')[0]; } catch (e) { /* storage off */ }
+        if (document.getElementById('service-choice') && ref && APP_PATH.test(ref) && waiting !== ref.split('#')[0]) setPending(ref);
         if (hasPending()) Dialog.open('login');
       }
       firstPaint = false;

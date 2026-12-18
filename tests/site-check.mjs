@@ -35,9 +35,10 @@ const DEBUG_PORT = 9340;
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 // The site's own public pages (signed out). The apps need a login: they get the text checks (part 2).
-const PAGES = ['index.html', 'index.ka.html', 'account.html', 'services.html', 'services.ka.html'];
-// Pages that only forward elsewhere carry no test-site.js.
-const FORWARDS = ['admin.html'];
+// admin.html (MKT-14, 18 Dec 2026) is Marketplenum's own admin panel: the check sees its signed-out state.
+const PAGES = ['index.html', 'index.ka.html', 'account.html', 'services.html', 'services.ka.html', 'admin.html'];
+// Pages that only forward elsewhere carry no test-site.js (none since admin.html became a real page).
+const FORWARDS = [];
 const SIZES = [
   { name: 'laptop 1535', width: 1535, height: 864, standard: true },
   { name: 'desktop 1920', width: 1920, height: 1080 },

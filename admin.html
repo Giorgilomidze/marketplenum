@@ -2,15 +2,243 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
   <title>Admin — Marketplenum</title>
-  <meta name="robots" content="noindex" />
-  <!-- Temporary (C5, 21 Nov 2026): until Marketplenum has its own admin panel (MKT-08, C2 Job
-       search replaces this file), the apps' "Admin: messages" link (../admin.html#messages) lands
-       here and goes on to the admin panel on solvephantasma.com, keeping the tab (#messages). -->
-  <script>location.replace('https://solvephantasma.com/admin.html' + location.hash);</script>
-  <meta http-equiv="refresh" content="0; url=https://solvephantasma.com/admin.html" />
+  <!-- Private page: admins only, kept out of search engines -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Marketplenum admin panel: messages, feedback, access and admins." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+  <!-- Same fonts as the tools (campaigns/, ecommerce/) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Figtree:wght@400..700&amp;family=Noto+Sans+Georgian:wght@400..700&amp;display=swap" />
+
+  <!-- The tools' styles: tokens, buttons, fields and the admin panel + chat look (section 28).
+       Keep this exact ?v= (the tools load the same file with it). -->
+  <link rel="stylesheet" href="./styles.css?v=20261214b" />
+  <!-- Admin-page-only styles (MKT-14, 18 Dec 2026): the header, the state cards, the status line,
+       the Access and Admins lists. Shared tokens only. -->
+  <style>
+    .mpa-header { background: var(--surface-raised); border-bottom: 1px solid var(--rule); }
+    .mpa-header__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--space-2); }
+    .mpa-brand {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-family: var(--font-display); font-weight: 700; font-size: var(--type-body-lg);
+      letter-spacing: -0.02em; line-height: 1; color: var(--ink);
+    }
+    .mpa-brand img { width: var(--space-5); height: var(--space-5); }
+    .mpa-tag {
+      padding: 0 var(--space-2); border-radius: 999px; background: var(--accent); color: var(--on-accent);
+      font-size: var(--type-caption); font-weight: 600; line-height: 1.6;
+    }
+    .mpa-header__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-left: auto; min-width: 0; }
+    .mpa-header__email { min-width: 0; overflow-wrap: anywhere; font-size: var(--type-caption); color: var(--ink-soft); }
+    .mpa-header__link { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--type-body-sm); font-weight: 500; color: var(--ink); }
+    .mpa-header__link:hover { background: var(--surface); }
+    .mpa-brand:focus-visible,
+    .mpa-header__link:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+    .mpa { padding-block: var(--space-4) var(--space-6); }
+    /* Loading / signed out / no access: one small card (.account__panel gives width + gap) */
+    .mpa-card { gap: var(--space-3); padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+    .mpa-card[hidden] { display: none; }
+    .mpa-card__h { margin: 0; font-family: var(--font-display); font-size: var(--type-h3); font-weight: 600; line-height: 1.25; }
+    .mpa-card__text { margin: 0; font-size: var(--type-body-sm); line-height: 1.5; color: var(--ink-soft); }
+    .mpa-card__text[data-kind="error"] { color: var(--act); }
+    .mpa-card__text a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 2px; }
+    .mpa-card .btn { justify-self: start; }
+
+    /* The page's status line under the tabs (role="status"); takes no room while empty */
+    .mpa-note { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--type-body-sm); }
+    .mpa-note:empty { margin: 0; padding: 0; }
+    .mpa-note[data-kind="error"] { color: var(--act); }
+    .mpa-note[data-kind="ok"] { color: var(--ok); }
+    .mpa-note[data-kind="busy"] { color: var(--ink-soft); }
+
+    /* Messages: list and pane grow with their content up to the screen height (no empty space under
+       a short conversation); the emoji grid may reach above a short pane. */
+    .admin-chat__pane { height: auto; min-height: 0; max-height: min(70vh, 720px); overflow: visible; }
+    .admin-chat__head { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .admin-chat__pane .chat__composer { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+    @media (min-width: 768px) {
+      .admin-chat__list { height: auto; min-height: 0; max-height: min(70vh, 720px); }
+    }
+    /* Conversation rows on two lines: name · unread · time / e-mail · services */
+    .conv { padding: var(--space-2) var(--space-3); }
+    .conv__top { justify-content: flex-start; align-items: center; }
+    .conv__top .chat-badge { flex: none; margin-left: auto; }
+    .conv__top .conv__name { flex: 0 1 auto; }
+    .conv__top .conv__time { margin-left: auto; }
+    .conv__top .chat-badge + .conv__time { margin-left: 0; }
+    .conv__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: 100%; min-width: 0; }
+    .conv__meta .conv__email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-svc[data-service="ads"] { color: var(--accent-deep); border-color: currentColor; }
+    .chat-svc[data-service="ecommerce"] { color: var(--partner); border-color: currentColor; }
+
+    /* Access + Admins: one row per person */
+    .mpa-h { margin: 0 0 var(--space-1); }
+    .mpa-hint { margin: 0 0 var(--space-4); }
+    .mpa-check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-body-sm); cursor: pointer; }
+    .mpa-check input { width: var(--space-4); height: var(--space-4); margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .mpa-group + .mpa-group { margin-top: var(--space-5); }
+    .mpa-people { display: grid; gap: var(--space-2); max-width: 960px; }
+    .mpa-person {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+      padding: var(--space-2) var(--space-3); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius-sm);
+    }
+    .mpa-person__info { flex: 1 1 260px; min-width: 0; display: grid; gap: var(--space-1); }
+    .mpa-person__email { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-body-sm); font-weight: 500; overflow-wrap: anywhere; }
+    .mpa-person__meta { margin: 0; font-size: var(--type-caption); color: var(--ink-soft); overflow-wrap: anywhere; }
+    .mpa-person .btn { padding: var(--space-1) var(--space-3); }
+    .mpa-person .btn[aria-disabled="true"] { opacity: 0.6; cursor: wait; }
+    .mpa-role { padding: 0 var(--space-2); border: 1px solid var(--rule); border-radius: 999px; font-size: var(--type-caption); font-weight: 500; color: var(--ink-soft); }
+    .mpa-role[data-role="owner"] { color: var(--accent-deep); border-color: currentColor; }
+    .admin-add[hidden] { display: none; }
+    .admin-add { margin-top: var(--space-5); }
+  </style>
 </head>
 <body>
-  <p><a href="https://solvephantasma.com/admin.html">Admin panel</a></p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="mpa-header">
+    <div class="page-grid mpa-header__row">
+      <a class="mpa-brand" href="./"><img src="./favicon.svg" alt="" width="24" height="24" />Marketplenum</a>
+      <span class="mpa-tag">Admin</span>
+      <div class="mpa-header__end">
+        <span class="mpa-header__email" id="mpa-email" hidden></span>
+        <a class="mpa-header__link" href="./services.html">Services</a>
+        <button type="button" class="mpa-header__link" id="mpa-signout" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Marketplenum's own admin panel (MKT-14, 18 Dec 2026). Behaviour in mp-admin.js; data from the
+         mp_admin_* / mp_chat_* functions (supabase/0054-mp-admin.sql in the website folder) and the
+         Advertising access functions (0050). The database checks every call itself, so nobody but a
+         Marketplenum admin gets any data here, and only the Advertising / E-commerce part of it.
+         id="admin": styles.css section 28 scopes some admin rules to #admin. -->
+    <section class="page-grid mpa" id="admin" aria-labelledby="mpa-h1">
+      <h1 class="visually-hidden" id="mpa-h1">Marketplenum admin panel</h1>
+
+      <!-- One view at a time (mp-admin.js): loading / out / denied / panel -->
+      <div class="account__panel mpa-card" data-view="loading">
+        <p class="mpa-card__text" id="mpa-loading" role="status">Loading…</p>
+      </div>
+
+      <div class="account__panel mpa-card" data-view="out" hidden>
+        <h2 class="mpa-card__h">Log in to open the admin panel</h2>
+        <p class="mpa-card__text">Use the account that is on the Marketplenum admin list. After the login you come back here.</p>
+        <a class="btn btn-primary btn-sm" id="mpa-login" href="./services.html">Log in</a>
+      </div>
+
+      <div class="account__panel mpa-card" data-view="denied" hidden>
+        <h2 class="mpa-card__h">No access</h2>
+        <p class="mpa-card__text">This account is not a Marketplenum admin. Ask the owner, <a href="mailto:consult@solvephantasma.com">consult@solvephantasma.com</a>, to add you.</p>
+      </div>
+
+      <div class="admin-panel" id="admin-panel" data-view="panel" hidden>
+        <div>
+          <div class="admin-tabs" role="tablist" aria-label="Admin panel">
+            <button class="admin-tab" type="button" role="tab" id="admin-tab-messages" data-tab="messages"
+                    aria-controls="admin-messages" aria-selected="true">Messages <span class="chat-badge" id="admin-unread" hidden></span></button>
+            <button class="admin-tab" type="button" role="tab" id="admin-tab-feedback" data-tab="feedback"
+                    aria-controls="admin-feedback" aria-selected="false" tabindex="-1">Feedback <span class="chat-badge" id="admin-fb-new" hidden></span></button>
+            <button class="admin-tab" type="button" role="tab" id="admin-tab-access" data-tab="access"
+                    aria-controls="admin-access" aria-selected="false" tabindex="-1">Access <span class="chat-badge" id="admin-acc-wait" hidden></span></button>
+            <button class="admin-tab" type="button" role="tab" id="admin-tab-admins" data-tab="admins"
+                    aria-controls="admin-admins" aria-selected="false" tabindex="-1">Admins</button>
+          </div>
+          <!-- What the last action did (saved, access given, errors) -->
+          <p class="mpa-note" id="mpa-note" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Messages: conversations from Advertising and E-commerce (newest first) + the chat pane -->
+        <section class="admin-tabpanel" id="admin-messages" role="tabpanel" aria-labelledby="admin-tab-messages">
+          <div class="admin-toolbar">
+            <label class="admin-filter__label" for="conv-filter">Show</label>
+            <select class="t-filter__select admin-filter" id="conv-filter">
+              <option value="all">All services</option>
+              <option value="ads">Advertising</option>
+              <option value="ecommerce">E-commerce</option>
+            </select>
+            <span class="admin-count" id="conv-count"></span>
+          </div>
+          <div class="admin-chat">
+            <div class="admin-chat__list">
+              <h2 class="visually-hidden" id="conv-h">Conversations</h2>
+              <ul class="conv-list" id="conv-list" aria-labelledby="conv-h"></ul>
+              <p class="admin-chat__none" id="conv-empty" hidden>No messages from Advertising or E-commerce yet.</p>
+            </div>
+            <div class="admin-chat__pane" id="admin-chat-pane">
+              <div class="admin-chat__head">
+                <h2 class="admin-chat__title" id="admin-chat-title">Choose a conversation</h2>
+                <p class="admin-chat__sub" id="admin-chat-sub" hidden></p>
+              </div>
+              <div class="admin-chat__body" id="admin-chat-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Feedback: the requests people send from the tools' Feedback view, as a board.
+             The reply (admin_note) is what the person sees under their request. -->
+        <section class="admin-tabpanel" id="admin-feedback" role="tabpanel" aria-labelledby="admin-tab-feedback" hidden>
+          <div class="admin-toolbar">
+            <label class="admin-filter__label" for="fb-service">From</label>
+            <select class="t-filter__select admin-filter" id="fb-service">
+              <option value="all">All services</option>
+              <option value="ads">Advertising</option>
+              <option value="ecommerce">E-commerce</option>
+            </select>
+            <span class="admin-count" id="fb-count"></span>
+          </div>
+          <p class="account__hint fb-board__hint">Drag a request to another column, or choose its status and Save. ✓ marks it done.</p>
+          <div id="fb-list"></div>
+        </section>
+
+        <!-- Access: who may use the Advertising tool (waiting / active / revoked) -->
+        <section class="admin-tabpanel" id="admin-access" role="tabpanel" aria-labelledby="admin-tab-access" hidden>
+          <h2 class="project-section__h mpa-h">Advertising access</h2>
+          <p class="account__hint mpa-hint">E-commerce access is managed in the E-commerce tool for now.</p>
+          <div class="admin-toolbar">
+            <label class="visually-hidden" for="acc-search">Search people</label>
+            <input class="auth-modal__input admin-search" id="acc-search" type="search" autocomplete="off"
+                   placeholder="Search email or workspace" />
+            <label class="mpa-check"><input type="checkbox" id="acc-all" /> Show everyone with an account</label>
+            <span class="admin-count" id="acc-count"></span>
+          </div>
+          <div id="acc-list"></div>
+        </section>
+
+        <!-- Admins: who can open this page. Only the owner adds or removes admins. -->
+        <section class="admin-tabpanel" id="admin-admins" role="tabpanel" aria-labelledby="admin-tab-admins" hidden>
+          <h2 class="project-section__h admin-h mpa-h" id="admins-h" tabindex="-1">Admins</h2>
+          <p class="account__hint mpa-hint">Admins see and answer the Advertising and E-commerce messages and feedback, and give Advertising access.</p>
+          <div id="admins-list"></div>
+          <p class="account__hint mpa-hint" id="admins-owner-only" hidden>Only the owner adds or removes admins.</p>
+          <form class="admin-add" id="admin-add" novalidate hidden>
+            <label class="auth-modal__label" for="admin-add-email">Add an admin</label>
+            <p class="account__hint" id="admin-add-hint">They log in with this email address and open this page.</p>
+            <div class="admin-add__row">
+              <input class="auth-modal__input" id="admin-add-email" type="email" name="email" autocomplete="off"
+                     inputmode="email" placeholder="name@example.com" aria-describedby="admin-add-hint" required />
+              <button class="btn btn-primary btn-sm" type="submit" id="admin-add-btn">Add admin</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="page-grid">This page needs JavaScript.</p></noscript>
+
+  <!-- TEST SITE mark: frame, tag and "TEST ·" title on test.marketplenum.com only; does nothing on marketplenum.com (keep this exact ?v=) -->
+  <script src="./test-site.js?v=20261208a" defer></script>
+  <!-- supabase-js (UMD), same version as the other pages — must load before mp-admin.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" defer></script>
+  <script src="./mp-admin.js?v=20261218a" defer></script>
 </body>
 </html>
